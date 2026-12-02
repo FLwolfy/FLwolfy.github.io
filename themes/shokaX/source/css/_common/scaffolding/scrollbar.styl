@@ -1,11 +1,11 @@
 ::-webkit-scrollbar {
-  width: .3125rem;
-  height: .3125rem;
+  width: $space-5;
+  height: $space-5;
   background: transparent;
 }
 
 ::-webkit-scrollbar-track {
-  border-radius: .3125rem;
+  border-radius: $space-5;
   background: transparent;
 }
 
@@ -19,7 +19,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 1.25rem;
+  border-radius: $space-20;
   background-clip: padding-box;
   background-color: var(--grey-3);
   background-image: linear-gradient(45deg,var(--grey-1-a5) 25%,transparent 0,transparent 50%,var(--grey-1-a5) 0,var(--grey-1-a5) 75%,transparent 0,transparent);
@@ -27,8 +27,8 @@
 
 $big-scrollbar {
   &::-webkit-scrollbar {
-    width: .5rem;
-    height: .5rem;
+    width: $space-8;
+    height: $space-8;
   }
 
   &::-webkit-scrollbar-thumb {

@@ -1,25 +1,25 @@
 .md .note {
-  border-radius: .1875rem;
-  margin: 1rem 0;
-  padding: 1rem;
+  border-radius: $space-3;
+  margin: $space-16 0;
+  padding: $space-16;
   position: relative;
 
   background: var(--note-bg, var(--grey-2));
   color: var(--grey-6);
-  border-left: .25rem solid var(--note-border, var(--grey-4));
+  border-left: $space-4 solid var(--note-border, var(--grey-4));
 
   font-size: $font-size-small;
 
-  padding-left: 2.5rem;
+  padding-left: $space-40;
 
   --primary-color: var(--note-text);
 
   &::before {
     position: absolute;
-    left: .5rem;
-    top: calc(50% - 1.5rem);
+    left: $space-8;
+    top: calc(50% - $space-24);
     font-family-icons();
-    font-size: 1.5rem;
+    font-size: $space-24;
     color: var(--note-text, var(--grey-6));
   }
 
@@ -65,6 +65,6 @@
       content: none;
     }
 
-    padding-left: 1rem;
+    padding-left: $space-16;
   }
 }

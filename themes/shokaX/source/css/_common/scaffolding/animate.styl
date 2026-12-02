@@ -138,14 +138,14 @@
   50%,
   70%,
   90% {
-    transform: translate3d(-10px, 0, 0);
+    transform: translate3d((-$space-10-px), 0, 0);
   }
 
   20%,
   40%,
   60%,
   80% {
-    transform: translate3d(10px, 0, 0);
+    transform: translate3d($space-10-px, 0, 0);
   }
 }
 
@@ -171,7 +171,7 @@
 
 @keyframes blur {
     0% {
-        filter: blur(10px)
+        filter: blur($space-10-px)
     }
 
     to {
@@ -181,7 +181,7 @@
 
 @keyframes blur-dark {
     0% {
-        filter: blur(10px) brightness(.9)
+        filter: blur($space-10-px) brightness(.9)
     }
 
     to {
@@ -192,7 +192,7 @@
 @keyframes UpDown {
   0%, 100% {
     opacity: .8;
-    transform: translateY(10px);
+    transform: translateY($space-10-px);
   }
   50% {
     opacity: .4;
@@ -207,7 +207,7 @@
   }
   50% {
     opacity: .4;
-    transform: rotate(180deg) translateY(-10px);
+    transform: rotate(180deg) translateY((-$space-10-px));
   }
 }
 
@@ -250,7 +250,7 @@
 @keyframes slideUpIn {
     0% {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY($space-10-px);
     }
 
     to {
@@ -262,7 +262,7 @@
 @keyframes slideUpBigIn {
     0% {
         opacity: 0;
-        transform: translateY(80px)
+        transform: translateY($space-80-px)
     }
 
     100% {
@@ -274,7 +274,7 @@
 @keyframes slideDownIn {
   0% {
     opacity: 0;
-    transform: translateY(-18px)
+    transform: translateY((-$space-18-px))
   }
   100% {
     opacity: 1;

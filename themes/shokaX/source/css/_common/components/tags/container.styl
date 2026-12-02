@@ -5,7 +5,7 @@
     h4,
     h5,
     h6 {
-      margin-top: .1875rem;
+      margin-top: $space-3;
       border-bottom: initial;
       margin-bottom: 0;
       padding-top: 0;
@@ -18,7 +18,7 @@
     a {
       &:not(.btn) {
         color: var(--note-hover);
-        border-bottom: .0625rem dashed var(--note-text);
+        border-bottom: $hairline dashed var(--note-text);
 
         &:hover {
           color: var(--note-text);
@@ -36,14 +36,13 @@
     ol {
       li:before {
         background: var(--note-text, var(--primary-color)) !important;
-        width: .8rem;
-        height: .8rem;
-        font-size: .45rem;
-        line-height: .8rem;
-        top: .4rem;
-        left: -1.2rem
+        width: $space-12-8;
+        height: $space-12-8;
+        font-size: $space-7-2;
+        line-height: $space-12-8;
+        top: $space-6-4;
+        left: (-$space-19-2)
       }
     }
   }
 }
-

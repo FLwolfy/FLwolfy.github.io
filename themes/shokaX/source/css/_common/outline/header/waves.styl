@@ -1,18 +1,18 @@
 .waves {
   width: 100%;
-  height: 15vh;
+  height: $viewport-height-15;
   opacity: 0.8;
-  margin-top: 3rem;
-  margin-bottom: -3.625rem;
-  min-height: 3.125rem;
-  max-height: 9.375rem;
+  margin-top: $space-48;
+  margin-bottom: (-$space-58);
+  min-height: $space-50;
+  max-height: $space-150;
   position: relative;
   content-visibility: auto;
-  contain-intrinsic-size: 100vw 15vh;
+  contain-intrinsic-size: $viewport-width-100 $viewport-height-15;
 
   +mobile() {
-    height: 10vh;
-    contain-intrinsic-size: 100vw 10vh;
+    height: $viewport-height-10;
+    contain-intrinsic-size: $viewport-width-100 $viewport-height-10;
   }
 }
 
@@ -53,7 +53,7 @@ use.stop-animation {
 
 /* 平滑往返关键帧 */
 @keyframes wave {
-  0%   { transform: translate3d(-90px, 0, 0); }
-  50%  { transform: translate3d(90px, 0, 0); }
-  100% { transform: translate3d(-90px, 0, 0); }
+  0%   { transform: translate3d((-$space-90-px), 0, 0); }
+  50%  { transform: translate3d($space-90-px, 0, 0); }
+  100% { transform: translate3d((-$space-90-px), 0, 0); }
 }

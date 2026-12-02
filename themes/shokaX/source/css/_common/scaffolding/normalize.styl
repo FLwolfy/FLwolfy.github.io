@@ -94,7 +94,7 @@ pre {
           'Liberation Mono',
           Menlo,
           monospace; /* 1 */
-  font-size: 1em; /* 2 */
+  font-size: $type-1; /* 2 */
 }
 
 /**
@@ -118,11 +118,11 @@ sup {
 }
 
 sub {
-  bottom: -0.25em;
+  bottom: (-$type-0-25);
 }
 
 sup {
-  top: -0.5em;
+  top: (-$type-0-5);
 }
 
 /*
@@ -195,7 +195,7 @@ Restore the focus styles unset by the previous rule.
 */
 
 :-moz-focusring {
-  outline: 1px dotted ButtonText;
+  outline: $hairline dotted ButtonText;
 }
 
 /**
@@ -239,7 +239,7 @@ Correct the cursor style of increment and decrement buttons in Safari.
 
 [type='search'] {
   -webkit-appearance: textfield; /* 1 */
-  outline-offset: -2px; /* 2 */
+  outline-offset: (-$space-2-px); /* 2 */
 }
 
 /**

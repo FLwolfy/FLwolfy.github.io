@@ -5,37 +5,37 @@
   .line {
     background: var(--header-text-color);
     display: inline-block;
-    height: .125rem;
+    height: $space-2;
     left: 0;
     position: relative;
-    border-radius: .0625rem;
+    border-radius: $hairline;
     top: 0;
     transition: all .4s;
     vertical-align: top;
     width: 100%;
-    box-shadow: 0 0 .5rem alpha(#000, .5);
+    box-shadow: 0 0 $space-8 $ink-header-text-shadow;
 
     &:not(:first-child) {
-      margin-top: .1875rem;
+      margin-top: $space-3;
     }
   }
 
   &.toggle-arrow {
     .toggle-line-first {
       left: 50%;
-      top: .125rem;
+      top: $space-2;
       transform: rotate(45deg);
       width: 50%;
     }
 
     .toggle-line-middle {
-      left: .125rem;
+      left: $space-2;
       width: 90%;
     }
 
     .toggle-line-last {
       left: 50%;
-      top: -.125rem;
+      top: (-$space-2);
       transform: rotate(-45deg);
       width: 50%;
     }
@@ -44,7 +44,7 @@
   &.close {
     .line:nth-child(1) {
       transform: rotate(-45deg);
-      top: .3125rem;
+      top: $space-5;
     }
 
     .line:nth-child(2) {
@@ -53,7 +53,7 @@
 
     .line:nth-child(3) {
       transform: rotate(45deg);
-      top: -.3125rem;
+      top: (-$space-5);
     }
   }
 }

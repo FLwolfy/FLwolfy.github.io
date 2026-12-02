@@ -1,7 +1,7 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  font-size: .9rem;
+  font-size: $space-14-4;
 
 
   .item {
@@ -10,19 +10,19 @@
     justify-self: center;
     align-items: center;
     line-height: 1.5;
-    width: calc(50% - 2rem);
-    padding: .5rem 1rem;
-    margin: 1rem;
+    width: calc(50% - $space-32);
+    padding: $space-8 $space-16;
+    margin: $space-16;
     the-transition();
     shadow-box();
 
-    --bg-color: var(--block-color, #666);
+    --bg-color: var(--block-color, $ink-links---bg-color);
 
     .image {
       display: block;
-      width: 4rem;
-      height: 4rem;
-      border-radius: .9375rem;
+      width: $space-64;
+      height: $space-64;
+      border-radius: $space-15;
       background: var(--grey-1) center no-repeat;
       background-size: contain;
       flex-shrink: 0;
@@ -30,11 +30,11 @@
     }
 
     .info {
-      padding-left: 1rem;
+      padding-left: $space-16;
     }
 
     .title {
-      margin: .5rem 0;
+      margin: $space-8 0;
       font-family: $font-family-title;
       font-weight: bold;
       color: var(--bg-color);
@@ -46,14 +46,14 @@
 
     .desc {
       font-size: $font-size-smallest;
-      margin: .5rem 0;
+      margin: $space-8 0;
     }
 
 
     &:hover {
       color: var(--header-text-color);
       background-color: var(--bg-color);
-      box-shadow: 0 .125rem 1.25rem var(--bg-color);
+      box-shadow: 0 $space-2 $space-20 var(--bg-color);
       border-color: var(--bg-color);
 
       .image {
@@ -71,7 +71,7 @@
   +mobile() {
     font-size: $font-size-base;
     .item {
-      width: calc(100% - 2rem);
+      width: calc(100% - $space-32);
     }
   }
 }

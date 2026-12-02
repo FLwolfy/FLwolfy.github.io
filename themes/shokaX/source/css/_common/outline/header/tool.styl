@@ -1,24 +1,24 @@
 #tool {
   position: fixed;
   if (hexo-config('sidebar.position') == 'left') {
-    right: 1rem;
+    right: $space-16;
   } else {
-    left: 1rem;
+    left: $space-16;
   }
 
-  top: 90vh;
+  top: $viewport-height-90;
   z-index: $zindex-2;
 
 
   +tablet-mobile() {
-    right: 1rem;
+    right: $space-16;
     left: auto;
   }
 
   .item {
     display: none;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: $space-30;
+    height: $space-30;
     opacity: .5;
     cursor: pointer;
     align-items: center;
@@ -40,9 +40,9 @@
   &.affix {
     text-shadow: none;
     top: auto;
-    box-shadow: 0 0 .5rem rgba(0,0,0,.1);
+    box-shadow: 0 0 $space-8 $ink-tool-box-shadow;
     background: var(--grey-1-a3);
-    border-radius: .3125rem;
+    border-radius: $space-5;
     if (hexo-config('sidebar.position') == 'left') {
       right: 0;
     } else {
@@ -59,7 +59,7 @@
       align-items: center;
       justify-content: center;
       height: auto;
-      padding: .3125rem 0 0;
+      padding: $space-5 0 0;
     }
 
     .contents {
@@ -72,11 +72,11 @@
 
     +desktop-large() {
       if (hexo-config('sidebar.position') == 'left') {
-        right: 1rem;
+        right: $space-16;
       } else {
-        left: 1rem;
+        left: $space-16;
       }
-      bottom: 1rem;
+      bottom: $space-16;
     }
 
     +tablet-mobile() {
@@ -86,5 +86,4 @@
     }
   }
 }
-
 

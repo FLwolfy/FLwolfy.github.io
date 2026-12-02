@@ -15,7 +15,7 @@
 .node path {
   fill: var(--grey-1);
   stroke: var(--text-color);
-  stroke-width: .0625rem;
+  stroke-width: $hairline;
 }
 
 .node .label {
@@ -50,7 +50,7 @@
 .cluster rect {
   fill: var(--grey-2);
   stroke: var(--text-color);
-  stroke-width: .0625rem;
+  stroke-width: $hairline;
 }
 
 .cluster text {
@@ -60,13 +60,13 @@
 div.mermaidTooltip {
   position: absolute;
   text-align: center;
-  max-width: 12.5rem;
-  padding: .125rem;
+  max-width: $space-200;
+  padding: $space-2;
   font-family: var(--mermaid-font-family);
-  font-size: .75rem;
+  font-size: $space-12;
   background: var(--grey-1);
-  border: .0625rem solid var(--text-color);
-  border-radius: .125rem;
+  border: $hairline solid var(--text-color);
+  border-radius: $space-2;
   pointer-events: none;
   z-index: $zindex-3;
 }

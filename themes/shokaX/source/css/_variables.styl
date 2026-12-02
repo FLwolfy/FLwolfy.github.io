@@ -1,3 +1,5 @@
+@import "_scale";
+
 // 变量区
 
 get_font_family(config) {
@@ -73,11 +75,12 @@ $sidebar-desktop              = unit($sidebar-width, 'rem');
 $content-offset               = .75rem;
 $content-wrap                 = 'calc(100% - %s)' % unit($sidebar-width + $content-offset, 'rem');
 
-$content-desktop-padding        = 1.25rem;
-$content-tablet-padding         = .625rem;
-$content-mobile-padding         = .5rem;
+$content-desktop-padding        = $space-20;
+$content-tablet-padding         = $space-10;
+$content-mobile-padding         = $space-8;
 
-$content-desktop              = 'calc(100% - %s)' % unit($content-desktop-padding / 2, 'rem');
+$content-gutter               = $content-desktop-padding / 4;
+$content-desktop              = 'calc(100% - 2 * var(--layout-gutter))';
 $content-desktop-large        = 72.5rem;
 $content-desktop-largest      = 73%;
 

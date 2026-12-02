@@ -23,7 +23,7 @@ $times {
 }
 
 .md ol>li.quiz {
-  margin: .625rem 0;
+  margin: $space-10 0;
 
   &::before{
     counter-increment: counter;
@@ -31,8 +31,8 @@ $times {
     position: absolute;
     color: var(--primary-color);
     text-align: right;
-    width: 2rem;
-    left: -2.2rem;
+    width: $space-32;
+    left: (-$space-35-2);
     height: auto;
     background: none !important;
     border: none !important;
@@ -47,7 +47,7 @@ $times {
       content: "[" attr(data-type) "]";
       font-size: $font-size-smallest;
       color: var(--grey-4);
-      margin: auto .3125rem;
+      margin: auto $space-5;
     }
   }
 
@@ -58,19 +58,19 @@ $times {
   }
   .gap {
     display: inline-block;
-    min-width: 2.5rem;
+    min-width: $space-40;
     text-align: center;
-    padding: 0 .625rem;
-    text-indent: -624.9375rem;
+    padding: 0 $space-10;
+    text-indent: (-$space-9999);
 
     &::after {
       display: block;
       content: "";
       background: var(--text-color);
-      width: calc(100% + 1.25rem);
-      height: .0625rem;
-      margin-bottom: -.0625rem;
-      margin-left: -.625rem;
+      width: calc(100% + $space-20);
+      height: $hairline;
+      margin-bottom: (-$hairline);
+      margin-left: (-$space-10);
     }
   }
 
@@ -87,10 +87,10 @@ $times {
 
     .mistake {
       display: block;
-      border: .1875rem dashed var(--grey-4);
-      padding: .625rem 1.25rem;
+      border: $space-3 dashed var(--grey-4);
+      padding: $space-10 $space-20;
       background: var(--grey-3);
-      margin: .3125rem;
+      margin: $space-5;
 
       &::before {
         display: block;
@@ -119,13 +119,13 @@ $times {
   }
 
   ul.options {
-    padding-inline-start: .625rem;
+    padding-inline-start: $space-10;
 
     li {
 
       &::before {
         color: var(--color-grey);
-        margin-right: .625rem;
+        margin-right: $space-10;
         the-transition();
         li-nodot();
       }
@@ -160,7 +160,7 @@ $times {
       &::after {
         font-family-icons();
         position: absolute;
-        left: -1.5625rem;
+        left: (-$space-25);
         top: 0;
       }
 
@@ -182,8 +182,8 @@ $times {
     &::after {
       font-family-icons();
       position: absolute;
-      left: -1.2rem;
-      top: .25rem;
+      left: (-$space-19-2);
+      top: $space-4;
     }
   }
 
@@ -195,6 +195,5 @@ $times {
     @extend $times;
   }
 }
-
 
 

@@ -1,17 +1,17 @@
 .overview .author {
-  padding-top: .75rem;
+  padding-top: $space-12;
 
   &:hover .image {
     @extend .shake;
   }
 
   .image {
-    border: .0625rem solid var(--body-bg-shadow);
+    border: $hairline solid var(--body-bg-shadow);
     display: block;
     margin: 0 auto;
-    max-width: 10rem;
-    padding: .125rem;
-    box-shadow: 0 0 1rem .625rem var(--body-bg-shadow);
+    max-width: $space-160;
+    padding: $space-2;
+    box-shadow: 0 0 $space-16 $space-10 var(--body-bg-shadow);
     border-radius: 50%;
   }
 
@@ -19,14 +19,14 @@
   .name {
     color: var(--grey-7);
     font-weight: normal;
-    margin: .3125rem 0 0;
+    margin: $space-5 0 0;
     text-align: center;
   }
 
   .description {
     color: var(--grey-5);
     font-size: $font-size-medium;
-    margin-top: .3125rem;
+    margin-top: $space-5;
     text-align: center;
   }
 }

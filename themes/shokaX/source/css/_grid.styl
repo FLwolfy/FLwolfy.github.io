@@ -1,0 +1,54 @@
+:root {
+  --layout-gutter: $content-gutter;
+  --grid-columns: 48;
+  --grid-cell: 'calc((%s - 2 * var(--layout-gutter)) / var(--grid-columns))' % $viewport-width-100;
+  --grid-baseline: $grid-unit;
+  --layer-debug-overlay: 10001;
+  --layer-debug-control: 10002;
+
+  +mobile() {
+    --grid-columns: 36;
+  }
+}
+
+.debug-grid-overlay {
+  position: fixed;
+  inset: 0 var(--layout-gutter);
+  z-index: var(--layer-debug-overlay);
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--debug-column-line) $hairline, transparent $hairline),
+                    linear-gradient(to bottom, var(--debug-square-line) $hairline, transparent $hairline);
+  background-size: var(--grid-cell) var(--grid-cell);
+  border-inline-end: $hairline solid var(--debug-column-line);
+}
+
+.debug-grid-overlay::before {
+  content: '';
+  display: block;
+  inline-size: var(--grid-cell);
+}
+
+.debug-grid-ui {
+  position: fixed;
+  inset-inline-end: $space-16;
+  inset-block-end: $space-16;
+  z-index: var(--layer-debug-control);
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: $space-4;
+  color: var(--text-color);
+  font-size: $font-size-small;
+
+  > :not([hidden]) {
+    border: $hairline solid var(--text-color);
+    border-radius: $space-8;
+    padding: $space-4 $space-8;
+    background: var(--grey-1);
+    color: inherit;
+  }
+
+  button[aria-pressed="true"] {
+    border-color: var(--primary-color);
+  }
+}

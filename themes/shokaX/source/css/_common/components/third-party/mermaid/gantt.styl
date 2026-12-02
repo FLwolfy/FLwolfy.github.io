@@ -41,8 +41,8 @@
 
 .sectionTitle {
   text-anchor: start;
-  font-size: .6875rem;
-  text-height: .875rem;
+  font-size: $space-11;
+  text-height: $space-14;
   font-family: var(--mermaid-font-family);
 }
 
@@ -68,7 +68,7 @@
 .today {
   fill: none;
   stroke: var(--primary-color);
-  stroke-width: .125rem;
+  stroke-width: $space-2;
 }
 
 
@@ -86,13 +86,13 @@
 }
 
 .taskText:not([font-size]) {
-  font-size: .6875rem;
+  font-size: $space-11;
 }
 
 .taskTextOutsideRight {
   fill: var(--text-color);
   text-anchor: start;
-  font-size: .6875rem;
+  font-size: $space-11;
   font-family: var(--mermaid-font-family);
 
 }
@@ -100,7 +100,7 @@
 .taskTextOutsideLeft {
   fill: var(--text-color);
   text-anchor: end;
-  font-size: .6875rem;
+  font-size: $space-11;
 }
 
 /* Special case clickable */
@@ -109,19 +109,19 @@
 }
 .taskText.clickable {
   cursor: pointer;
-  fill: #003163 !important;
+  fill: $ink-gantt-fill !important;
   font-weight: bold;
 }
 
 .taskTextOutsideLeft.clickable {
   cursor: pointer;
-  fill: #003163 !important;
+  fill: $ink-gantt-fill !important;
   font-weight: bold;
 }
 
 .taskTextOutsideRight.clickable {
   cursor: pointer;
-  fill: #003163 !important;
+  fill: $ink-gantt-fill !important;
   font-weight: bold;
 }
 
@@ -245,7 +245,7 @@
 
 .titleText {
   text-anchor: middle;
-  font-size: 1.125rem;
+  font-size: $space-18;
   fill: var(--text-color);
   font-family: var(--mermaid-font-family);
 }

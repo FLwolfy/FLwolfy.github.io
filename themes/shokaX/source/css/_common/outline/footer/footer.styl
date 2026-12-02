@@ -1,3 +1,13 @@
+.icp-record {
+  line-height: $space-20;
+  margin-inline-start: $space-5;
+  color: var(--grey-5);
+
+  img {
+    max-width: $type-2;
+    display: inline;
+  }
+}
 // Footer Section
 // --------------------------------------------------
 #footer {
@@ -6,14 +16,14 @@
   background: var(--body-bg-shadow);
 
   .inner {
-    margin: 2rem auto .625rem;
+    margin: $space-32 auto $space-10;
     width: $content-desktop;
     position: relative;
 
     if (hexo-config('sidebar.position') == 'left') {
-      padding-left: 16.25rem;
+      padding-left: $space-260;
     } else {
-      padding-right: 16.25rem;
+      padding-right: $space-260;
     }
 
     +desktop-largest() {
@@ -39,7 +49,7 @@
   position: relative;
 
   .lang-select-label span {
-    margin: 0 .5rem;
+    margin: 0 $space-8;
   }
 
   .lang-select {
@@ -55,7 +65,7 @@
 .with-love {
   color: unquote(hexo-config('footer.icon.color'));
   display: inline-block;
-  margin: 0 .3125rem 0 .125rem;
+  margin: 0 $space-5 0 $space-2;
 }
 
 .powered-by, .theme-info {

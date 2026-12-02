@@ -1,5 +1,5 @@
 .post.block {
-  padding: 0 2rem;
+  padding: 0 $space-32;
 }
 
 .md {
@@ -8,17 +8,17 @@
 
   .exturl .ic {
     font-size: $font-size-small;
-    margin-left: .25rem;
+    margin-left: $space-4;
   }
 
   .button {
-    margin-top: 2.5rem;
+    margin-top: $space-40;
     text-align: center;
   }
 
   .shiki-fold {
     position: relative;
-    margin: 1rem 0;
+    margin: $space-16 0;
 
     &::after {
       content: "";
@@ -26,10 +26,10 @@
       right: 0;
       bottom: 0;
       left: 0;
-      height: 5rem;
+      height: $space-80;
       background: linear-gradient(to bottom, transparent, var(--grey-1));
       pointer-events: none;
-      border-radius: 0 0 .5rem .5rem;
+      border-radius: 0 0 $space-8 $space-8;
       transition: opacity .22s ease;
     }
 
@@ -52,19 +52,19 @@
     position: absolute;
     z-index: 2;
     right: 50%;
-    bottom: .65rem;
-    width: 2.4rem;
-    height: 1.55rem;
+    bottom: $space-10-4;
+    width: $space-38-4;
+    height: $space-24-8;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: $space-999-px;
     background: var(--grey-2-a7);
     color: var(--text-color);
-    box-shadow: 0 .2rem .65rem var(--box-bg-shadow);
+    box-shadow: 0 $space-3-2 $space-10-4 var(--box-bg-shadow);
     cursor: pointer;
     transform: translateX(50%);
-    backdrop-filter: blur(.35rem);
-    -webkit-backdrop-filter: blur(.35rem);
+    backdrop-filter: blur($space-5-6);
+    -webkit-backdrop-filter: blur($space-5-6);
     transition: background .2s ease, color .2s ease, transform .2s ease;
 
     &:hover {
@@ -74,7 +74,7 @@
 
     .ic {
       display: inline-block;
-      line-height: 1.55rem;
+      line-height: $space-24-8;
       transition: transform .24s ease;
     }
   }

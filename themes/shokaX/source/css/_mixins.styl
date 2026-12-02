@@ -5,13 +5,13 @@ the-transition(duration = .2s, function = ease-in-out, delay = 0s, property = al
 }
 
 mobile-smallest() {
-  @media (max-width: 413px) {
+  @media (max-width: $space-413-px) {
     {block};
   }
 }
 
 mobile-small() {
-  @media (max-width: 567px) {
+  @media (max-width: $space-567-px) {
     {block};
   }
 }
@@ -23,7 +23,7 @@ mobile() {
 }
 
 tablet-mobile() {
-  @media (max-width: 991px) {
+  @media (max-width: $space-991-px) {
     {block};
   }
 }
@@ -35,25 +35,25 @@ tablet-desktop() {
 }
 
 tablet() {
-  @media (min-width: $mobile-wdith) and (max-width: 1043px) {
+  @media (min-width: $mobile-wdith) and (max-width: $space-1043-px) {
     {block};
   }
 }
 
 desktop() {
-  @media (min-width: 1044px) {
+  @media (min-width: $space-1044-px) {
     {block};
   }
 }
 
 desktop-large() {
-  @media (min-width: 1200px) {
+  @media (min-width: $space-1200-px) {
     {block};
   }
 }
 
 desktop-largest() {
-  @media (min-width: 1600px) {
+  @media (min-width: $space-1600-px) {
     {block};
   }
 }
@@ -75,16 +75,16 @@ disable-user-select() {
 }
 
 sidebar-inline-links-item() {
-  margin: .3125rem 0 0;
+  margin: $space-5 0 0;
 
   a {
     box-sizing: border-box;
     display: inline-block;
     margin-bottom: 0;
     margin-right: 0;
-    max-width: 13.5rem;
+    max-width: $space-216;
     overflow: hidden;
-    padding: 0 .3125rem;
+    padding: 0 $space-5;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -102,10 +102,10 @@ font-family-icons() {
   font-weight: normal;
 }
 
-shadow-box(border = true, radius = .5rem) {
+shadow-box(border = true, radius = $space-8) {
   border-radius: radius;
-  border: .0625rem solid var(--grey-2) if border == true;
-  box-shadow: 0 .625rem 1.875rem -.9375rem var(--box-bg-shadow);
+  border: $hairline solid var(--grey-2) if border == true;
+  box-shadow: 0 $space-10 $space-30 (-$space-15) var(--box-bg-shadow);
 }
 
 li-nodot() {
@@ -123,9 +123,9 @@ $hover-underline {
     content: "";
     position: absolute;
     width: 0;
-    height: .1875rem;
+    height: $space-3;
     bottom: 0;
-    border-radius: .125rem;
+    border-radius: $space-2;
     left: 50%;
     transform: translateX(-50%);
     background-color: currentColor;
@@ -135,7 +135,7 @@ $hover-underline {
 $color-btn {
   color: var(--grey-0);
   background-image: linear-gradient(to right,var(--color-pink) 0,var(--color-orange) 100%);
-  box-shadow: 0 0 .75rem var(--color-pink-a3);
+  box-shadow: 0 0 $space-12 var(--color-pink-a3);
 }
 
 $fix-fullscreen {

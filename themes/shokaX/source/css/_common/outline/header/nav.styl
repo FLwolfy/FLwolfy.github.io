@@ -2,8 +2,8 @@
   position: fixed;
   z-index: $zindex-3;
   width: 100%;
-  height: 3.125rem;
-  backdrop-filter: saturate(180%) blur(20px);
+  height: $space-50;
+  backdrop-filter: saturate(180%) blur($space-20-px);
   the-transition();
 
   &.up {
@@ -16,13 +16,13 @@
 
   &.show {
     background: var(--nav-bg);
-    box-shadow: .1rem .1rem .2rem var(--grey-9-a1);
-    text-shadow: 0 0 .0625rem var(--grey-9-a1);
+    box-shadow: $space-1-6 $space-1-6 $space-3-2 var(--grey-9-a1);
+    text-shadow: 0 0 $hairline var(--grey-9-a1);
     color: var(--text-color);
 
     .line {
       background: var(--text-color);
-      box-shadow: 0 0 .0625rem var(--grey-9-a1);
+      box-shadow: 0 0 $hairline var(--grey-9-a1);
     }
 
     .item.active > a, .item.expand > a {
@@ -66,8 +66,8 @@
     }
 
     .lines {
-      padding: 1.25rem;
-      width: 1.375rem;
+      padding: $space-20;
+      width: $space-22;
       box-sizing: unset;
     }
   }

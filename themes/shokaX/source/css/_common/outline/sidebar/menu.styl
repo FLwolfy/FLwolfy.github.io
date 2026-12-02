@@ -1,12 +1,12 @@
 .overview .menu {
-  padding: 1.25rem;
+  padding: $space-20;
   margin: 0;
 
   background-color: transparent;
 
   .item {
-    border-radius: .9375rem;
-    margin-bottom: .625rem;
+    border-radius: $space-15;
+    margin-bottom: $space-10;
     display: block;
     color: var(--grey-5);
     the-transition();
@@ -24,19 +24,19 @@
     }
 
     &:hover {
-      background-color: rgba(0,0,0,.1);
+      background-color: $ink-tool-box-shadow;
       color: inherit;
     }
 
     .ic {
-      margin-right: .625rem;
+      margin-right: $space-10;
     }
 
     &.active {
       @extend $color-btn;
 
       &:hover {
-        box-shadow: 0 0 .75rem var(--color-pink);
+        box-shadow: 0 0 $space-12 var(--color-pink);
         color: var(--grey-0);
       }
 
@@ -47,7 +47,7 @@
 
 
     &.expand {
-      background-color: rgba(0,0,0,.05);
+      background-color: $ink-menu-background-color;
 
       .submenu {
         display: block;

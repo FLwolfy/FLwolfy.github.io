@@ -7,15 +7,15 @@
 }
 
 $bgColor = var(--grey-1)
-$bodyColor = rgb(237, 166, 93)
-$tailColor = rgb(198, 130, 59)
-$tummyColor = rgb(242, 192, 137)
-$borderColor = rgb(56, 60, 75)
-$innerR = 8.125em
-$middleR = 12.8125em
-$outterR = 15em
-$tummyWidth = 1.5em
-$borderWidth = .375em
+$bodyColor = $ink-loading-body-color
+$tailColor = $ink-loading-tail-color
+$tummyColor = $ink-loading-tummy-color
+$borderColor = $ink-loading-border-color
+$innerR = $type-8-125
+$middleR = $type-12-8125
+$outterR = $type-15
+$tummyWidth = $type-1-5
+$borderWidth = $type-0-375
 $polygon-start = polygon(50% 50%, 0% 50%, 0% 100%, 100% 100%, 100% 20%)
 $polygon-a = polygon(50% 50%, 30% 120%, 50% 100%, 100% 100%, 100% 20%)
 $polygon-b = polygon(50% 50%, 100% 90%, 120% 90%, 100% 100%, 100% 20%)
@@ -47,7 +47,7 @@ head-foot-color()
   display: block
   width: $outterR
   height: 100%
-  font-size: 10px
+  font-size: $space-10-px
   margin: auto
 
   *
@@ -73,21 +73,21 @@ head-foot-color()
       -webkit-clip-path: polygon(100% 20%, 50% 50%, 70% -10%)
     &:after
       content: ''
-      width: 4.125em
-      height: 2.5em
+      width: $type-4-125
+      height: $type-2-5
       position: absolute
-      top: 0.8125em
-      right: 3.9375em
+      top: $type-0-8125
+      right: $type-3-9375
       background-image: linear-gradient($bgColor 65%, transparent 65%), radial-gradient($bgColor 51%, $borderColor 55%, $borderColor 68%, transparent 70%)
       transform: rotate(-66deg)
     .face
-      width: 5em
-      height: 3.75em
-      left: 9.0625em
-      top: 1.8125em
+      width: $type-5
+      height: $type-3-75
+      left: $type-9-0625
+      top: $type-1-8125
       position: absolute
       transform: rotate(-47deg)
-      background: radial-gradient(circle, $tummyColor 0%, $tummyColor 23%, transparent 23%) -0.1875em 1.0625em no-repeat, radial-gradient(circle, $borderColor 0%, $borderColor 6%, transparent 6%) 0.75em -0.75em no-repeat, radial-gradient(circle, $borderColor 0%, $borderColor 6%, transparent 6%) -0.75em -0.75em no-repeat, radial-gradient($bodyColor 0%, $bodyColor 15%, transparent 15%) 0 -0.6875em no-repeat, radial-gradient(circle, transparent 5%, $borderColor 5%, $borderColor 10%, transparent 10%) -0.1875em -0.3125em no-repeat, radial-gradient(circle, transparent 5%, $borderColor 5%, $borderColor 10%, transparent 10%) 0.1875em -0.3125em no-repeat, radial-gradient(circle, $bodyColor 45%, transparent 45%) 0 -0.1875em, linear-gradient(transparent 35%, $borderColor 35%, $borderColor 41%, transparent 41%, transparent 44%, $borderColor 44%, $borderColor 50%, transparent 50%, transparent 53%, $borderColor 53%, $borderColor 59%, transparent 59%)
+      background: radial-gradient(circle, $tummyColor 0%, $tummyColor 23%, transparent 23%) (-$type-0-1875) $type-1-0625 no-repeat, radial-gradient(circle, $borderColor 0%, $borderColor 6%, transparent 6%) $type-0-75 (-$type-0-75) no-repeat, radial-gradient(circle, $borderColor 0%, $borderColor 6%, transparent 6%) (-$type-0-75) (-$type-0-75) no-repeat, radial-gradient($bodyColor 0%, $bodyColor 15%, transparent 15%) 0 (-$type-0-6875) no-repeat, radial-gradient(circle, transparent 5%, $borderColor 5%, $borderColor 10%, transparent 10%) (-$type-0-1875) (-$type-0-3125) no-repeat, radial-gradient(circle, transparent 5%, $borderColor 5%, $borderColor 10%, transparent 10%) $type-0-1875 (-$type-0-3125) no-repeat, radial-gradient(circle, $bodyColor 45%, transparent 45%) 0 (-$type-0-1875), linear-gradient(transparent 35%, $borderColor 35%, $borderColor 41%, transparent 41%, transparent 44%, $borderColor 44%, $borderColor 50%, transparent 50%, transparent 53%, $borderColor 53%, $borderColor 59%, transparent 59%)
   .foot
     &:before, &:after
       content: ''
@@ -100,57 +100,57 @@ head-foot-color()
       -webkit-clip-path: polygon(50% 50%, 0% 50%, 0% 25%)
     .tummy-end
       tummy-style()
-      left: 1.1875em
-      top: 6.5625em
+      left: $type-1-1875
+      top: $type-6-5625
     .bottom
-      width: 2.1875em
-      height: 0.9375em
+      width: $type-2-1875
+      height: $type-0-9375
       position: absolute
-      top: 4.875em
-      left: 0.75em
-      border: 0.375em solid $borderColor
+      top: $type-4-875
+      left: $type-0-75
+      border: $type-0-375 solid $borderColor
       border-bottom: 0
       border-radius: 50%
       transform: rotate(21deg)
       background: $bodyColor
   .hands, .legs, .foot:after
-    width: 0.625em
-    height: 1.5625em
+    width: $type-0-625
+    height: $type-1-5625
     position: absolute
     border: $borderWidth solid $borderColor
     background-color: $bodyColor
   .hands
     border-top: 0
-    border-radius: 0 0 0.75em 0.75em
+    border-radius: 0 0 $type-0-75 $type-0-75
     &.left
-      top: 4.3em
-      left: 13.1875em
+      top: $type-4-3
+      left: $type-13-1875
       transform: rotate(-20deg)
     &.right
-      top: 5.125em
-      left: 10.975em
+      top: $type-5-125
+      left: $type-10-975
       transform: rotate(-25deg)
   .legs
     border-bottom: 0
-    border-radius: 0.75em 0.75em 0 0
+    border-radius: $type-0-75 $type-0-75 0 0
     &.left
-      top: 4.0625em
-      left: 3.125em
+      top: $type-4-0625
+      left: $type-3-125
       transform: rotate(25deg)
     &.right
-      top: 3.3125em
-      left: 0.75em
+      top: $type-3-3125
+      left: $type-0-75
       transform: rotate(22deg)
   .foot:after
-    width: .9em
-    height: 2.5em
-    top: 2.625em
-    left: 2.5em
+    width: $type-0-9
+    height: $type-2-5
+    top: $type-2-625
+    left: $type-2-5
     z-index: -1
     transform: rotate(25deg)
     background-color: $tailColor
     border-bottom: 0
-    border-radius: 0.75em 0.75em 0 0
+    border-radius: $type-0-75 $type-0-75 0 0
 
   animation: 2.74s linear infinite loading-cat
 

@@ -5,14 +5,14 @@
   flex-wrap: wrap;
   flex: 0 0 auto;
   width: $sidebar-desktop;
-  margin: .25rem 0 .75rem;
-  padding: 0 .625rem;
+  margin: $space-4 0 $space-12;
+  padding: 0 $space-10;
 
   transition: opacity 0.3s ease;
 
   li {
     width: 25%;
-    min-height: 1.875rem;
+    min-height: $space-30;
     the-transition();
 
     i {
@@ -33,7 +33,7 @@
     display: block;
     background: var(--primary-color);
     width: 0;
-    min-height: .125rem;
+    min-height: $space-2;
   }
 
   +tablet-mobile() {
@@ -42,9 +42,9 @@
 }
 
 // iPad landscape mode (not tested on macOS Safari)
-@media  screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape),
-        screen and (min-width: 768px) and (max-width: 1366px) and (orientation: landscape) and (-webkit-min-device-pixel-ratio: 2),
-        screen and (min-width: 768px) and (max-width: 1440px) and (-webkit-min-device-pixel-ratio: 1) {
+@media  screen and (min-width: $space-768-px) and (max-width: $space-1024-px) and (orientation: landscape),
+        screen and (min-width: $space-768-px) and (max-width: $space-1366-px) and (orientation: landscape) and (-webkit-min-device-pixel-ratio: 2),
+        screen and (min-width: $space-768-px) and (max-width: $space-1440-px) and (-webkit-min-device-pixel-ratio: 1) {
   #sidebar {
     overflow: visible;
   }

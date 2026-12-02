@@ -1,29 +1,29 @@
 $page-number-basic {
   display: inline-block;
-  margin: 0 .5rem;
-  padding: 0 .75rem;
+  margin: 0 $space-8;
+  padding: 0 $space-12;
   position: relative;
-  border-radius: .3125rem;
+  border-radius: $space-5;
 
   +mobile() {
-    margin: 0 .3125rem;
+    margin: 0 $space-5;
   }
 }
 
 .pagination {
   width: 100%;
-  padding: 1.25rem 3.125rem;
+  padding: $space-20 $space-50;
   text-align: center;
   display: inline-block;
   color: var(--grey-5);
 
   +mobile() {
-    padding: 1.25rem .625rem;
+    padding: $space-20 $space-10;
   }
 
   .inner {
     width: auto;
-    border-radius: .9375rem;
+    border-radius: $space-15;
   }
 
   .prev,
@@ -56,7 +56,7 @@ $page-number-basic {
     @extend $color-btn;
 
     &:hover {
-      box-shadow: 0 0 .3125rem var(--primary-color);
+      box-shadow: 0 0 $space-5 var(--primary-color);
     }
   }
 }

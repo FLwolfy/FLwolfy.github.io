@@ -6,7 +6,7 @@
   position: fixed;
   z-index: 10000;
   inset: 0;
-  color: #fff;
+  color: $ink-expand-color;
   opacity: 0;
   transition: opacity .2s ease;
   touch-action: none;
@@ -27,17 +27,17 @@
 .image-viewer__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(10, 8, 15, .88);
-  backdrop-filter: blur(.8rem) saturate(.8);
-  -webkit-backdrop-filter: blur(.8rem) saturate(.8);
+  background: $ink-image-viewer-background;
+  backdrop-filter: blur($space-12-8) saturate(.8);
+  -webkit-backdrop-filter: blur($space-12-8) saturate(.8);
 }
 
 .image-viewer__toolbar {
   position: absolute;
   z-index: 3;
-  top: calc(1rem + env(safe-area-inset-top));
-  right: calc(1rem + env(safe-area-inset-right));
-  left: calc(1rem + env(safe-area-inset-left));
+  top: calc($space-16 + env(safe-area-inset-top));
+  right: calc($space-16 + env(safe-area-inset-right));
+  left: calc($space-16 + env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -46,40 +46,40 @@
 
 .image-viewer__counter,
 .image-viewer__actions {
-  border: .0625rem solid rgba(255, 255, 255, .14);
-  border-radius: 999px;
-  background: rgba(20, 17, 28, .58);
-  box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .18);
-  backdrop-filter: blur(1rem);
-  -webkit-backdrop-filter: blur(1rem);
+  border: $hairline solid $ink-image-viewer-border;
+  border-radius: $space-999-px;
+  background: $ink-image-viewer-background-2;
+  box-shadow: 0 $space-8 $space-32 $ink-image-viewer-box-shadow;
+  backdrop-filter: blur($space-16);
+  -webkit-backdrop-filter: blur($space-16);
   pointer-events: auto;
 }
 
 .image-viewer__counter {
-  min-width: 4rem;
-  padding: .55rem .85rem;
-  color: rgba(255, 255, 255, .82);
-  font-size: .78rem;
+  min-width: $space-64;
+  padding: $space-8-8 $space-13-6;
+  color: $ink-image-viewer-color;
+  font-size: $space-12-48;
   line-height: 1;
   text-align: center;
 }
 
 .image-viewer__actions {
   display: flex;
-  padding: .2rem;
+  padding: $space-3-2;
 
   button,
   a {
     display: grid;
-    width: 2.35rem;
-    height: 2.35rem;
+    width: $space-37-6;
+    height: $space-37-6;
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #fff;
+    color: $ink-expand-color;
     font: inherit;
-    font-size: 1.25rem;
+    font-size: $space-20;
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -88,7 +88,7 @@
 
     &:hover,
     &:focus-visible {
-      background: rgba(255, 255, 255, .14);
+      background: $ink-image-viewer-border;
       outline: none;
     }
 
@@ -98,9 +98,9 @@
   }
 
   .image-viewer__reset {
-    width: 3.3rem;
-    border-radius: 999px;
-    font-size: .72rem;
+    width: $space-52-8;
+    border-radius: $space-999-px;
+    font-size: $space-11-52;
   }
 }
 
@@ -116,8 +116,8 @@
   top: 50%;
   left: 50%;
   display: block;
-  max-width: calc(100% - 9rem);
-  max-height: calc(100% - 8rem);
+  max-width: calc(100% - $space-144);
+  max-height: calc(100% - $space-128);
   margin: 0;
   object-fit: contain;
   background: transparent;
@@ -162,24 +162,24 @@
   position: absolute;
   z-index: 3;
   top: 50%;
-  width: 3rem;
-  height: 3rem;
-  padding: 0 0 .25rem;
-  border: .0625rem solid rgba(255, 255, 255, .14);
+  width: $space-48;
+  height: $space-48;
+  padding: 0 0 $space-4;
+  border: $hairline solid $ink-image-viewer-border;
   border-radius: 50%;
-  background: rgba(20, 17, 28, .58);
-  color: #fff;
-  font-size: 2rem;
+  background: $ink-image-viewer-background-2;
+  color: $ink-expand-color;
+  font-size: $space-32;
   line-height: 1;
   cursor: pointer;
   transform: translateY(-50%);
-  backdrop-filter: blur(1rem);
-  -webkit-backdrop-filter: blur(1rem);
+  backdrop-filter: blur($space-16);
+  -webkit-backdrop-filter: blur($space-16);
   transition: background .15s ease, transform .15s ease;
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, .16);
+    background: $ink-image-viewer-background-3;
     outline: none;
   }
 
@@ -189,29 +189,29 @@
 }
 
 .image-viewer__nav--previous {
-  left: calc(1rem + env(safe-area-inset-left));
+  left: calc($space-16 + env(safe-area-inset-left));
 }
 
 .image-viewer__nav--next {
-  right: calc(1rem + env(safe-area-inset-right));
+  right: calc($space-16 + env(safe-area-inset-right));
 }
 
 .image-viewer__caption {
   position: absolute;
   z-index: 3;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  left: 1rem;
+  right: $space-16;
+  bottom: calc($space-16 + env(safe-area-inset-bottom));
+  left: $space-16;
   overflow: hidden;
-  color: rgba(255, 255, 255, .78);
-  font-size: .82rem;
+  color: $ink-image-viewer-color-2;
+  font-size: $space-13-12;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: $space-767-px) {
   .image-viewer__toolbar {
     align-items: flex-start;
   }
@@ -229,15 +229,15 @@
   }
 
   .image-viewer__image {
-    max-width: calc(100% - 1.5rem);
-    max-height: calc(100% - 8rem);
+    max-width: calc(100% - $space-24);
+    max-height: calc(100% - $space-128);
   }
 
   .image-viewer__nav {
     top: auto;
-    bottom: calc(.75rem + env(safe-area-inset-bottom));
-    width: 2.65rem;
-    height: 2.65rem;
+    bottom: calc($space-12 + env(safe-area-inset-bottom));
+    width: $space-42-4;
+    height: $space-42-4;
     transform: none;
 
     &:active {
@@ -246,9 +246,9 @@
   }
 
   .image-viewer__caption {
-    right: 4.5rem;
-    bottom: calc(1.45rem + env(safe-area-inset-bottom));
-    left: 4.5rem;
+    right: $space-72;
+    bottom: calc($space-23-2 + env(safe-area-inset-bottom));
+    left: $space-72;
   }
 }
 

@@ -1,4 +1,6 @@
 :root {
+  --debug-column-line: rgba(99, 25, 70, .38);
+  --debug-square-line: rgba(99, 25, 70, .14);
   --grey-0: #fceded;
   --grey-1: #faedf6;
   --grey-2: #f0ddea;
@@ -96,6 +98,8 @@
 }
 
 [data-theme="dark"] {
+  --debug-column-line: rgba(255, 186, 224, .48);
+  --debug-square-line: rgba(255, 186, 224, .18);
   &:root {
     --grey-0: #210011;
     --grey-1: #27171f;
@@ -222,4 +226,3 @@
 .grey {
   color: var(--color-grey);
 }
-

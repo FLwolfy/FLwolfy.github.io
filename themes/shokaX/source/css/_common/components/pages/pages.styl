@@ -6,16 +6,16 @@
 
 .page {
   .notfound {
-    width: 18.75rem;
-    height: 22.625rem;
+    width: $space-300;
+    height: $space-362;
     background: url("../assets/404.png") no-repeat center bottom;
     text-align: center;
-    margin: 6.25rem auto;
+    margin: $space-100 auto;
   }
 
   .anchor {
     +mobile-small() {
-      left: .375rem;
+      left: $space-6;
     }
   }
 
@@ -23,12 +23,12 @@
     font-family-icons();
     color: var(--grey-4);
     position: absolute;
-    left: -1.5625rem;
-    margin-top: .05rem;
+    left: (-$space-25);
+    margin-top: $space-0-8;
     visibility: visible;
 
     +mobile-small() {
-      left: .825rem;
+      left: $space-13-2;
     }
   }
 
@@ -36,12 +36,12 @@
     @extend .i-sakura:before;
     @extend .rotate;
     font-size: $font-size-small;
-    margin-top: .15rem;
-    color: pink;
-    left: -1.875rem;
+    margin-top: $space-2-4;
+    color: $ink-page-anchor;
+    left: (-$space-30);
 
     +mobile-small() {
-      left: -.3125rem;
+      left: (-$space-5);
     }
   }
 

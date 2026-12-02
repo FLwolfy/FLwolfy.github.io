@@ -1,16 +1,16 @@
 .tip {
   position: fixed;
   background: var(--grey-9-a5);
-  color: #fff;
+  color: $ink-expand-color;
   top: 50%;
   left: 50%;
   z-index: $zindex-5;
-  padding: .625rem 1rem;
-  border-radius: .625rem;
+  padding: $space-10 $space-16;
+  border-radius: $space-10;
   transform: translate(-50%,-50%);
   text-align: center;
   font-size: $font-size-small;
-  backdrop-filter: blur(.625rem);
+  backdrop-filter: blur($space-10);
   @extend .fade-in;
 
   &.hide {

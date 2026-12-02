@@ -5,15 +5,15 @@
   justify-content: space-around;
 
   > div {
-    width: calc(50% - 2rem);
-    padding: 1rem;
+    width: calc(50% - $space-32);
+    padding: $space-16;
   }
 
   +mobile() {
     flex-direction: column-reverse;
 
     > div {
-      width: calc(100% - 1rem) !important;
+      width: calc(100% - $space-16) !important;
     }
   }
 
@@ -22,8 +22,8 @@
   }
 
   .item {
-    padding: .5rem 0 .5rem 2rem;
-    border-bottom: .0625rem dashed var(--grey-4);
+    padding: $space-8 0 $space-8 $space-32;
+    border-bottom: $hairline dashed var(--grey-4);
     position: relative;
 
     &::before {
@@ -31,11 +31,11 @@
       content: counter(counter);
       position: absolute;
       left: 0;
-      font-size: 1.5em;
+      font-size: $type-1-5;
       color: var(--grey-4);
       line-height: 1.2;
       text-align: right;
-      width: 1em;
+      width: $type-1;
     }
 
 
@@ -43,14 +43,14 @@
       display: block;
       text-overflow: ellipsis;
       overflow: hidden;
-      max-height: 2rem;
+      max-height: $space-32;
       white-space: nowrap;
     }
 
     .breadcrumb {
       margin: 0;
       display: flex;
-      max-height: 2rem;
+      max-height: $space-32;
     }
   }
 

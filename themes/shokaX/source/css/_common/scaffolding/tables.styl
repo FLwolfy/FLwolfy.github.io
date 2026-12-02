@@ -5,7 +5,7 @@
     border-collapse: collapse;
     border-spacing: 0;
     font-size: $font-size-small;
-    margin: 0 0 1.25rem 0;
+    margin: 0 0 $space-20 0;
     width: 100%;
     overflow: auto;
 
@@ -21,24 +21,24 @@
 
     caption, th, td {
       font-weight: normal;
-      padding: .5rem;
+      padding: $space-8;
       text-align: left;
       vertical-align: middle;
     }
 
     th, td {
-      border: .0625rem solid var(--grey-3);
-      border-bottom: .1875rem solid var(--grey-3);
+      border: $hairline solid var(--grey-3);
+      border-bottom: $space-3 solid var(--grey-3);
     }
 
     th {
       font-weight: 700;
-      padding-bottom: .625rem;
+      padding-bottom: $space-10;
       text-align: center;
     }
 
     td {
-      border-bottom-width: .0625rem;
+      border-bottom-width: $hairline;
 
       p:last-child, pre:last-child, .highlight:last-child {
         margin: 0;

@@ -10,25 +10,25 @@ details{
   summary {
     outline: none;
     cursor: pointer;
-    padding: .625rem;
+    padding: $space-10;
     background: var(--note-bg, none);
-    border-radius: .25rem;
+    border-radius: $space-4;
     transition: all .4s ease;
 
     &::before {
       font-family-icons();
       @extend .i-angle-right:before;
       color: var(--grey-4);
-      margin-right: .5rem;
+      margin-right: $space-8;
     }
   }
 
   > div {
-    padding: .625rem;
+    padding: $space-10;
   }
 
   &.primary, &.info, &.success, &.warning, &.danger {
-    margin: 0 0 .8rem;
+    margin: 0 0 $space-12-8;
     summary {
       color: var(--note-text);
       &::before {
@@ -40,12 +40,12 @@ details{
 
 details[open] {
   background: var(--note-bg, none);
-  border-radius: .25rem;
+  border-radius: $space-4;
   color: var(--grey-6);
 
   summary {
     background: var(--note-hover, var(--grey-2));
-    border-radius: .25rem;
+    border-radius: $space-4;
 
     &::before {
       @extend .i-angle-down:before;
@@ -54,18 +54,18 @@ details[open] {
   }
 
   > div {
-    margin: 0 0 .8rem;
+    margin: 0 0 $space-12-8;
     @extend .fade-in;
   }
 
   &.primary, &.info, &.success, &.warning, &.danger {
     color: var(--note-text);
     > summary {
-      color: #FFF;
-      border-radius: .25rem .25rem 0 0;
+      color: $ink-expand-color;
+      border-radius: $space-4 $space-4 0 0;
 
       &::before {
-        color: #FFF;
+        color: $ink-expand-color;
       }
     }
   }

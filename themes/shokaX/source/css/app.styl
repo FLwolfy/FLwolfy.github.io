@@ -10,10 +10,11 @@ if hexo-config('injects.mixin')
   for $inject_mixin in hexo-config('injects.mixin')
     @import $inject_mixin;
 
+@import "_colors";
+@import "_grid";
+
 if $colors = hexo-config('style.colors')
   @import $colors;
-else
-  @import "_colors";
 
 if $_iconfont = hexo-config('style.iconfont')
   @import $_iconfont;
@@ -22,4 +23,3 @@ else
 
 if $custom = hexo-config('style.custom')
   @import $custom;
-

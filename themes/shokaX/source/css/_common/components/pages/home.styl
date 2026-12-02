@@ -1,10 +1,10 @@
 $item {
   position: relative;
   color: inherit;
-  width: calc(50% - 2rem);
-  min-width: calc(50% - 2rem);
-  height: 14rem;
-  margin: 1rem;
+  width: calc(50% - $space-32);
+  min-width: calc(50% - $space-32);
+  height: $space-224;
+  margin: $space-16;
   opacity: 0;
 
   &.show {
@@ -15,9 +15,9 @@ $item {
   }
 
   +mobile() {
-    width: calc(100% - 1rem) !important;
-    min-width: calc(100% - 1rem) !important;
-    margin: 1rem .5rem !important;
+    width: calc(100% - $space-16) !important;
+    min-width: calc(100% - $space-16) !important;
+    margin: $space-16 $space-8 !important;
   }
 }
 
@@ -27,10 +27,10 @@ $item {
     bottom: 0;
     right: 0;
     transform-style: preserve-3d;
-    transform: translateZ(2rem);
+    transform: translateZ($space-32);
     backface-visibility: hidden;
-    padding: .3rem 1rem;
-    border-radius: 1rem 0;
+    padding: $space-4-8 $space-16;
+    border-radius: $space-16 0;
     color: var(--grey-0);
     background-image: linear-gradient(to right, var(--color-pink) 0, var(--color-orange) 100%);
 
@@ -38,24 +38,24 @@ $item {
       position: absolute;
       display: block;
       content: '';
-      height: calc(100% - 1rem);
-      width: calc(100% - 1rem);
+      height: calc(100% - $space-16);
+      width: calc(100% - $space-16);
       transform-style: preserve-3d;
-      transform: translateZ(-2rem);
+      transform: translateZ((-$space-32));
       backface-visibility: hidden;
-      border-radius: 5rem;
-      left: .5rem;
-      top: .8rem;
-      box-shadow: 0 0 .6rem .6rem var(--color-pink-a3);
+      border-radius: $space-80;
+      left: $space-8;
+      top: $space-12-8;
+      box-shadow: 0 0 $space-9-6 $space-9-6 var(--color-pink-a3);
       background-color: var(--color-pink-a3);
     }
 
     &:hover {
-      transform: translateZ(2.5rem);
+      transform: translateZ($space-40);
     }
 
     &:hover::before {
-      transform: translateZ(-2.5rem);
+      transform: translateZ((-$space-40));
     }
   }
 
@@ -76,24 +76,24 @@ $item {
     color: var(--grey-5);
 
     .ic {
-      margin-right: .0625rem;
+      margin-right: $hairline;
     }
 
     .item + .item {
-      margin-left: .625rem;
+      margin-left: $space-10;
     }
 
     &.footer {
       position: absolute;
-      bottom: .5rem;
-      max-width: calc(100% - 7rem);
+      bottom: $space-8;
+      max-width: calc(100% - $space-112);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       justify-content: flex-start;
 
       span {
-        margin-right: .5rem;
+        margin-right: $space-8;
       }
     }
   }
@@ -113,7 +113,7 @@ $item {
   .item {
 
     @extend $item;
-    perspective: 62.5rem;
+    perspective: $space-1000;
     &.show {
       display: block !important;
     }
@@ -122,7 +122,7 @@ $item {
     .info {
       position: absolute;
       the-flex();
-      border-radius: .375rem;
+      border-radius: $space-6;
       height: 100%;
       width: 100%;
       backface-visibility: hidden;
@@ -133,7 +133,7 @@ $item {
     .cover {
       background-position: center;
       background-size: cover;
-      padding: .5rem 1rem;
+      padding: $space-8 $space-16;
       font-size: $font-size-medium;
       color: var(--header-text-color);
       overflow: hidden;
@@ -145,11 +145,11 @@ $item {
         white-space: normal;
         text-align: center;
 
-        font-size: 2.5rem;
+        font-size: $space-40;
         font-weight: bold;
 
         /* 文字描边 */
-        -webkit-text-stroke: 0.4rem black;   /* 边框颜色和粗细 */
+        -webkit-text-stroke: $space-6-4 $ink-home--webkit-text-stroke;   /* 边框颜色和粗细 */
         paint-order: stroke fill;                    /* 确保描边在文字外 */
       }
 
@@ -161,7 +161,7 @@ $item {
         left: 0;
         right: 0;
         bottom: 0;
-        background-image: linear-gradient(135deg, #434343 0%, black 100%);
+        background-image: linear-gradient(135deg, $ink-home-background-image 0%, $ink-home--webkit-text-stroke 100%);
         opacity: .25;
         z-index: $zindex-0;
       }
@@ -169,12 +169,12 @@ $item {
       span {
         font-size: $font-size-smallest;
         position: absolute;
-        right: .9375rem;
-        top: .625rem;
-        padding: 0 .3125rem;
-        border-radius: .3125rem;
-        box-shadow: 0 0 .3125rem .0625rem rgba(0,0,0,.6);
-        background: rgba(0,0,0,.5);
+        right: $space-15;
+        top: $space-10;
+        padding: 0 $space-5;
+        border-radius: $space-5;
+        box-shadow: 0 0 $space-5 $hairline $ink-home-box-shadow;
+        background: $ink-home-background;
       }
     }
 
@@ -182,19 +182,19 @@ $item {
     .info {
       background-color: var(--grey-0);
       transform: rotateY(-180deg);
-      padding: 1rem 1.5rem 4rem;
+      padding: $space-16 $space-24 $space-64;
       justify-content: space-between;
 
       +mobile() {
-        padding: 1rem 1rem 4rem;
+        padding: $space-16 $space-16 $space-64;
       }
 
       .ribbon {
-        left: -2.5rem;
-        margin-bottom: .8rem;
-        max-width: calc(100% + 2rem);
+        left: (-$space-40);
+        margin-bottom: $space-12-8;
+        max-width: calc(100% + $space-32);
         +mobile() {
-          left: -2rem;
+          left: (-$space-32);
         }
       }
     }
@@ -210,7 +210,7 @@ $item {
 
       .info {
         transform: rotateY(0deg);
-        box-shadow: 0 0 2rem var(--box-bg-shadow);
+        box-shadow: 0 0 $space-32 var(--box-bg-shadow);
       }
     }
 
@@ -230,9 +230,9 @@ $item {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      row-gap: .7rem;
+      row-gap: $space-11-2;
       align-content: baseline;
-      min-height: 5rem;
+      min-height: $space-80;
 
       a {
         width: 45%;
@@ -244,17 +244,17 @@ $item {
         color: var(--primary-color);
 
         background: var(--grey-2-a6);
-        border-radius: 0.5rem;
-        padding: 0.3rem 0.6rem;
+        border-radius: $space-8;
+        padding: $space-4-8 $space-9-6;
 
-        box-shadow: 0 2px 6px var(--box-bg-shadow);  /* 基础阴影 */
+        box-shadow: 0 $space-2-px $space-6-px var(--box-bg-shadow);  /* 基础阴影 */
         transition: all 0.2s ease-in-out;           /* 平滑过渡 */
       }
 
       a:hover {
         background: var(--color-orange);
-        transform: translateY(-4px);                /* 上移一点 */
-        box-shadow: 0 6px 12px var(--box-bg-shadow); /* hover 阴影更明显 */
+        transform: translateY((-$space-4-px));                /* 上移一点 */
+        box-shadow: 0 $space-6-px $space-12-px var(--box-bg-shadow); /* hover 阴影更明显 */
       }
     }
   }
@@ -267,10 +267,10 @@ $item {
     @extend $item;
 
     display: flex;
-    border-radius: .625rem;
+    border-radius: $space-10;
 
-    width: calc(100% - 2rem);
-    min-width: calc(100% - 2rem);
+    width: calc(100% - $space-32);
+    min-width: calc(100% - $space-32);
 
     shadow-box(false);
     the-transition();
@@ -283,7 +283,7 @@ $item {
     }
 
     &:hover {
-      box-shadow: 0 0 2rem var(--box-bg-shadow);
+      box-shadow: 0 0 $space-32 var(--box-bg-shadow);
 
       .cover img {
         transform: scale(1.05) rotate(1deg);
@@ -293,17 +293,17 @@ $item {
 
   .cover {
     width: 50%;
-    margin-right: 1.5rem;
+    margin-right: $space-24;
     clip-path: polygon(0 0, 92% 0%, 100% 100%, 0% 100%);
-    border-radius: .625rem 0 0 .625rem;
+    border-radius: $space-10 0 0 $space-10;
     overflow: hidden;
 
     +mobile() {
       width: 100%;
-      height: 14rem;
+      height: $space-224;
       margin: auto;
       clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
-      border-radius: .625rem .625rem 0 0;
+      border-radius: $space-10 $space-10 0 0;
     }
 
     img {
@@ -317,13 +317,13 @@ $item {
   .info {
     position: relative;
     width: 50%;
-    padding: 1rem 1.5rem 3rem 0;
-    perspective: 62.5rem;
+    padding: $space-16 $space-24 $space-48 0;
+    perspective: $space-1000;
 
     +mobile() {
       width: 100%;
-      height: 14rem;
-      padding: 0 1rem 3rem;
+      height: $space-224;
+      padding: 0 $space-16 $space-48;
     }
 
     .meta {
@@ -342,14 +342,14 @@ $item {
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: nowrap;
-      margin: .625rem 0;
+      margin: $space-10 0;
       color: var(--primary-color);
     }
 
     .excerpt {
       overflow: hidden;
       font-size: $font-size-small;
-      max-height: 5rem;
+      max-height: $space-80;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
@@ -368,23 +368,23 @@ $item {
 
     .cover {
       margin-right: auto;
-      margin-left: 1.5rem;
+      margin-left: $space-24;
       clip-path: polygon(0 0%, 100% 0%, 100% 100%, 8% 100%);
-      border-radius: 0 .625rem .625rem 0;
+      border-radius: 0 $space-10 $space-10 0;
 
       +mobile() {
         width: 100%;
         margin: auto;
         clip-path: polygon(0 0,100% 0,100% 100%,0 92%);
-        border-radius: .625rem .625rem 0 0;
+        border-radius: $space-10 $space-10 0 0;
       }
     }
 
     .info {
-      padding: 1rem 0 3rem 1.5rem;
+      padding: $space-16 0 $space-48 $space-24;
 
       +mobile() {
-        padding: 0 1rem 3rem;
+        padding: 0 $space-16 $space-48;
       }
 
       .meta {
@@ -395,12 +395,12 @@ $item {
     .btn {
       left: 0;
       right: auto;
-      border-radius: 0 1rem;
+      border-radius: 0 $space-16;
       background-image: linear-gradient(to right, var(--color-orange) 0, var(--color-pink) 100%);
     }
 
     .meta.footer {
-      right: .5rem;
+      right: $space-8;
       justify-content: flex-start;
     }
 

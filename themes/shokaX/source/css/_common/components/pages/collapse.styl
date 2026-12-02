@@ -3,12 +3,12 @@
 
   small {
     color: var(--grey-4);
-    margin: auto .3125rem;
+    margin: auto $space-5;
   }
 
   .item {
     position: relative;
-    padding: 1.25rem 1.875rem;
+    padding: $space-20 $space-30;
     margin: 0;
 
 
@@ -18,11 +18,11 @@
       z-index: $zindex-1;
       the-transition();
       box-sizing: unset;
-      top: 1.9rem;
+      top: $space-30-4;
       left: 0;
-      width: .6rem;
-      height: .6rem;
-      border: .15rem solid var(--primary-color);
+      width: $space-9-6;
+      height: $space-9-6;
+      border: $space-2-4 solid var(--primary-color);
       border-radius: 50%;
       background: var(--grey-1);
     }
@@ -30,10 +30,10 @@
     &:not(:last-child):not(.title)::after {
       content: "";
       position: absolute;
-      top: 1.9rem;
-      bottom: -1.9rem;
-      left: .35rem;
-      border-left: .2rem solid var(--color-red-a3);
+      top: $space-30-4;
+      bottom: (-$space-30-4);
+      left: $space-5-6;
+      border-left: $space-3-2 solid var(--color-red-a3);
     }
 
     &:hover::before {
@@ -55,15 +55,15 @@
 
   .item.section {
     &::before {
-      width: .4rem;
-      height: .4rem;
-      margin-left: .1rem;
+      width: $space-6-4;
+      height: $space-6-4;
+      margin-left: $space-1-6;
     }
   }
 
   .item.title, .item.header, .item.section {
     a {
-      border-bottom: .0625rem dashed var(--grey-4);
+      border-bottom: $hairline dashed var(--grey-4);
     }
     &:hover a {
       border-bottom-color: var(--color-blue);
@@ -73,10 +73,10 @@
   .item.normal {
 
     &::before {
-      top: 1.4rem;
-      width: .2rem;
-      height: .2rem;
-      margin-left: .2rem;
+      top: $space-22-4;
+      width: $space-3-2;
+      height: $space-3-2;
+      margin-left: $space-3-2;
       background: var(--primary-color);
     }
 
@@ -87,13 +87,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    padding: .625rem 1.875rem;
+    padding: $space-10 $space-30;
 
 
     .meta {
       display: inline;
       font-size: $font-size-smallest;
-      margin-right: .625rem;
+      margin-right: $space-10;
 
       time {
         color: var(--grey-4);
@@ -113,7 +113,7 @@
 
       .i-link-alt {
         font-size: $font-size-small;
-        margin-left: .3125rem;
+        margin-left: $space-5;
       }
     }
   }

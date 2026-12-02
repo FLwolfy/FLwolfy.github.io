@@ -11,7 +11,7 @@ pre > svg {
 
 pre.graphviz {
   white-space: normal;
-  max-width: calc(100% - 3.125rem);
+  max-width: calc(100% - $space-50);
   svg > g > polygon {
     fill: var(--grey-1);
   }
@@ -19,7 +19,7 @@ pre.graphviz {
 
 .mermaid {
   &.graph svg{
-    max-height: 18.75rem;
+    max-height: $space-300;
   }
 
   @import 'flowchart';
@@ -34,4 +34,3 @@ pre.graphviz {
 :root {
   --mermaid-font-family: "trebuchet ms", verdana, arial;
 }
-

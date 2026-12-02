@@ -34,14 +34,14 @@ main {
   position: relative;
   z-index: $zindex-2;
   background: linear-gradient(to top, var(--grey-0) 0, var(--grey-1) 20%) no-repeat top;
-  box-shadow: 0 1.25rem 1rem .3125rem var(--body-bg-shadow);
+  box-shadow: 0 $space-20 $space-16 $space-5 var(--body-bg-shadow);
 
   width: $content-wrap;
 
-  min-height: 37.5rem;
+  min-height: $space-600;
 
   .cat {
-    margin-top: 10rem;
+    margin-top: $space-160;
   }
 
   .wrap {
@@ -50,7 +50,7 @@ main {
   }
 
   .wrap:nth-child(1) {
-    margin-bottom: 1.25rem;
+    margin-bottom: $space-20;
   }
 
   +tablet-mobile() {

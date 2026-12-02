@@ -3,13 +3,13 @@
 
   ul {
 
-    padding: 0 .125rem .3125rem 1.25rem;
+    padding: 0 $space-2 $space-5 $space-20;
     text-align: left;
 
     li {
       position: relative;
       line-height: 1.8;
-      padding-bottom: .625rem;
+      padding-bottom: $space-10;
 
       a {
         text-overflow: ellipsis;
@@ -25,15 +25,15 @@
 
       &::before {
         content: "";
-        width: .5rem;
-        height: .5rem;
+        width: $space-8;
+        height: $space-8;
         background: var(--primary-color);
         box-sizing: unset;
-        left: -1.25rem;
-        top: .3125rem;
+        left: (-$space-20);
+        top: $space-5;
         border-radius: 100%;
         position: absolute;
-        border: .1875rem solid var(--grey-1);
+        border: $space-3 solid var(--grey-1);
         z-index: $zindex-1;
         the-transition();
       }
@@ -45,11 +45,11 @@
       &:not(:last-child)::after {
         content: "";
         height: 100%;
-        width: .125rem;
+        width: $space-2;
         background: var(--color-red-a3);
         position: absolute;
-        left: -.875rem;
-        top: .5rem;
+        left: (-$space-14);
+        top: $space-8;
       }
     }
   }

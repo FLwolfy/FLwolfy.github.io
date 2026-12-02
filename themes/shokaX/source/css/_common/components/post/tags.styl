@@ -1,18 +1,18 @@
 .post .tags {
   text-align: left;
-  margin-top: .625rem;
+  margin-top: $space-10;
   font-size: $font-size-smallest;
 
   a {
     display: inline-block;
     position: relative;
-    padding: 0 .3125rem;
-    border-radius: .3125rem;
+    padding: 0 $space-5;
+    border-radius: $space-5;
     background: var(--note-bg);
     color: var(--note-text);
 
     &:not(:last-child) {
-      margin-right: .625rem;
+      margin-right: $space-10;
     }
 
     &:before {
@@ -23,7 +23,7 @@
       width: 0;
       right: 0;
       background: var(--color-red-a1);
-      border-radius: .25rem;
+      border-radius: $space-4;
       the-transition();
     }
 

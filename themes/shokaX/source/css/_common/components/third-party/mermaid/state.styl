@@ -1,18 +1,18 @@
 g.stateGroup text {
   fill: var(--text-color);
   stroke: none;
-  font-size: .625rem;
+  font-size: $space-10;
   font-family: var(--mermaid-font-family);
 }
 g.stateGroup text {
   fill: var(--text-color);
   stroke: none;
-  font-size: .625rem;
+  font-size: $space-10;
 
 }
 g.stateGroup .state-title {
   font-weight: bolder;
-  fill: black;
+  fill: $ink-home--webkit-text-stroke;
 }
 
 g.stateGroup rect {
@@ -32,13 +32,13 @@ g.stateGroup line {
 }
 
 .stateGroup .composit {
-  fill: white;
-  border-bottom: .0625rem
+  fill: $ink-sequence-fill;
+  border-bottom: $hairline
 }
 
 .stateGroup .alt-composit {
-  fill: #e0e0e0;
-  border-bottom: .0625rem
+  fill: $ink-state-fill;
+  border-bottom: $hairline
 }
 
 .state-note {
@@ -46,9 +46,9 @@ g.stateGroup line {
   fill: var(--grey-3);
 
   text {
-    fill: black;
+    fill: $ink-home--webkit-text-stroke;
     stroke: none;
-    font-size: .625rem;
+    font-size: $space-10;
   }
 }
 
@@ -60,19 +60,19 @@ g.stateGroup line {
 }
 
 .stateLabel text {
-  fill: black;
-  font-size: .625rem;
+  fill: $ink-home--webkit-text-stroke;
+  font-size: $space-10;
   font-weight: bold;
   font-family: var(--mermaid-font-family);
 }
 
 .node circle.state-start {
-  fill: black;
-  stroke: black;
+  fill: $ink-home--webkit-text-stroke;
+  stroke: $ink-home--webkit-text-stroke;
 }
 .node circle.state-end {
-  fill: black;
-  stroke: white;
+  fill: $ink-home--webkit-text-stroke;
+  stroke: $ink-sequence-fill;
   stroke-width: 1.5
 }
 #statediagram-barbEnd {
@@ -82,25 +82,25 @@ g.stateGroup line {
 .statediagram-cluster rect {
   fill: var(--grey-1);
   stroke: var(--text-color);
-  stroke-width: .0625rem;
+  stroke-width: $hairline;
 }
 .statediagram-cluster rect.outer {
-  rx: .3125rem;
-  ry: .3125rem;
+  rx: $space-5;
+  ry: $space-5;
 }
 .statediagram-state .divider {
   stroke: var(--text-color);
 }
 
 .statediagram-state .title-state {
-  rx: .3125rem;
-  ry: .3125rem;
+  rx: $space-5;
+  ry: $space-5;
 }
 .statediagram-cluster.statediagram-cluster .inner {
-  fill: white;
+  fill: $ink-sequence-fill;
 }
 .statediagram-cluster.statediagram-cluster-alt .inner {
-  fill: #e0e0e0;
+  fill: $ink-state-fill;
 }
 
 .statediagram-cluster .inner {
@@ -109,12 +109,12 @@ g.stateGroup line {
 }
 
 .statediagram-state rect.basic {
-  rx: .3125rem;
-  ry: .3125rem;
+  rx: $space-5;
+  ry: $space-5;
 }
 .statediagram-state rect.divider {
   stroke-dasharray: 10,10;
-  fill: #efefef;
+  fill: $ink-state-fill-2;
 }
 
 .note-edge {
@@ -124,7 +124,7 @@ g.stateGroup line {
 .statediagram-note rect {
   stroke: var(--grey-4);
   fill: var(--grey-3);
-  stroke-width: .0625rem;
+  stroke-width: $hairline;
   rx: 0;
   ry: 0;
 }
