@@ -1,0 +1,13 @@
+//- binft.pug
+//- 只有在主页才启用 binft
+- if (page.path === 'index.html')
+  script(src=url_for('/js/binft.js'))
+  script.
+    (function(){
+      document.addEventListener('DOMContentLoaded', function(){
+        const logo = document.querySelector('a.logo');
+        const titleEl = logo.querySelector('h1.title');
+        if(!titleEl) return;
+        binft(titleEl, titleEl.textContent);
+      });
+    })();

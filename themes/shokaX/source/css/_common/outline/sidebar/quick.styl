@@ -1,0 +1,51 @@
+#quick {
+  opacity: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  width: $sidebar-desktop;
+  margin: .25rem 0 .75rem;
+  padding: 0 .625rem;
+
+  transition: opacity 0.3s ease;
+
+  li {
+    width: 25%;
+    min-height: 1.875rem;
+    the-transition();
+
+    i {
+      cursor: pointer;
+    }
+
+    a {
+      width: 100%;
+      display: block;
+    }
+
+    &:hover {
+      color: var(--primary-color);
+    }
+  }
+
+  li.percent {
+    display: block;
+    background: var(--primary-color);
+    width: 0;
+    min-height: .125rem;
+  }
+
+  +tablet-mobile() {
+    display: none;
+  }
+}
+
+// iPad landscape mode (not tested on macOS Safari)
+@media  screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape),
+        screen and (min-width: 768px) and (max-width: 1366px) and (orientation: landscape) and (-webkit-min-device-pixel-ratio: 2),
+        screen and (min-width: 768px) and (max-width: 1440px) and (-webkit-min-device-pixel-ratio: 1) {
+  #sidebar {
+    overflow: visible;
+  }
+}

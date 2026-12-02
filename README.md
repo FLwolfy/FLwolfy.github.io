@@ -1,28 +1,24 @@
-# Hsuan-Kai Liao · personal site
+# FLwolfy's Blog
 
-An Astro static site for projects, writing, and a CV. English is at `/`; `/cn/` is a Simplified Chinese placeholder with the same layout and theme.
+This site uses Hexo and the customized FLwolfy.ShokaX theme. The theme lives in
+`themes/shokaX/` as normal source files, copied from revision
+`071ccc9656976a3f119752c7888ebf29289f92be` and maintained here. A clone of this
+repository contains the full theme; no submodule or separate theme install is needed.
 
-## Preview locally
+## Build and preview
 
-Use Node 24.22.3 or newer.
+Use Node.js 24 and npm:
 
 ```sh
 npm ci
-npm run dev -- --host 0.0.0.0 --port 4321
+npm run build
+python3 -m http.server 4321 --directory public
 ```
 
-Open `http://localhost:4321`. Use the moon button to switch theme, or **G** / **Grid** to toggle the column and baseline overlay. On the blog, scroll, drag, or use the arrow keys or buttons to browse the wheel. The ordinary article index works independently.
+The build compiles the theme without deleting its TypeScript, runs Hexo and
+builds the Pagefind search index. GitHub Actions runs the same build and
+publishes `public/` directly to GitHub Pages.
 
-## Maintenance
-
-| Task | Edit |
-| --- | --- |
-| Publish a post | Copy a Markdown example in `src/content/posts/en/`; set its unique URL `path`, title, summary, date and topic. Remove the sample flag for real content. |
-| Add a project | Add Markdown in `src/content/projects/en/` with order, title, summary, category, technologies and a public repository URL. |
-| Edit the CV | Update `src/content/cv/en/profile.json`. Leave the sample flag on until real information is supplied. |
-| Add a page | Add an Astro route in `src/pages/` and compose `SiteLayout`, `PageHead` and shared components. |
-| Add Chinese content | Add independent records under `src/content/<collection>/cn/` and routes under `src/pages/cn/`. Reuse components and tokens; don't copy English content as fallback. |
-
-Schemas live in `src/content.config.ts`; the visual system lives in `src/styles/tokens.css`. See [AGENTS.md](AGENTS.md) for the rulebook and focused contributor skills.
-
-Run `npm run check`, `npm test` and `npm run build`. The GitHub Pages workflow builds and publishes `dist/` from `main`.
+Add articles under `source/_posts/`, drafts under `source/_drafts/` and local
+article images under `source/images/`. Refer to those images with
+`/images/...` URLs. The home carousel list is in `source/_data/images.yml`.

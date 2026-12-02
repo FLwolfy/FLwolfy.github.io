@@ -1,0 +1,74 @@
+import { pageScroll } from '../library/anime'
+import { BODY, CONFIG, LOCAL_HASH, LOCAL_URL, scrollAction, setLocalHash } from './globalVars'
+import { createChild } from '../library/proto'
+
+// 显示提示(现阶段用于版权及复制结果提示)
+export const showtip = (msg: string): void | never => {
+  if (!msg) {
+    return
+  }
+
+  const tipbox = createChild(BODY, 'div', {
+    innerHTML: msg,
+    className: 'tip'
+  })
+
+  setTimeout(() => {
+    tipbox.classList.add('hide')
+    setTimeout(() => {
+      BODY.removeChild(tipbox)
+    }, 300)
+  }, 3000)
+}
+
+export const pagePosition = () => {
+  // 判断配置项是否开启了自动记录滚动位置
+  if (CONFIG.auto_scroll && LOCAL.ispost) {
+    // 将当前页面的滚动位置存入本地缓存
+    localStorage.setItem(LOCAL_URL, String(scrollAction.y))
+  }
+}
+
+export const positionInit = () => {
+  // 获取页面锚点
+  const anchor = window.location.hash
+
+  let target = null
+  if (LOCAL_HASH) {
+    localStorage.removeItem(LOCAL_URL)
+    return
+  }
+
+  if (anchor) {
+    try {
+      target = document.getElementById(decodeURIComponent(anchor.slice(1)))
+    } catch (e) {
+      target = null
+    }
+  } else if (LOCAL.ispost) {
+    target = CONFIG.auto_scroll ? parseInt(localStorage.getItem(LOCAL_URL)) : 0
+  } else {
+    localStorage.removeItem(LOCAL_URL)
+  }
+
+  if (target) {
+    pageScroll(target)
+    setLocalHash(1)
+  }
+}
+
+/*
+基于clipboard API的复制功能，仅在https环境下有效
+*/
+export const clipBoard = (str: string, callback?: (result:boolean) => void) => {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(str).then(() => {
+      callback && callback(true)
+    }, () => {
+      callback && callback(false)
+    })
+  } else {
+    console.error('Too old browser, clipborad API not supported.')
+    callback && callback(false)
+  }
+}

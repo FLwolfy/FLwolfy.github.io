@@ -1,0 +1,40 @@
+//- tagCloud3d.pug
+//- 只有在标签页才启用3D标签云
+- if (page.type === 'tags')
+  link(rel="stylesheet", href=url_for('/css/tagCloud3d.css'))
+  script(src="https://cdn.jsdelivr.net/npm/TagCloud@2.2.0/dist/TagCloud.min.js")
+
+  script.
+    (function() {
+      document.addEventListener('DOMContentLoaded', function() {
+        var wrap = document.querySelector('.collapse.wrap');
+        if (!wrap) return;
+
+        var cloudContainer = document.createElement('div');
+        cloudContainer.id = 'tag-cloud-3d';
+        wrap.appendChild(cloudContainer);
+
+        var tags = !{JSON.stringify(site.tags.map(t => t.name))};
+        var tagSlugMap = !{JSON.stringify(site.tags.reduce((obj, t) => {obj[t.name] = t.slug;return obj;}, {}))};
+        var tagsBaseUrl = !{JSON.stringify(url_for('/tags/'))};
+
+        if (typeof TagCloud !== 'undefined') {
+          TagCloud(cloudContainer, tags, {
+            radius: 200,
+            maxSpeed: 'fast',
+            initSpeed: 'normal',
+            direction: 135,
+            keep: false
+          });
+
+          var items = cloudContainer.querySelectorAll('.tagcloud--item');
+          items.forEach(function(item) {
+            item.style.cursor = 'pointer';
+            item.addEventListener('click', function() {
+              var tagName = item.textContent.trim();
+              window.location.href = tagsBaseUrl + tagSlugMap[tagName] + '/';
+            });
+          });
+        }
+      });
+    })();

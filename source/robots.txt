@@ -1,0 +1,9 @@
+User-agent: *
+
+Allow: /
+
+# Keep static assets crawlable for rendering/indexing quality.
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://flwolfy.github.io/sitemap.xml

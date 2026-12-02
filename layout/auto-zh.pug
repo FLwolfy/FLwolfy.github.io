@@ -1,0 +1,19 @@
+style.
+  html.zh-auto-pending {
+    overflow: hidden;
+  }
+  html.zh-auto-pending #container,
+  html.zh-auto-pending #pagefind_mount {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html.zh-auto-pending #loading {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+script.
+  (function () {
+    document.documentElement.classList.add('zh-auto-pending');
+  })();
+script(src=url_for('/js/auto-zh.js'))

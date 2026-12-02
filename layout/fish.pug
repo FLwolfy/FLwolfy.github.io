@@ -1,0 +1,35 @@
+//- fish.pug
+link(rel="stylesheet", href=url_for('/css/fish.css'))
+script(src=url_for('/js/fish.js'))
+script.
+  (function(){
+    document.addEventListener('DOMContentLoaded', function(){
+      // 获取全局 waves 容器
+      var waves = document.getElementById('imgs');
+      if(!waves) return;
+
+      // 创建 fish 容器
+      var fishContainer = document.createElement('div');
+      fishContainer.id = 'jsi-flying-fish-container';
+
+      // 放入 waves
+      waves.appendChild(fishContainer);
+
+      // 初始化 fish
+      if(typeof RENDERER !== 'undefined' && RENDERER.init){
+        RENDERER.$container = fishContainer;
+        RENDERER.width = fishContainer.offsetWidth;
+        RENDERER.height = fishContainer.offsetHeight;
+        RENDERER.init();
+      }
+
+      // 非顶部隐藏
+      function checkTop() {
+        var threshold = 15 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+        fishContainer.style.display = window.scrollY > threshold ? 'none' : 'block';
+      }
+      window.addEventListener('scroll', checkTop);
+      checkTop();
+    });
+
+  })();

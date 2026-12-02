@@ -1,3 +1,10 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
 node_modules/
-dist/
-.astro/
+public/
+.deploy*/
+_multiconfig.yml
+.tmp-taxonomy.generated.yml
+_config.taxonomy.generated.yml

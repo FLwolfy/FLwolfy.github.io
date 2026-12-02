@@ -1,0 +1,114 @@
+//- live2d.pug
+script.
+  const config = {
+    path: {
+      homePath: "#{url_for('/')}",
+      modelPath: "#{url_for('/assets/live2d/')}",
+      cssPath: "#{url_for('/css/live2d.css')}",
+      tipsJsonPath: "#{url_for('/assets/live2d/waifu-tips.json')}",
+      tipsJsPath: "#{url_for('/js/live2d/waifu-tips.js')}",
+      live2dCorePath: "#{url_for('/js/live2d/live2dcubismcore.js')}",
+      live2dSdkPath: "#{url_for('/js/live2d/live2d-sdk.js')}"
+    },
+    tools: ["hitokoto", "asteroids", "express", "photo", "info", "quit"],
+    drag: {
+      enable: true,
+      direction: ["x"]
+    },
+    switchType: "order"
+  }
+
+  if (screen.width >= 768) {
+    Promise.all([
+      loadExternalResource(config.path.cssPath, "css"),
+      loadExternalResource(config.path.live2dCorePath, "js"),
+      loadExternalResource(config.path.live2dSdkPath, "js"),
+      loadExternalResource(config.path.tipsJsPath, "js")
+    ]).then(() => {
+      initWidget({
+        waifuPath: config.path.tipsJsonPath,
+        cdnPath: config.path.modelPath,
+        tools: config.tools,
+        dragEnable: config.drag.enable,
+        dragDirection: config.drag.direction,
+        switchType: config.switchType
+      });
+
+      setLive2dDefaultHidden();
+
+      // ================================
+      // 点击 Live2D 抖动功能
+      // ================================
+      window.addEventListener("click", (event) => clickShake(event));
+
+      // ======================================================
+      // 触顶隐藏
+      // ======================================================
+      const SCROLL_THRESHOLD = 50;
+      onLive2dScrollTop(SCROLL_THRESHOLD);
+      window.addEventListener("scroll", () => onLive2dScrollTop(SCROLL_THRESHOLD));
+    });
+  }
+
+  function onLive2dScrollTop(threshold) {
+    const waifuEl = document.getElementById("waifu");
+    if (!waifuEl) return;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    if (scrollTop < threshold) {
+      let rect = waifuEl.getBoundingClientRect();
+      let visualHeight = rect.height;
+      waifuEl.style.transform = `translateY(${visualHeight}px)`;
+    } else {
+      waifuEl.style.transform = "translateY(0)";
+    }
+  }
+
+  function clickShake(event) {
+    if (event.target.id !== "live2d") return;
+
+    event.target.classList.add("live-2d-shake");
+    event.target.addEventListener("animationend", function handler() {
+      event.target.classList.remove("live-2d-shake");
+      event.target.removeEventListener("animationend", handler);
+    });
+  }
+
+  function setLive2dDefaultHidden() {
+    let retries = 0;
+    const maxRetries = 30;
+    const timer = setInterval(() => {
+      const waifuEl = document.getElementById("waifu");
+      const toggleEl = document.getElementById("waifu-toggle");
+      if (!waifuEl || !toggleEl) {
+        retries += 1;
+        if (retries >= maxRetries) clearInterval(timer);
+        return;
+      }
+
+      // 默认隐藏 Live2D 主体，仅显示可恢复标签
+      waifuEl.style.display = "none";
+      toggleEl.classList.add("waifu-toggle-active");
+      localStorage.setItem("waifu-display", String(Date.now()));
+      clearInterval(timer);
+    }, 100);
+  }
+
+  function loadExternalResource(url, type) {
+    return new Promise((resolve, reject) => {
+      let tag;
+      if (type === "css") {
+        tag = document.createElement("link");
+        tag.rel = "stylesheet";
+        tag.href = url;
+      }
+      else if (type === "js") {
+        tag = document.createElement("script");
+        tag.src = url;
+      }
+      if (tag) {
+        tag.onload = () => resolve(url);
+        tag.onerror = () => reject(url);
+        document.head.appendChild(tag);
+      }
+    });
+  }

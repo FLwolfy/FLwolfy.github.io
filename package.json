@@ -1,16 +1,51 @@
 {
-  "name": "flwolfy-site",
+  "name": "hexo-site",
+  "version": "0.0.0",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=24.22.3" },
   "scripts": {
-    "dev": "astro dev",
-    "check": "astro check",
-    "test": "node --test",
-    "build": "astro build",
-    "preview": "astro preview",
-    "rules": "node tools/select-rules.mjs"
+    "build": "node tools/build-theme.mjs && node tools/generate-taxonomy-map.js && hexo clean && hexo generate && pagefind --site public",
+    "clean": "hexo clean",
+    "deploy": "hexo deploy",
+    "server": "hexo server",
+    "indexnow:submit": "node tools/submit-indexnow.js"
   },
-  "dependencies": { "astro": "^7.4.14" },
-  "devDependencies": { "@astrojs/check": "^0.9.12", "typescript": "^5.9.3" }
+  "hexo": {
+    "version": "7.3.0"
+  },
+  "devDependencies": {
+    "glob": "^11.0.3",
+    "pagefind": "1.6.0"
+  },
+  "dependencies": {
+    "@algolia/client-search": "^5.34.1",
+    "@common.js/p-limit": "^6.1.0",
+    "algoliasearch": "5.34.1",
+    "es-toolkit": "^1.39.8",
+    "esbuild": "^0.25.8",
+    "hexo": "^7.3.0",
+    "hexo-algoliasearch": "^2.0.1",
+    "hexo-feed": "^1.1.2",
+    "hexo-fs": "^5.0.0",
+    "hexo-generator-archive": "^2.0.0",
+    "hexo-generator-baidu-sitemap": "^0.1.9",
+    "hexo-generator-category": "^2.0.0",
+    "hexo-generator-index": "^4.0.0",
+    "hexo-generator-tag": "^2.0.0",
+    "hexo-pagination": "^4.0.0",
+    "hexo-renderer-aether": "^0.0.6",
+    "hexo-renderer-ejs": "^2.0.0",
+    "hexo-renderer-pug": "^3.0.0",
+    "hexo-renderer-stylus": "^3.0.1",
+    "hexo-server": "^3.0.0",
+    "hexo-theme-landscape": "^1.0.0",
+    "hexo-util": "^3.3.0",
+    "instantsearch.js": "^4.79.2",
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.22",
+    "mouse-firework": "^0.1.1",
+    "nyx-player": "^0.1.1",
+    "shokax-uikit": "0.0.5",
+    "theme-shokax-anime": "^0.0.8",
+    "vue": "^3.5.18"
+  }
 }
