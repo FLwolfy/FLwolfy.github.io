@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { formatDate, getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('en');
+  return posts.map((post) => ({ params: { path: post.data.path }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, summary, topic, date, sample } = post.data;
+const { Content } = await render(post);
+---
+<SiteLayout title={title} description={summary} section="blog">
+  <article class="shell">
+    <header class="page-head">
+      <a class="text-link back" href="/blog/"><span aria-hidden="true">←</span> All posts</a>
+      <p class="eyebrow">{topic} / <time datetime={date.toISOString()}>{formatDate(date, 'en')}</time>{sample && ' / Sample post'}</p>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+    </header>
+    <div class="rule-section grid article-body">
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</SiteLayout>
+<style>
+  .back { justify-self: start; }
+  h1 { max-width: 19ch; font-size: clamp(var(--text-heading), 6vw, 5.5rem); }
+  .article-body .prose { grid-column: 3 / 11; }
+  @media (max-width: 42rem) { .article-body .prose { grid-column: 1 / -1; } }
+</style>

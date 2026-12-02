@@ -1,0 +1,89 @@
+---
+import '../styles/global.css';
+import { labels, url, type Locale } from '../lib/locales';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale?: Locale;
+  section?: keyof typeof labels.en.nav;
+}
+
+const { title, description = 'Projects, writing, and CV of Hsuan-Kai Liao.', locale = 'en', section } = Astro.props;
+const copy = labels[locale];
+const nav = Object.entries(copy.nav) as [keyof typeof copy.nav, string][];
+---
+<!doctype html>
+<html lang={copy.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title ? `${title} · ${copy.name}` : copy.name}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('flwolfy-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (localStorage.getItem('flwolfy-grid') === 'on') document.documentElement.dataset.grid = 'on';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{copy.skip}</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href={url(locale)} aria-label={copy.name}><span class="monogram" aria-hidden="true">HK</span><span>{copy.name}</span></a>
+        <div class="header-right">
+          {locale === 'en' && <nav aria-label="Main navigation">
+            {nav.map(([key, text]) => <a href={url(locale, key)} aria-current={key === section ? 'page' : undefined}>{text}</a>)}
+          </nav>}
+          <a class="language" href={url(locale === 'en' ? 'cn' : 'en')} lang={locale === 'en' ? 'zh-Hans' : 'en'}>{copy.otherLanguage}</a>
+          <button class="theme" type="button" aria-label={copy.theme} aria-pressed="false" data-theme-toggle>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div><strong>{copy.name}</strong><p>{copy.footer}</p></div>
+        <a class="text-link" href="https://github.com/FLwolfy">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+    <div class="debug-baseline" aria-hidden="true"></div>
+    <div class="shell grid debug-columns" aria-hidden="true">{Array.from({ length: 12 }, () => <span />)}</div>
+    <button class="debug-toggle" type="button" data-grid-toggle aria-label={copy.gridDescription} aria-keyshortcuts="G" aria-pressed="false"><span aria-hidden="true">⊞</span> {copy.grid}</button>
+    <script src="../lib/site-controls.ts"></script>
+  </body>
+</html>
+<style>
+  .site-header, .site-footer { border-bottom: 1px solid var(--line); }
+  .header-inner, .header-right, .wordmark, nav, .footer-inner { display: flex; align-items: center; }
+  .header-inner, .footer-inner { justify-content: space-between; gap: var(--space-3); }
+  .header-inner { min-height: var(--space-7); }
+  .wordmark { gap: var(--space-2); text-decoration: none; font-weight: 700; letter-spacing: -.025em; }
+  .monogram { display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font: 650 var(--text-meta) var(--font-meta); }
+  .header-right, nav { gap: var(--space-4); }
+  nav a, .language { font-size: var(--text-small); text-decoration: none; color: var(--muted); white-space: nowrap; }
+  nav a:hover, .language:hover, nav [aria-current] { color: var(--accent); text-decoration: underline; }
+  .theme, .debug-toggle { cursor: pointer; background: var(--raised); border: 1px solid var(--line); }
+  .theme { display: grid; place-items: center; border-radius: 50%; width: var(--space-5); height: var(--space-5); }
+  .site-footer { border-top: 1px solid var(--line); border-bottom: 0; padding-block: var(--space-5) var(--space-7); }
+  .site-footer p { color: var(--muted); font-size: var(--text-small); }
+  .debug-toggle { position: fixed; z-index: 31; right: var(--space-3); bottom: var(--space-3); padding: var(--unit) var(--space-2); border-radius: var(--radius); font: 650 var(--text-meta)/1.75 var(--font-meta); }
+  .debug-toggle[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
+  .debug-columns, .debug-baseline { position: fixed; inset: 0; z-index: 30; pointer-events: none; visibility: hidden; }
+  .debug-columns span { border-inline: 1px solid var(--grid-rule); background: color-mix(in srgb, var(--grid-rule) 32%, transparent); }
+  .debug-baseline { background: repeating-linear-gradient(to bottom, var(--grid-rule) 0 1px, transparent 1px var(--space-1)); }
+  :global(html[data-grid='on']) :is(.debug-columns, .debug-baseline) { visibility: visible; }
+  @media (max-width: 42rem) {
+    .header-inner { flex-wrap: wrap; padding-block: var(--space-2); }
+    .header-right, nav { gap: var(--space-2); }
+    .debug-columns span:nth-child(n+5) { display: none; }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostCard from '../../components/PostCard.astro';
+import PostWheel from '../../components/PostWheel.astro';
+import { getPosts } from '../../lib/content';
+const posts = await getPosts('en');
+---
+<SiteLayout title="Blog" section="blog">
+  <PageHead index="02 / Journal" title="Field notes." summary="Writing about graphics, development tools, and the details that make interfaces feel good." />
+  <PostWheel posts={posts} locale="en" />
+  <section class="shell rule-section all-posts" aria-labelledby="archive-title">
+    <div class="section-heading"><h2 id="archive-title">All posts</h2><span class="eyebrow">{posts.length} entries</span></div>
+    <div class="grid archive">{posts.map((post) => <PostCard post={post} locale="en" />)}</div>
+  </section>
+</SiteLayout>
+<style>
+  .all-posts { margin-top: var(--space-6); }
+  .archive > :global(*) { grid-column: span 4; }
+  @media (min-width: 42.001rem) and (max-width: 56rem) { .archive > :global(*) { grid-column: span 6; } }
+</style>

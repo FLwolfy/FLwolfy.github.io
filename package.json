@@ -1,0 +1,16 @@
+{
+  "name": "flwolfy-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.22.3" },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "test": "node --test",
+    "build": "astro build",
+    "preview": "astro preview",
+    "rules": "node tools/select-rules.mjs"
+  },
+  "dependencies": { "astro": "^7.4.14" },
+  "devDependencies": { "@astrojs/check": "^0.9.12", "typescript": "^5.9.3" }
+}

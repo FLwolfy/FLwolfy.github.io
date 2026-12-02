@@ -1,0 +1,15 @@
+{
+  "name": "Hsuan-Kai Liao",
+  "headline": "Graphics, game tooling, and developer systems.",
+  "summary": "This draft CV draws only on public repositories. Employment and education details are intentionally omitted until they can be supplied by the site owner.",
+  "sample": true,
+  "entries": [
+    { "title": "BindGen-CS", "detail": "Cross-platform C and C++ to C# binding tooling." },
+    { "title": "Gfx-Engine", "detail": "A C++ project for learning how to build a graphics engine." },
+    { "title": "TriggerFlow", "detail": "A modular Unity package for reusing and composing trigger logic." }
+  ],
+  "skills": [
+    { "label": "Languages", "items": ["C++", "C#", "Java"] },
+    { "label": "Tools and domains", "items": ["Graphics programming", "Unity", "JavaFX", "Language interop"] }
+  ]
+}
