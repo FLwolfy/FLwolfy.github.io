@@ -1,3 +1,25 @@
+## Drop-in use
+
+Copy this folder to `themes/shokaX` in a Hexo 7 site. Add
+`"workspaces": ["themes/shokaX"]` to the host's private `package.json` (or add
+the path to its existing workspace list). Set `theme: shokaX` and
+`syntax_highlighter: false` in the host's `_config.yml`. Run `npm install`
+once at the host root, then `npx hexo generate`. The workspace installs the
+theme's declared renderers and libraries without listing them again at the host.
+On sites initialized with another Markdown renderer, remove that renderer to
+use Aether exclusively.
+
+Override theme defaults in the host's `_config.shokaX.yml`. Carousel images
+come from `source/_data/images.yml` and optionally `images_index.yml`; list
+local image URLs. Pagefind search is opt-in: enable it only on sites that run
+the Pagefind CLI against the generated output.
+
+Register a synchronous Hexo `theme_inject` filter in the host's `scripts/`.
+View slots accept `.file(name, hostRelativePath, locals, options, order)`
+or `.raw(name, template, locals, options, order)`: `head`, `sidebar`,
+`rightNav`, `postMeta`, `postBodyEnd`, `footer`, `bodyEnd` and `status`.
+Stylus slots `variable`, `mixin` and `style` accept `.push(path)`.
+
 ## 公告
 **[ShokaX Astro 已初步达到生产稳定](https://github.com/theme-shoka-x/astro-blog-shokax/discussions/11)**
 **[关于 ShokaX Hexo 生命周期方案](https://github.com/theme-shoka-x/hexo-theme-shokaX/discussions/463)**

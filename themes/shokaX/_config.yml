@@ -1,4 +1,5 @@
-alternate: Wolfiora # 站点大标题
+# Site identity and assets
+alternate:
 
 statics: "/" # 静态文件根目录
 assets: "assets"
@@ -6,18 +7,6 @@ css: "css"
 js: "js"
 
 open_graph:
-#twitter_id:
-#google_plus:
-#fb_admins:
-#fb_app_id:
-
-grayMode: false # 全站黑白滤镜
-# 请注意: 本主题的PWA功能只是一个装载器,需要自备js和manifest
-# 图片可通过https://lp-pwa.gitee.io/pwa-genicon/生成
-pwa:
-  enable: false # 开启PWA功能
-  serviceworker: sw.js #serviceworker脚本位置,使用以/为基准的绝对路径
-  manifest: manifest.json #manifest位置,使用以/为基准的绝对路径
 
 # 实验性特性
 experiments:
@@ -28,12 +17,12 @@ experiments:
 homeConfig:
   gradient: false # 使用CSS渐变作为文章封面
   # fixedCover 性能比默认的更好，且开启时将启用LCP优化和预加载
-  fixedCover: "" # 主页面cover(为空则使用bing随机图片)
+  fixedCover: "" # 主页面封面（为空则使用站点图片列表）
   coverConfig:
     enableCover: true # 是否开启头图
     enablePreload: true # 是否开启预加载头图
     enableNextGradientCover: false # 使用CSS渐变作为上/下一页封面
-  cateCards:
+  cateCards: []
 
 # ShokaX 模块化分包引入设置
 # 请关闭所有不使用的模块以优化主题 js 体积和性能
@@ -41,7 +30,7 @@ modules:
   debug: false # 启用调试模式
   fireworks: true # 启用鼠标点击烟花特效
   visibilityListener: true # 启用可见度监听器，当你不需要页面标题随标签页切换而变化可关闭
-  tabs: true # 启用选项卡扩展支持，如需开启 summary 功能请一并开启
+  tabs: true # 启用选项卡扩展支持
   quiz: true # 启用文章内问题扩展支持
 
 # 优化性能区
@@ -64,9 +53,7 @@ seo:
   baidu:
 
 visitor:
-  clarity: false
-  baiduAnalytics: false
-  googleAnalytics: G-P4BPV1LJ9Z
+  googleAnalytics:
 
 darkmode: true
 auto_dark: # 自动亮/暗模式
@@ -165,57 +152,24 @@ menu:
     archives: /archives/ || archive
     categories: /categories/ || th
     tags: /tags/ || tags
-  about:
-    default: / || address-card
-    aboutsite: /aboutsite/ || guanyu
-    statistics: /stats/ || tongji
   #   admiration: /admiration/ || coffee
   # friends: /friends/ || heart
 
-summary:
-  enable: false
-  introduce: "" # AI自我介绍
-  model:
-  apiKey:
-  apiUrl:
-  temperature:
-  initalPrompt:
-  concurrency: 5
-
-# 由于 Hexo 的 ESM 模块支持存在严重缺陷，ShokaX 无法引入自动索引流程，Pagefind 构建需要通过 CLI 手动执行
-# 在每次 generate 完成后需要执行`npm run build`，再 deploy，否则 Pagefind 无法正常工作
-# 参见：https://docs.shokax.kaitaku.xyz/features/search/#pagefind-%E6%90%9C%E7%B4%A2
 pagefind: # pagefind 本地搜索 https://pagefind.app/
-  enable: true # 是否启用
-
+  enable: false # Enable when the site builds a Pagefind index
 
 # Social Links
 # Usage: `Key: permalink || icon || color`
 # Key is the link label showing to end users.
 # Value before `||` delimiter is the target permalink,
 # secend value is the name of Font icon.
-social:
-  github: https://github.com/flwolfy || github || "#191717"
-  #gitee: https://gitee.com/yourname || gitee || "#e60026"
-  #google: https://plus.google.com/yourname || google
-  twitter: https://twitter.com/fl_wolfy || twitter || "#00aff0"
-  #zhihu: https://www.zhihu.com/people/yourname || zhihu || "#1e88e5"
-  #weibo: https://weibo.com/yourname || weibo || "#ea716e"
-  #about: https://about.me/yourname || address-card || "#3b5998"
-  email: mailto:hsuankailiao@gmail.com || envelope || "#55acd5"
-  #facebook: https://www.facebook.com/yourname || facebook
-  #stackoverflow: https://stackoverflow.com/ || stack-overflow
-  #youtube: https://youtube.com/yourname || youtube
-  #instagram: https://instagram.com/yourname || instagram
-  #skype: skype:yourname?call|chat || skype
-  #douban: https://www.douban.com/people/yourname/ || douban
+social: {}
 
 sidebar:
   # Sidebar Position.
   position: left
   # position: right
-  # Replace the default avatar image under <root>/source/_data/assets/ and set the url here.
-  avatar: core/avatar.jpg
+  avatar:
 
 widgets:
   # if true, will show random posts
@@ -223,7 +177,7 @@ widgets:
 
 footer:
   # Specify the date when the site was set up. If not defined, current year will be used.
-  since: 2022
+  since:
   icon:
     name: sakura rotate
     # Change the color of icon, using Hex Code.
@@ -277,12 +231,6 @@ creative_commons:
   license: by-nc-sa
   language: deed.zh
 
-# Algolia Search
-# For more information: https://www.algolia.com
-search:
-  hits:
-    per_page: 10
-
 #! ---------------------------------------------------------------
 #! DO NOT EDIT THE FOLLOWING `vendors` SETTINGS
 #! UNLESS YOU KNOW WHAT YOU ARE DOING
@@ -290,12 +238,6 @@ search:
 vendors:
   cdns:
     cdnjs: https://s4.zstatic.net/ajax/libs
-  js:
-  async_js:
-    copy_tex:
-      source: cdnjs
-      url: KaTeX/0.16.9/contrib/copy-tex.min.js
-      sri: "sha384-ww/583aHhxWkz5DEVn6OKtNiIaLi2iBRNZXfJRiY1Ai7tnJ9UXpEsyvOITVpTl4A"
   css:
     katex:
       source: cdnjs

@@ -14,12 +14,9 @@ test.html
 /docs/.vuepress/.cache/
 /docs/.vuepress/dist/
 /docs/.vuepress/.temp
-*.js
-!*.test.js
 test.ts
 *.d.ts
-!server/libtypes.d.ts
-!source/js/_app/library/declare.d.ts
+!client/library/declare.d.ts
 *.tsbuildinfo
 !/toolbox/*
 *.exe

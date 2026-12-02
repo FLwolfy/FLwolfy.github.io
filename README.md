@@ -15,10 +15,13 @@ npm run build
 python3 -m http.server 4321 --directory public
 ```
 
-The build compiles the theme without deleting its TypeScript, runs Hexo and
-builds the Pagefind search index. GitHub Actions runs the same build and
-publishes `public/` directly to GitHub Pages.
+Hexo loads the theme's JavaScript hooks directly and bundles the browser
+TypeScript during generation. The site build also creates a Pagefind search
+index. See the [theme README](themes/shokaX/README.md) for drop-in setup and
+extension slots.
 
 Add articles under `source/_posts/`, drafts under `source/_drafts/` and local
 article images under `source/images/`. Refer to those images with
 `/images/...` URLs. The home carousel list is in `source/_data/images.yml`.
+Run `npm run taxonomy:update` when changing the category tree or introducing
+new tags with generated slugs.

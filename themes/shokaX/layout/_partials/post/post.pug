@@ -2,7 +2,8 @@
 article(itemscope itemtype="http://schema.org/Article" class="post block" data-pagefind-body lang=temp)
     link(itemprop="mainEntityOfPage" href!=post.permalink)
     span(hidden itemprop="author" itemscope itemtype="http://schema.org/Person")
-        meta(itemprop="image" content=url_for(theme.statics + theme.assets + '/' + theme.sidebar.avatar))
+        if theme.sidebar.avatar
+            meta(itemprop="image" content=url_for(theme.statics + theme.assets + '/' + theme.sidebar.avatar))
         meta(itemprop="name" content=author)
         meta(itemprop="description" content=`${ subtitle }, ${ description }`)
     span(hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization")
@@ -12,19 +13,6 @@ article(itemscope itemtype="http://schema.org/Article" class="post block" data-p
             div(class="gallery" itemscope itemtype="http://schema.org/ImageGallery")
                 each photo in post.photos
                     img(loading="lazy" decoding="async" src=_image_url(photo, post.path) itemprop="contentUrl")
-        if theme.summary.enable && page.layout === 'post'
-            div(class='tabs' id='summary')
-                div(class="show-btn")
-                div(class="nav")
-                    ul(class="special")
-                div(class="tab" data-id="summary" data-title="自我介绍")
-                    p
-                        != get_introduce()
-                div(class="tab active" data-id="summary" data-title="文章概括")
-                    p
-                        != get_summary(page)
-
-
         != post.content
         if post.tags && post.tags.length
             div(class="tags")

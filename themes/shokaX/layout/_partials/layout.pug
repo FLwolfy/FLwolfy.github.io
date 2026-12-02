@@ -8,10 +8,10 @@ include ../_mixin/widgets.pug
 - var enableCover = theme.homeConfig?.coverConfig?.enableCover
 
 doctype html
-html(lang=page.language?page.language:config.language, style=theme.grayMode ? 'filter: grayscale(1);':'' )
+html(lang=page.language?page.language:config.language)
     head
         != partial('_partials/head/head.pug', {}, {cache: true})
-        if enablePreload && enableCover
+        if enablePreload && enableCover && (enableFixedCover || covers)
             if enableFixedCover
                 link(rel="preload" href=theme.homeConfig.fixedCover as="image" fetchpriority="high")
             else if Array.isArray(covers)
@@ -47,7 +47,7 @@ html(lang=page.language?page.language:config.language, style=theme.grayMode ? 'f
 
                     != partial('_partials/header.pug', {}, {cache: true})
                 div(id="imgs" class="pjax")
-                    if enableCover
+                    if enableCover && (enableFixedCover || covers)
                         if theme.homeConfig.gradient || enableFixedCover
                             - var coverImage = theme.homeConfig?.fixedCover || (Array.isArray(covers) ? covers[0] : covers)
                             img(src=coverImage loading="eager" decoding="async" fetchpriority="high" alt=title)
@@ -91,11 +91,6 @@ html(lang=page.language?page.language:config.language, style=theme.grayMode ? 'f
                     show: `#{__('favicon.show')}`,
                     hide: `#{__('favicon.hide')}`
                 },
-                search: {
-                    placeholder: "!{__('search.placeholder')}",
-                    empty: "!{__('search.empty')}",
-                    stats: "!{__('search.stats')}"
-                },
                 nocopy: "!{!!page.nocopy}",
                 copyright: `!{page.copyright !== false ? (page.nocopy === true ? __("tips.nocopy") : __("tips.copyright", ccIcon + ccText)) : undefined}`,
                 copy_tex: #{!!page.math},
@@ -114,8 +109,6 @@ html(lang=page.language?page.language:config.language, style=theme.grayMode ? 'f
                 }
             };
 
-        != partial('_partials/third-party/baidu-analytics.pug', {}, {cache: true})
-        != partial('_partials/third-party/clarity.pug', {}, {cache: true})
         != partial('_partials/third-party/google-analytics.pug', {}, {cache: true})
 
         != _js('siteInit.js')

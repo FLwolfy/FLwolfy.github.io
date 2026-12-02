@@ -1,7 +1,6 @@
 - var msValidate = theme?.seo?.bing,googleValid = theme?.seo?.google
 - var yandexValid = theme?.seo?.yandex,baiduValid = theme?.seo?.baidu
 - var siteTitle = config.title,noBaiduT = theme?.seo?.disable_baidu_transformation
-- var feedLink = full_url_for("/feed.json")
 meta(charset="UTF-8")
 meta(name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2")
 meta(name="theme-color" content="#222")
@@ -24,9 +23,12 @@ if noBaiduT
     meta(http-equiv="Cache-Control" content="no-transform")
     meta(http-equiv="Cache-Control" content="no-siteapp")
 
-!= feed_tag('rss.xml')
-!= feed_tag('atom.xml')
-link(rel="alternate" type="application/json" title=siteTitle href=feedLink)
+if config.feed && config.feed.rss && config.feed.rss.enable
+    != feed_tag(config.feed.rss.output || 'rss.xml')
+if config.feed && config.feed.atom && config.feed.atom.enable
+    != feed_tag(config.feed.atom.output || 'atom.xml')
+if config.feed && config.feed.jsonFeed && config.feed.jsonFeed.enable
+    link(rel="alternate" type="application/json" title=siteTitle href=full_url_for(config.feed.jsonFeed.output || 'feed.json'))
 
 - var prelinks = theme.performance.preConnect || []
 each prelink in prelinks
@@ -41,5 +43,3 @@ if fontConfig
     != _vendor_font()
 != preloadjs()
 != load_async_css()
-
-include pwa.pug
