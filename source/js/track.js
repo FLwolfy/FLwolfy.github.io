@@ -302,7 +302,6 @@
         const detail = document.querySelector('.track-detail');
         const description = detail?.querySelector('.track-info-description');
         if (description) {
-            description.dataset.noOpencc = '1';
             description.inert = true;
         }
         detailElementsCache = detail ? {
@@ -608,28 +607,6 @@
         return (picked.length ? picked : blocks.slice(0, 1)).join('');
     }
 
-    async function prepareDetailHtml(el, html, isStale) {
-        const blocks = splitDetailHtmlIntoBlocks(html);
-        const preparedBlocks = [];
-
-        for (const block of blocks) {
-            await yieldToIdle();
-            if (isStale()) return null;
-
-            const template = document.createElement('template');
-            template.innerHTML = block;
-
-            if (window.AutoZh?.refresh) await window.AutoZh.refresh(template.content);
-            if (isStale()) return null;
-
-            preparedBlocks.push(template.innerHTML);
-        }
-
-        await yieldToIdle();
-        if (isStale()) return null;
-        return selectDetailPreviewBlocks(el, preparedBlocks, isStale);
-    }
-
     function commitDetailHtml(el, html, token) {
         return new Promise((resolve) => {
             requestAnimationFrame(() => {
@@ -653,7 +630,7 @@
         }
 
         try {
-            const preparedHtml = await prepareDetailHtml(el, source, () => token !== detailFlowToken);
+            const preparedHtml = await selectDetailPreviewBlocks(el, splitDetailHtmlIntoBlocks(source), () => token !== detailFlowToken);
             if (token !== detailFlowToken || preparedHtml === null) return;
             if (hasCacheKey) detailHtmlCache.set(cacheKey, preparedHtml);
             await commitDetailHtml(el, preparedHtml, token);
@@ -1201,15 +1178,6 @@
         const prepareDetailForReveal = async (token, descriptionHtml) => {
             await ensurePostCssReady();
             if (token !== detailFlowToken) return;
-            if (window.AutoZh?.ready) await window.AutoZh.ready;
-            if (token !== detailFlowToken) return;
-
-            if (window.AutoZh?.refresh) {
-                await window.AutoZh.refresh(title);
-                if (token !== detailFlowToken) return;
-                await window.AutoZh.refresh(meta);
-                if (token !== detailFlowToken) return;
-            }
 
             await renderDetailHtml(
                 description,
