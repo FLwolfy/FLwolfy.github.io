@@ -11,7 +11,7 @@ pre > svg {
 
 pre.graphviz {
   white-space: normal;
-  max-width: calc(100% - $space-50);
+  max-width: unquote('calc(100% - %s)' % $space-50);
   svg > g > polygon {
     fill: var(--grey-1);
   }

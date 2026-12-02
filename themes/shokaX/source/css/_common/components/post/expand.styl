@@ -1,7 +1,7 @@
 
 @keyframes rainbow {
   to {
-    background-position: (-$viewport-width-2000);
+    background-position: ($viewport-width-2000 * -1);
   }
 }
 
@@ -164,7 +164,7 @@
     width: 100%;
     margin-left: $space-10;
     right: 0;
-    margin-right: (-$space-24);
+    margin-right: ($space-24 * -1);
 
     &:hover {
       color: var(--grey-9);
@@ -177,7 +177,7 @@
     position: absolute;
     top: 10% !important;
     font-weight: normal;
-    margin-left: (-$space-32);
+    margin-left: ($space-32 * -1);
     the-transition(, ease-out);
   }
 
@@ -380,7 +380,7 @@
   .anchor::after {
     content: "H";
     font-family: $font-family-posts;
-    left: (-$space-30);
+    left: ($space-30 * -1);
     top: $space-16;
     width: $space-20;
     height: $space-25;
@@ -395,7 +395,7 @@
 
   .anchor::after {
     font-size: 50%;
-    left: (-$space-22);
+    left: ($space-22 * -1);
     line-height: 3;
 
     +mobile-small() {

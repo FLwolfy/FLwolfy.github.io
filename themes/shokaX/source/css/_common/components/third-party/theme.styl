@@ -51,11 +51,11 @@
   .body {
     display: block;
     position: absolute;
-    bottom: (-$space-20-px);
+    bottom: ($space-20-px * -1);
     height: $space-140-px;
     width: $space-135-px;
     left: 50%;
-    margin-left: (-$space-100-px);
+    margin-left: ($space-100-px * -1);
     background: $ink-theme-background-7;
     transition: all .25s ease-in-out;
     animation: slideUpBigIn 1s;
@@ -66,7 +66,7 @@
       width: 0;
       height: 0;
       border-bottom: $space-20-px solid $ink-theme-background-7;
-      top: (-$space-20-px);
+      top: ($space-20-px * -1);
       transition: all .25s ease-in-out;
     }
     &:before {

@@ -3,7 +3,7 @@
   height: $viewport-height-15;
   opacity: 0.8;
   margin-top: $space-48;
-  margin-bottom: (-$space-58);
+  margin-bottom: ($space-58 * -1);
   min-height: $space-50;
   max-height: $space-150;
   position: relative;
@@ -53,7 +53,7 @@ use.stop-animation {
 
 /* 平滑往返关键帧 */
 @keyframes wave {
-  0%   { transform: translate3d((-$space-90-px), 0, 0); }
+  0%   { transform: translate3d(($space-90-px * -1), 0, 0); }
   50%  { transform: translate3d($space-90-px, 0, 0); }
-  100% { transform: translate3d((-$space-90-px), 0, 0); }
+  100% { transform: translate3d(($space-90-px * -1), 0, 0); }
 }

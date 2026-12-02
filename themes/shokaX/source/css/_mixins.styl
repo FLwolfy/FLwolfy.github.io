@@ -105,7 +105,7 @@ font-family-icons() {
 shadow-box(border = true, radius = $space-8) {
   border-radius: radius;
   border: $hairline solid var(--grey-2) if border == true;
-  box-shadow: 0 $space-10 $space-30 (-$space-15) var(--box-bg-shadow);
+  box-shadow: 0 $space-10 $space-30 ($space-15 * -1) var(--box-bg-shadow);
 }
 
 li-nodot() {

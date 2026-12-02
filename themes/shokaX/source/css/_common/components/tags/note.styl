@@ -17,7 +17,7 @@
   &::before {
     position: absolute;
     left: $space-8;
-    top: calc(50% - $space-24);
+    top: unquote('calc(50% - %s)' % $space-24);
     font-family-icons();
     font-size: $space-24;
     color: var(--note-text, var(--grey-6));

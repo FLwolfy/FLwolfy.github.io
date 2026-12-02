@@ -10,7 +10,7 @@
     justify-self: center;
     align-items: center;
     line-height: 1.5;
-    width: calc(50% - $space-32);
+    width: unquote('calc(50% - %s)' % $space-32);
     padding: $space-8 $space-16;
     margin: $space-16;
     the-transition();
@@ -71,7 +71,7 @@
   +mobile() {
     font-size: $font-size-base;
     .item {
-      width: calc(100% - $space-32);
+      width: unquote('calc(100% - %s)' % $space-32);
     }
   }
 }

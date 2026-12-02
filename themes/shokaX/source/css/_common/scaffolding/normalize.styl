@@ -118,11 +118,11 @@ sup {
 }
 
 sub {
-  bottom: (-$type-0-25);
+  bottom: ($type-0-25 * -1);
 }
 
 sup {
-  top: (-$type-0-5);
+  top: ($type-0-5 * -1);
 }
 
 /*
@@ -239,7 +239,7 @@ Correct the cursor style of increment and decrement buttons in Safari.
 
 [type='search'] {
   -webkit-appearance: textfield; /* 1 */
-  outline-offset: (-$space-2-px); /* 2 */
+  outline-offset: ($space-2-px * -1); /* 2 */
 }
 
 /**

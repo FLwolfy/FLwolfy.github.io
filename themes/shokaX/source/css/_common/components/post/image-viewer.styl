@@ -35,9 +35,9 @@
 .image-viewer__toolbar {
   position: absolute;
   z-index: 3;
-  top: calc($space-16 + env(safe-area-inset-top));
-  right: calc($space-16 + env(safe-area-inset-right));
-  left: calc($space-16 + env(safe-area-inset-left));
+  top: unquote('calc(%s + env(safe-area-inset-top))' % $space-16);
+  right: unquote('calc(%s + env(safe-area-inset-right))' % $space-16);
+  left: unquote('calc(%s + env(safe-area-inset-left))' % $space-16);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -116,8 +116,8 @@
   top: 50%;
   left: 50%;
   display: block;
-  max-width: calc(100% - $space-144);
-  max-height: calc(100% - $space-128);
+  max-width: unquote('calc(100% - %s)' % $space-144);
+  max-height: unquote('calc(100% - %s)' % $space-128);
   margin: 0;
   object-fit: contain;
   background: transparent;
@@ -189,18 +189,18 @@
 }
 
 .image-viewer__nav--previous {
-  left: calc($space-16 + env(safe-area-inset-left));
+  left: unquote('calc(%s + env(safe-area-inset-left))' % $space-16);
 }
 
 .image-viewer__nav--next {
-  right: calc($space-16 + env(safe-area-inset-right));
+  right: unquote('calc(%s + env(safe-area-inset-right))' % $space-16);
 }
 
 .image-viewer__caption {
   position: absolute;
   z-index: 3;
   right: $space-16;
-  bottom: calc($space-16 + env(safe-area-inset-bottom));
+  bottom: unquote('calc(%s + env(safe-area-inset-bottom))' % $space-16);
   left: $space-16;
   overflow: hidden;
   color: $ink-image-viewer-color-2;
@@ -229,13 +229,13 @@
   }
 
   .image-viewer__image {
-    max-width: calc(100% - $space-24);
-    max-height: calc(100% - $space-128);
+    max-width: unquote('calc(100% - %s)' % $space-24);
+    max-height: unquote('calc(100% - %s)' % $space-128);
   }
 
   .image-viewer__nav {
     top: auto;
-    bottom: calc($space-12 + env(safe-area-inset-bottom));
+    bottom: unquote('calc(%s + env(safe-area-inset-bottom))' % $space-12);
     width: $space-42-4;
     height: $space-42-4;
     transform: none;
@@ -247,7 +247,7 @@
 
   .image-viewer__caption {
     right: $space-72;
-    bottom: calc($space-23-2 + env(safe-area-inset-bottom));
+    bottom: unquote('calc(%s + env(safe-area-inset-bottom))' % $space-23-2);
     left: $space-72;
   }
 }

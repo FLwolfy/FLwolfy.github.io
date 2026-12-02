@@ -32,7 +32,7 @@ $times {
     color: var(--primary-color);
     text-align: right;
     width: $space-32;
-    left: (-$space-35-2);
+    left: ($space-35-2 * -1);
     height: auto;
     background: none !important;
     border: none !important;
@@ -61,16 +61,16 @@ $times {
     min-width: $space-40;
     text-align: center;
     padding: 0 $space-10;
-    text-indent: (-$space-9999);
+    text-indent: ($space-9999 * -1);
 
     &::after {
       display: block;
       content: "";
       background: var(--text-color);
-      width: calc(100% + $space-20);
+      width: unquote('calc(100% + %s)' % $space-20);
       height: $hairline;
-      margin-bottom: (-$hairline);
-      margin-left: (-$space-10);
+      margin-bottom: ($hairline * -1);
+      margin-left: ($space-10 * -1);
     }
   }
 
@@ -160,7 +160,7 @@ $times {
       &::after {
         font-family-icons();
         position: absolute;
-        left: (-$space-25);
+        left: ($space-25 * -1);
         top: 0;
       }
 
@@ -182,7 +182,7 @@ $times {
     &::after {
       font-family-icons();
       position: absolute;
-      left: (-$space-19-2);
+      left: ($space-19-2 * -1);
       top: $space-4;
     }
   }
@@ -195,5 +195,4 @@ $times {
     @extend $times;
   }
 }
-
 

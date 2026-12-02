@@ -1,8 +1,8 @@
 $item {
   position: relative;
   color: inherit;
-  width: calc(50% - $space-32);
-  min-width: calc(50% - $space-32);
+  width: unquote('calc(50% - %s)' % $space-32);
+  min-width: unquote('calc(50% - %s)' % $space-32);
   height: $space-224;
   margin: $space-16;
   opacity: 0;
@@ -15,8 +15,8 @@ $item {
   }
 
   +mobile() {
-    width: calc(100% - $space-16) !important;
-    min-width: calc(100% - $space-16) !important;
+    width: unquote('calc(100% - %s)' % $space-16) !important;
+    min-width: unquote('calc(100% - %s)' % $space-16) !important;
     margin: $space-16 $space-8 !important;
   }
 }
@@ -38,10 +38,10 @@ $item {
       position: absolute;
       display: block;
       content: '';
-      height: calc(100% - $space-16);
-      width: calc(100% - $space-16);
+      height: unquote('calc(100% - %s)' % $space-16);
+      width: unquote('calc(100% - %s)' % $space-16);
       transform-style: preserve-3d;
-      transform: translateZ((-$space-32));
+      transform: translateZ(($space-32 * -1));
       backface-visibility: hidden;
       border-radius: $space-80;
       left: $space-8;
@@ -55,7 +55,7 @@ $item {
     }
 
     &:hover::before {
-      transform: translateZ((-$space-40));
+      transform: translateZ(($space-40 * -1));
     }
   }
 
@@ -86,7 +86,7 @@ $item {
     &.footer {
       position: absolute;
       bottom: $space-8;
-      max-width: calc(100% - $space-112);
+      max-width: unquote('calc(100% - %s)' % $space-112);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -190,11 +190,11 @@ $item {
       }
 
       .ribbon {
-        left: (-$space-40);
+        left: ($space-40 * -1);
         margin-bottom: $space-12-8;
-        max-width: calc(100% + $space-32);
+        max-width: unquote('calc(100% + %s)' % $space-32);
         +mobile() {
-          left: (-$space-32);
+          left: ($space-32 * -1);
         }
       }
     }
@@ -253,7 +253,7 @@ $item {
 
       a:hover {
         background: var(--color-orange);
-        transform: translateY((-$space-4-px));                /* 上移一点 */
+        transform: translateY(($space-4-px * -1));                /* 上移一点 */
         box-shadow: 0 $space-6-px $space-12-px var(--box-bg-shadow); /* hover 阴影更明显 */
       }
     }
@@ -269,8 +269,8 @@ $item {
     display: flex;
     border-radius: $space-10;
 
-    width: calc(100% - $space-32);
-    min-width: calc(100% - $space-32);
+    width: unquote('calc(100% - %s)' % $space-32);
+    min-width: unquote('calc(100% - %s)' % $space-32);
 
     shadow-box(false);
     the-transition();

@@ -53,13 +53,13 @@
     padding: 0;
     width: max-content;
     background-color: var(--grey-9-a5);
-    box-shadow: 0 $space-5 $space-20 (-$space-4) var(--grey-9-a1);
+    box-shadow: 0 $space-5 $space-20 ($space-4 * -1) var(--grey-9-a1);
     border-radius: $space-10 0;
     @extend .slide-up-in;
 
     &::before {
       position: absolute;
-      top: (-$space-20);
+      top: ($space-20 * -1);
       left: 0;
       width: 100%;
       height: $space-40;
