@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@algolia/client-search": "^5.34.1",
-    "@common.js/p-limit": "^6.1.0",
+    "@common.js/p-limit": "^7.3.2",
     "algoliasearch": "5.34.1",
     "es-toolkit": "^1.39.8",
     "esbuild": "^0.25.8",
