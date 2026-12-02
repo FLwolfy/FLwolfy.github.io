@@ -35,9 +35,9 @@
   --site-width: 76rem;
   --measure: 64ch;
   --radius: .625rem;
-  --font-display: Georgia, 'Times New Roman', 'Noto Sans SC Labels', 'Songti SC', serif;
-  --font-text: system-ui, -apple-system, 'Noto Sans SC Labels', sans-serif;
-  --font-meta: ui-monospace, 'SFMono-Regular', Consolas, 'Noto Sans SC Labels', monospace;
+  --font-display: 'Noto Sans SC Labels', Georgia, 'Times New Roman', 'Songti SC', serif;
+  --font-text: 'Noto Sans SC Labels', system-ui, -apple-system, sans-serif;
+  --font-meta: 'Noto Sans SC Labels', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --text-meta: .6875rem;
   --text-small: .875rem;
   --text-body: 1rem;

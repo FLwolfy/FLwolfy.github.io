@@ -8,8 +8,6 @@ const projects = await getProjects('en');
 <SiteLayout title="Work" section="work">
   <PageHead index="01 / Portfolio" title="Selected work." summary="A collection of public projects across graphics, tooling, and interfaces." />
   <section class="shell rule-section" aria-label="Public projects">
-    <p class="eyebrow note">Sample portfolio selection · repository links are live</p>
     <ProjectList projects={projects} />
   </section>
 </SiteLayout>
-<style>.note { margin-bottom: var(--space-4); }</style>

@@ -7,7 +7,7 @@ const { projects } = Astro.props;
   {projects.map(({ data }, i) => <li>
     <a class="project-row grid" href={data.repository}>
       <span class="eyebrow index">{String(i + 1).padStart(2, '0')}</span>
-      <div class="project-title"><span class="eyebrow">{data.category}</span><h3>{data.title}</h3></div>
+      <div class="project-title"><span class="eyebrow">{data.category}{data.sample && ' / Sample'}</span><h3>{data.title}</h3></div>
       <div class="project-copy"><p>{data.summary}</p><span>{data.technologies.join(' / ')}</span></div>
       <span class="arrow" aria-hidden="true">↗</span>
     </a>
