@@ -21,7 +21,7 @@
 - Build from the site root with `npm ci && npm run build`.
 
 ## Runtime/environment constraints (don’t break these silently)
-- `scripts/plugin/check.ts` enforces environment expectations and can stop generation (e.g. `hexo.config.syntax_highlighter` must be off; renderer deps like `hexo-renderer-aether`, `shokax-uikit`, `nyx-player` must exist; Node must be >= 20).
+- `scripts/plugin/check.ts` enforces environment expectations and can stop generation (e.g. `hexo.config.syntax_highlighter` must be off; renderer deps like `hexo-renderer-aether`, `shokax-uikit` must exist; Node must be >= 20).
 
 ## External integrations to treat carefully
 - Summary AI: `scripts/generaters/summary_ai.ts` calls `theme.config.summary.apiUrl` with `apiKey` and writes/updates `summary.json` in the site root. Never commit real keys; if adding config/examples, use placeholders.

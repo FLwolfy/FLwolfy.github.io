@@ -229,8 +229,6 @@ date: 2026-05-21
 
 具体功能包括：
 
-- 新增音乐播放器样式，为 `#MusicPlayerRoot` 添加半透明背景、模糊、圆角、边框与光晕阴影。
-- 将播放器样式统一接入 `third-party.styl`。
 - `LOCAL.favicon.hide` 和 `LOCAL.favicon.show` 支持使用 `|` 分隔多个候选文案。
 - 页面隐藏或恢复时随机选择一条文案作为 `document.title`，同时保留原有 favicon 切换逻辑。
 - 新增 `window.createReactiveObject`，使用 `Proxy` 深层监听对象变更。
@@ -249,7 +247,6 @@ date: 2026-05-21
 > - `layout/_mixin/track.pug`
 > - `source/js/_app/globals/handles.ts`
 > - `source/js/_app/pjax/domInit.ts`
-> - `source/css/_common/components/third-party/player.styl`
 > - `source/css/_common/components/third-party/third-party.styl`
 > - `source/css/_common/components/pages/track.styl`
 

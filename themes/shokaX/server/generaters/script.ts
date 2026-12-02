@@ -34,11 +34,9 @@ hexo.extend.generator.register('script', async function (locals) {
       enable: theme.outime.enable,
       days: theme.outime.days
     },
-    playerAPI: theme.playerAPI,
     experiments: {
       copyrightLength: theme.experiments.copyrightLength,
     },
-    audio: undefined,
     fireworks: (theme.fireworks && theme.fireworks.enable && theme.fireworks.options)
       ? theme.fireworks.options
       : undefined
@@ -51,10 +49,6 @@ hexo.extend.generator.register('script', async function (locals) {
       indexName: config.algolia.indexName,
       hits: theme.search.hits
     }
-  }
-
-  if (theme?.audio) {
-    siteConfig.audio = theme.audio
   }
 
   let enterPoint: string
@@ -86,7 +80,6 @@ hexo.extend.generator.register('script', async function (locals) {
     mainFields: ['module', 'browser', 'main'],
     splitting: true,
     define: {
-      __shokax_player__: theme.modules.player ? 'true' : 'false',
       __shokax_VL__: theme.modules.visibilityListener ? 'true' : 'false',
       __shokax_fireworks__: (theme.fireworks && theme.fireworks.enable && theme.fireworks.options && theme.modules.fireworks) ? 'true' : 'false',
       __shokax_algolia_search__: config?.algolia ? 'true' : 'false',

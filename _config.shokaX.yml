@@ -48,7 +48,6 @@ homeConfig:
 # 请关闭所有不使用的模块以优化主题 js 体积和性能
 modules:
   debug: false # 启用调试模式
-  player: true # 启用音乐播放器
   fireworks: true # 启用鼠标点击烟花特效
   visibilityListener: true # 启用可见度监听器，当你不需要页面标题随标签页切换而变化可关闭
   tabs: true # 启用选项卡扩展支持，如需开启 summary 功能请一并开启
@@ -62,10 +61,6 @@ performance:
     - "https://at.alicdn.com"
   # 使用dns-prefetch预解析的网址
   dnsPrefetch:
-
-playerAPI: "https://api.injahow.cn" # 结尾不带/,只填写域名
-# 如果条件允许,请参考 https://github.com/injahow/meting-api 自建API
-# 使用vercel自行部署,请参考: https://github.com/xizeyoupan/Meting-API
 
 icon:
   favicon: "/core/favicon.ico"
@@ -214,7 +209,6 @@ social:
   #google: https://plus.google.com/yourname || google
   twitter: https://twitter.com/fl_wolfy || twitter || "#00aff0"
   #zhihu: https://www.zhihu.com/people/yourname || zhihu || "#1e88e5"
-  #music: https://music.163.com/#/user/home?id=yourid || cloud-music || "#e60026"
   #weibo: https://weibo.com/yourname || weibo || "#ea716e"
   #about: https://about.me/yourname || address-card || "#3b5998"
   email: mailto:hsuankailiao@gmail.com || envelope || "#55acd5"
@@ -291,15 +285,6 @@ tagcloud:
 creative_commons:
   license: by-nc-sa
   language: deed.zh
-
-# bgm
-audio:
-  - title: FLwolfy - 博客歌单
-    list:
-      - https://music.163.com/#/playlist?id=14385412950
-  - title: FLwolfy - 旮旯歌单
-    list:
-      - https://music.163.com/#/playlist?id=17375254503
 
 # Algolia Search
 # For more information: https://www.algolia.com

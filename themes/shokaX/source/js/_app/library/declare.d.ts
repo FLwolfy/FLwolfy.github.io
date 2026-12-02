@@ -4,11 +4,6 @@ type vendorUrl = {
   sri?: string
 }
 
-interface AudioItem {
-  title: string;
-  list: string[];
-}
-
 declare interface EventTarget {
   changeOrGetHeight(h: number | string): void;
   changeOrGetHeight(): number;
@@ -32,7 +27,6 @@ declare const LOCAL: {
   ispost: boolean;
   path: string;
   ignores: Array<(uri:string)=>boolean>;
-  audio: string[];
   search: {
     placeholder: string,
     empty: string,
@@ -58,7 +52,6 @@ declare const LOCAL: {
 interface configType {
   hostname: string;
   fireworks: any;
-  audio: AudioItem[];
   version: number
   root: string
   statics: string
@@ -89,13 +82,11 @@ interface configType {
     mermaid: vendorUrl
   }
   search: any,
-  playerAPI: string
   experiments: {
     copyrightLength: number;
   }
 }
 // esbuild 静态常量
-declare const __shokax_player__:boolean
 declare const __shokax_fireworks__:boolean
 declare const __shokax_algolia_search__:boolean
 declare const __shokax_pagefind_search__:boolean

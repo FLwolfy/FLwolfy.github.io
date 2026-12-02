@@ -11,9 +11,8 @@ import {
 } from '../globals/globalVars'
 import { Loader } from '../globals/thirdparty'
 import { createChild } from '../library/proto'
-import { initAudioPlayer } from '../player'
 
-export default async function domInit () {
+export default function domInit () {
   document.querySelectorAll('.overview .menu > .item').forEach((el) => {
     siteNav.querySelector('.menu').appendChild(el.cloneNode(true))
   })
@@ -140,10 +139,7 @@ export default async function domInit () {
   if (!toolBtn) {
     setToolBtn(createChild(siteHeader, 'div', {
       id: 'tool',
-      innerHTML: `<div class="item player">
-                    ${__shokax_player__ ? '<div class="play-pause btn" id="playBtn"></div><div class="music btn btn" id="showBtn"></div>' : ''}
-                  </div>
-                  <div class="item contents">
+      innerHTML: `<div class="item contents">
                     <i class="ic i-list-ol"></i>
                   </div>
                   <div class="item back-to-top">
@@ -159,10 +155,6 @@ export default async function domInit () {
   backToTop.addEventListener('click', backToTopHandle)
   showContents.addEventListener('click', sideBarToggleHandle)
 
-  if (__shokax_player__) {
-    await initAudioPlayer()
-  }
-  
   // ==============================
   // 视口观察器
   // ==============================

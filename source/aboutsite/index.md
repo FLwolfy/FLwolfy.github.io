@@ -26,16 +26,6 @@ toc: false
 
 - 本站使用 GitHub Pages 托管，图片资源随网站源码一同保存。
 
-- 网站音乐取自网易云音乐歌单，感谢其提供在线播放音乐的功能。
-
-{% links %}
-- site: Netease Music
-  url: https://music.163.com/#/playlist?id=14385412950
-  desc: 本博客基础框架
-  image: /images/p3.music.126.net/tBTNafgjNnTL1KlZMt7lVA%3D%3D/18885211718935735.jpg
-  color: var(--color-red)
-{% endlinks %}
-
 ## 站点旧址
 
 - 以下是本站作者的曾经使用的博客网站的仓库地址和其所用到的 Hexo 框架～
@@ -61,7 +51,6 @@ toc: false
 
 ---
 
-- [>网站美化<]{.label .info} 特别感谢 **莱特雷-letere** 提供的引入 moc3 类型 ***Live2D*** 模型进入博客的方式，并提供教学文档。大家可以前往 [Letere](https://letere-gzj.github.io/hugo-stack/) 去支持这位作者。同时感谢B站 [浩劫者12345](https://www.bilibili.com/video/BV1PG4y1d71R) 提供的魔法纪录模型，版权归游戏开发商所有, 请不要商用！
 - [>网站美化<]{.label .info} 感谢 **Osu** 提供多项选择的丝滑动效设计，本站文章储物柜选择文章是以其为原型。此外，它还是个非常好玩的游戏，欢迎大家支持 [Osu](https://osu.ppy.sh)！
 - [>网站美化<]{.label .info} 感谢 **CodePan** 提供的游动小鱼效果，本站置顶页面出现的游动小鱼 [Flying Fishes](https://codepen.io/K-T/pen/qQZwzQ) 源码魔改自这里（貌似不是出处，但我没有找到源码的最早出处）。
 - [>网站美化<]{.label .info} 感谢 **Echarts** 提供的 javascript 图标绘制库，本站置顶页面出现的统计页面的各类图表均是将 [ECharts](https://echarts.apache.org) 通过 ***Hexo*** 注入的方式在 **markdown** 中使用，感谢其提供的精美图标绘制方法。

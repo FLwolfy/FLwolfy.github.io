@@ -10,7 +10,6 @@ ShokaX 提供了如下改进：
 - 基于 esbuild 的半现代构建体系
 - 完全基于 ESM 和 Typescript 的现代代码库
 - 现代 Markdown 渲染器与 CSS/JS/图片优化器
-- 现代的 Vue 3 音乐播放器重构
 - 对上下游供应链的重写（如 Pjax、Anime.js和Mouse-firework）
 - 更人性化的操作与配置
 - 动画及视觉效果重构 （WIP）
@@ -80,7 +79,6 @@ jobs:
 ```
 ## 📚子项目
 - [ShokaX UIKit](https://github.com/theme-shoka-x/ShokaX-UI-Kit/tree/main/packages/shokax-uikit) ShokaX 平台无关 UI 组件库
-- [Nyx Player](https://github.com/theme-shoka-x/ShokaX-UI-Kit/tree/main/packages/nyx-player) ShokaX 音乐播放器的 Vue 3 重构实现
 - [ShokaX docs](https://github.com/theme-shoka-x/shokaX-docs) ShokaX 主题文档 (正在编写中，欢迎加入！)
 - [HRMNMI](https://github.com/theme-shoka-x/hexo-renderer-multi-next-markdown-it) ShokaX 正在使用的 markdown 渲染器 (等待重构)
 - [ShokaX Anime](https://github.com/theme-shoka-x/theme-shokax-anime) ShokaX 提供的精简版 Anime.js 实现
