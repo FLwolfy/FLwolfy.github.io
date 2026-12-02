@@ -25,3 +25,10 @@ article images under `source/images/`. Refer to those images with
 `/images/...` URLs. The home carousel list is in `source/_data/images.yml`.
 Run `npm run taxonomy:update` when changing the category tree or introducing
 new tags with generated slugs.
+
+## Change workflow
+
+Start at [AGENTS.md](AGENTS.md) for path/tag-selected rules and focused steps
+for posts, pages, theme styles, injections, configuration and delivery.
+Run `npm run lint:styles` and `npm test` to check the theme token policy and
+the tooling. Keep preview and evidence local unless publication is requested.

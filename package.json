@@ -7,6 +7,7 @@
     "build": "hexo clean && hexo generate && pagefind --site public",
     "taxonomy:update": "node tools/generate-taxonomy-map.js",
     "lint:styles": "node tools/lint-styles.mjs",
+    "rules": "node tools/select-rules.mjs",
     "test": "node --test tools/*.test.mjs",
     "clean": "hexo clean",
     "server": "hexo server",
