@@ -1,5 +1,9 @@
 .post.block {
-  padding: 0 $space-32;
+  padding-inline: var(--grid-step);
+
+  +mobile() {
+    padding-inline: 0;
+  }
 }
 
 .md {

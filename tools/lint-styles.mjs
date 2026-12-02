@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const tokens = new Set(['_colors.styl', '_scale.styl', '_variables.styl']);
@@ -17,15 +17,20 @@ export function violations(source) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dir = fileURLToPath(new URL('../themes/shokaX/source/css/', import.meta.url));
-  const files = readdirSync(dir, { recursive: true }).filter(file => file.endsWith('.styl') && !tokens.has(file));
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const theme = resolve(root, 'themes/shokaX/source/css');
+  const exemptions = new Set([...tokens].map(file => resolve(theme, file)));
+  const roots = [theme, resolve(root, 'source/css'), resolve(root, 'source/_data')];
+  const files = roots.flatMap(dir => readdirSync(dir, { recursive: true })
+    .map(file => resolve(dir, file)))
+    .filter(file => /\.(styl|css)$/.test(file) && !exemptions.has(file));
   let count = 0;
   for (const file of files) {
-    for (const { line, value } of violations(readFileSync(join(dir, file), 'utf8'))) {
-      console.error(`${file}:${line}: use a style token instead of ${value}`);
+    for (const { line, value } of violations(readFileSync(file, 'utf8'))) {
+      console.error(`${relative(root, file)}:${line}: use a style token instead of ${value}`);
       count++;
     }
   }
   if (count) process.exitCode = 1;
-  else console.log(`Style token check: ${files.length} theme stylesheets checked`);
+  else console.log(`Style token check: ${files.length} theme and site stylesheets checked`);
 }

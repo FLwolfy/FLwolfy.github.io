@@ -1,10 +1,10 @@
 $item {
   position: relative;
   color: inherit;
-  width: unquote('calc(50% - %s)' % $space-32);
-  min-width: unquote('calc(50% - %s)' % $space-32);
+  width: grid-span(calc(var(--grid-main-columns) / 2));
+  min-width: grid-span(calc(var(--grid-main-columns) / 2));
   height: $space-224;
-  margin: $space-16;
+  margin: $space-16 0;
   opacity: 0;
 
   &.show {
@@ -15,9 +15,9 @@ $item {
   }
 
   +mobile() {
-    width: unquote('calc(100% - %s)' % $space-16) !important;
-    min-width: unquote('calc(100% - %s)' % $space-16) !important;
-    margin: $space-16 $space-8 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    margin: $space-16 0 !important;
   }
 }
 
@@ -100,6 +100,7 @@ $item {
 }
 
 .cards {
+  column-gap: var(--grid-gutter);
   display: flex;
   margin: 0 auto;
   align-items: center;
@@ -269,8 +270,8 @@ $item {
     display: flex;
     border-radius: $space-10;
 
-    width: unquote('calc(100% - %s)' % $space-32);
-    min-width: unquote('calc(100% - %s)' % $space-32);
+    width: 100%;
+    min-width: 100%;
 
     shadow-box(false);
     the-transition();
@@ -292,8 +293,9 @@ $item {
   }
 
   .cover {
-    width: 50%;
-    margin-right: $space-24;
+    width: grid-span(calc(var(--grid-main-columns) / 2));
+    flex: none;
+    margin-right: var(--grid-gutter);
     clip-path: polygon(0 0, 92% 0%, 100% 100%, 0% 100%);
     border-radius: $space-10 0 0 $space-10;
     overflow: hidden;
@@ -316,7 +318,7 @@ $item {
 
   .info {
     position: relative;
-    width: 50%;
+    width: grid-span(calc(var(--grid-main-columns) / 2));
     padding: $space-16 $space-24 $space-48 0;
     perspective: $space-1000;
 

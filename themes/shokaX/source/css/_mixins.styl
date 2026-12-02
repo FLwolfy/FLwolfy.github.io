@@ -1,59 +1,59 @@
-$mobile-wdith = unquote(hexo-config('experiments.mobileWidth'))
+@import "_scale";
 
 the-transition(duration = .2s, function = ease-in-out, delay = 0s, property = all) {
   transition:property duration function delay;
 }
 
 mobile-smallest() {
-  @media (max-width: $space-413-px) {
+  @media (max-width: $phone-end) {
     {block};
   }
 }
 
 mobile-small() {
-  @media (max-width: $space-567-px) {
+  @media (max-width: $phone-end) {
     {block};
   }
 }
 
 mobile() {
-  @media (max-width: $mobile-wdith) {
+  @media (max-width: $phone-end) {
     {block};
   }
 }
 
 tablet-mobile() {
-  @media (max-width: $space-991-px) {
+  @media (max-width: $tablet-end) {
     {block};
   }
 }
 
 tablet-desktop() {
-  @media (min-width: $mobile-wdith) {
+  @media (min-width: $tablet-start) {
     {block};
   }
 }
 
 tablet() {
-  @media (min-width: $mobile-wdith) and (max-width: $space-1043-px) {
+  @media (min-width: $tablet-start) and (max-width: $tablet-end) {
     {block};
   }
 }
 
 desktop() {
-  @media (min-width: $space-1044-px) {
+  @media (min-width: $desktop-start) {
     {block};
   }
 }
 
 desktop-large() {
-  @media (min-width: $space-1200-px) {
+  @media (min-width: $desktop-start) {
     {block};
   }
 }
 
 desktop-largest() {
-  @media (min-width: $space-1600-px) {
+  @media (min-width: $wide-start) {
     {block};
   }
 }

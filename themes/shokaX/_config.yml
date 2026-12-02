@@ -10,7 +10,6 @@ open_graph:
 
 # 实验性特性
 experiments:
-  mobileWidth: 820px # 移动版和桌面版导航栏最短切换长度
   copyrightLength: 50 # 自定义复制时显示copyright的长度
   antiFakeWebsite: true # 防止恶意网站伪装
 

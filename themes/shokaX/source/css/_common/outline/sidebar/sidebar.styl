@@ -4,6 +4,7 @@
   overflow-x: hidden;
   overflow-y: scroll;
   width: $sidebar-desktop;
+  flex: none;
   top: 0;
   bottom: 0;
   the-transition();
@@ -11,7 +12,9 @@
   +tablet-mobile() {
     display: none;
     position: fixed;
-    right: 0;
+    inset-inline-end: unquote('max(var(--grid-margin), calc((100% - var(--grid-container)) / 2))');
+    width: grid-span(4);
+    max-width: 100%;
     height: $viewport-height-100;
     height: $dynamic-viewport-height-100;
     min-height: $viewport-height-100;
@@ -24,12 +27,6 @@
     box-shadow: 0 $space-6 $space-15 $space-5 $ink-image-background-color-2;
     z-index: $zindex-3;
 
-    >.inner {
-      height: $viewport-height-100;
-      height: $dynamic-viewport-height-100;
-      min-height: $viewport-height-100;
-      min-height: $dynamic-viewport-height-100;
-    }
   }
 
   &.affix {
@@ -57,6 +54,13 @@
     justify-content: flex-start;
     align-items: flex-start;
     z-index: $zindex-1;
+
+    +tablet-mobile() {
+      width: 100%;
+      max-width: 100%;
+      height: $dynamic-viewport-height-100;
+      min-height: $dynamic-viewport-height-100;
+    }
   }
 }
 

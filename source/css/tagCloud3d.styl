@@ -1,12 +1,14 @@
+@import "../../themes/shokaX/source/css/_mixins";
+
 #tag-cloud-3d {
   position: relative;
   display: flex;              /* 必须加 flex 才能 align-items / justify-content 生效 */
   align-items: center;
   justify-content: center;
-  width: calc(300px + 2rem);               /* 固定正方形宽度 */
-  height: calc(300px + 2rem);              /* 固定正方形高度 */
-  margin: 3rem auto 5rem auto;
-  border-radius: 0.5rem;        /* 可选圆角 */
+  width: unquote('calc(%s + %s)' % (($grid-half * 75) grid-units(4)));               /* 固定正方形宽度 */
+  height: unquote('calc(%s + %s)' % (($grid-half * 75) grid-units(4)));              /* 固定正方形高度 */
+  margin: grid-units(6) auto grid-units(10) auto;
+  border-radius: grid-units(1);        /* 可选圆角 */
 }
 
 #tag-cloud-3d .tagcloud {
@@ -17,13 +19,13 @@
 }
 
 #tag-cloud-3d .tagcloud .tagcloud--item {
-  font-size: 1.2rem;
+  font-size: ($grid-half * 5);
   color: var(--color-orange);
   transition: all 0.3s ease;
 
   &:hover {
     color: var(--color-pink);          /* 改变颜色 */
-    text-shadow: 0 0 0.5rem var(--color-pink); /* 发光效果 */
+    text-shadow: 0 0 grid-units(1) var(--color-pink); /* 发光效果 */
     cursor: pointer;
   }
 }

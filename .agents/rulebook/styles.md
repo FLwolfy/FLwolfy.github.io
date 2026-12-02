@@ -4,4 +4,4 @@ tags: ["styles","grid"]
 ---
 # Styles
 
-Use the theme token files for fixed lengths and colors. Prefer existing spacing roles and a 4px grid; preserve relative units for typography and fluid sizing. Do not introduce raw lengths or colors in component styles. Keep Debug Grid bound to the same CSS geometry it displays.
+Use the theme token files for fixed lengths and colors. Use the 8px base grid and named 4px half-step. Reserve relative values for text proportions, effects, and intrinsic or viewport-bound sizing. Do not introduce raw lengths or colors in component styles. Keep Debug Grid bound to the same CSS geometry it displays.

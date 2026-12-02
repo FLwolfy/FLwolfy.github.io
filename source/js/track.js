@@ -7,7 +7,7 @@
         visibleCount: 11,          // 右侧可见条目数量（奇数）
         spacing: 15,               // 每条条目角度间隔（度数）
         mobileSpacing: 8,          // 移动端 spacing
-        mobileThreshold: 820,      // 移动端阈值（px）
+
         radius: 300,               // 圆弧半径
         scrollUnit: 120,           // 一格滚动单位
         scrollDirection: 1,        // 滚动方向：1 为默认，-1 为反向
@@ -136,7 +136,7 @@
     }
 
     function isPortraitMode() {
-        return window.matchMedia('(orientation: portrait)').matches;
+        return getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone';
     }
 
     function updateWheelMetrics() {
@@ -928,7 +928,7 @@
     // 获取当前 spacing（响应式）
     // ================================
     function getSpacing() {
-        return window.innerWidth <= CONFIG.mobileThreshold
+        return getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone'
             ? CONFIG.mobileSpacing
             : CONFIG.spacing;
     }

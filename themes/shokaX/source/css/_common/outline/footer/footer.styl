@@ -21,19 +21,16 @@
     position: relative;
 
     if (hexo-config('sidebar.position') == 'left') {
-      padding-left: $space-260;
+      padding-left: calc(var(--grid-sidebar-columns) * var(--grid-step));
     } else {
-      padding-right: $space-260;
+      padding-right: calc(var(--grid-sidebar-columns) * var(--grid-step));
     }
 
-    +desktop-largest() {
-      width: $content-desktop-largest;
-    }
 
     +tablet-mobile() {
       padding-left: 0;
       padding-right: 0;
-      width: auto;
+
     }
   }
 }

@@ -69,7 +69,7 @@ mixin postTrack(post)
     data-cover=url_for(cover)
     data-link=url_for(linkPath)
   )
-    .track-content(style=cover ? "padding-right:0;" : "width:auto")
+    .track-content(class=cover ? 'has-cover' : 'no-cover')
       .track-meta-container
         +PMRender(post, false)
       .track-title
@@ -105,7 +105,7 @@ mixin postInfo()
 //- ==========================
 //- osuContainer 直接渲染在 Pug
 //- ==========================
-div(class="osu-container" id="osuContainer" style="display:none;opacity:0;")
+div(class="osu-container" id="osuContainer")
   div(class="osu-wheel")
     each post in site.posts.toArray()
       +postTrack(post)
@@ -116,7 +116,7 @@ div(class="osu-container" id="osuContainer" style="display:none;opacity:0;")
   .track-detail
     +postInfo()
   //- 提供给主题 post 脚本的安全锚点（隐藏，不参与 layout）
-  .post.block#track-post-sentinel(style="display:none;" aria-hidden="true")
+  .post.block#track-post-sentinel(aria-hidden="true")
   i(class="i-ri-close-line absolute top-4 right-4 cursor-pointer text-8" id="osu-close")
 
 script.
@@ -142,7 +142,7 @@ script.
       // 2. 动画函数
       // --------------------------
       const osuContainer = document.getElementById('osuContainer');
-      const isPortrait = () => window.matchMedia('(orientation: portrait)').matches;
+      const isPortrait = () => getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone';
       const getHideTranslate = () => (isPortrait() ? 'translate3d(0, -19.5%, 0)' : 'translate3d(0, -17.5%, 0)');
       let osuReady = false;
 

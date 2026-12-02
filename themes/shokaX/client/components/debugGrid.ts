@@ -7,9 +7,8 @@ export function initDebugGrid() {
   const update = () => {
     if (overlay.hidden) return
     const styles = getComputedStyle(overlay)
-    const columns = styles.getPropertyValue('--grid-columns').trim()
-    const cell = parseFloat(getComputedStyle(overlay, '::before').inlineSize)
-    info.value = `Grid: ${columns} cols | ${cell.toFixed(2)}px | ${innerWidth}×${innerHeight}`
+    const token = (name: string) => styles.getPropertyValue(`--grid-${name}`).trim()
+    info.value = `Grid: ${token('tier')} | ${token('columns')} cols | ${token('column')} col | ${token('gutter')} gutter`
   }
 
   button.addEventListener('click', () => {

@@ -70,21 +70,11 @@ $zindex-5       = 9999;
 
 // Layout sizes
 // --------------------------------------------------
-$sidebar-width                = 15;
-$sidebar-desktop              = unit($sidebar-width, 'rem');
-$content-offset               = .75rem;
-$content-wrap                 = 'calc(100% - %s)' % unit($sidebar-width + $content-offset, 'rem');
-
-$content-desktop-padding        = $space-20;
-$content-tablet-padding         = $space-10;
-$content-mobile-padding         = $space-8;
-
-$content-gutter               = $content-desktop-padding / 4;
-$content-desktop              = unquote('calc(100% - 2 * var(--layout-gutter))');
-$content-desktop-large        = 72.5rem;
-$content-desktop-largest      = 73%;
-
-
+$sidebar-desktop = grid-span(var(--grid-sidebar-columns));
+$content-desktop-padding = $grid-unit;
+$content-tablet-padding = $grid-unit;
+$content-mobile-padding = $grid-unit;
+$content-desktop = var(--layout-width);
 
 // Site Meta
 $font-size-title                = (hexo-config('font.enable') and hexo-config('font.title.size') is a 'unit') ? unit(hexo-config('font.title.size'), em) : 2em;

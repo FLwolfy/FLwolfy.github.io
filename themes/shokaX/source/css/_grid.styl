@@ -1,31 +1,49 @@
-:root {
-  --layout-gutter: $content-gutter;
-  --grid-columns: 48;
-  --grid-cell: 'calc((%s - 2 * var(--layout-gutter)) / var(--grid-columns))' % $viewport-width-100;
-  --grid-baseline: $grid-unit;
-  --layer-debug-overlay: 10001;
-  --layer-debug-control: 10002;
+grid-tier(name, columns, column-width, gutter, margin, sidebar) {
+  --grid-tier: name;
+  --grid-columns: columns;
+  --grid-column: column-width;
+  --grid-gutter: gutter;
+  --grid-margin: margin;
+  --grid-container: (columns * column-width + (columns - 1) * gutter);
+  --grid-main-columns: (columns - sidebar);
+  --grid-sidebar-columns: sidebar;
+}
 
-  +mobile() {
-    --grid-columns: 36;
+:root {
+  grid-tier(phone, $phone-columns, $phone-column, $phone-gutter, $phone-margin, 0);
+  --layout-width: unquote('min(var(--grid-container), calc(100% - 2 * var(--grid-margin)))');
+  --grid-step: calc(var(--grid-column) + var(--grid-gutter));
+  --grid-unit: $grid-unit;
+  --hairline: $hairline;
+  --layer-debug-overlay: $layer-debug-overlay;
+  --layer-debug-control: $layer-debug-control;
+
+  @media (min-width: $tablet-start) {
+    grid-tier(tablet, $tablet-columns, $tablet-column, $tablet-gutter, $tablet-margin, 0);
+  }
+
+  @media (min-width: $desktop-start) {
+    grid-tier(desktop, $desktop-columns, $desktop-column, $desktop-gutter, $desktop-margin, $desktop-sidebar);
+  }
+
+  @media (min-width: $wide-start) {
+    grid-tier(wide, $wide-columns, $wide-column, $wide-gutter, $wide-margin, $wide-sidebar);
   }
 }
 
 .debug-grid-overlay {
   position: fixed;
-  inset: 0 var(--layout-gutter);
+  inset-block: 0;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: var(--layout-width);
   z-index: var(--layer-debug-overlay);
   pointer-events: none;
-  background-image: linear-gradient(to right, var(--debug-column-line) $hairline, transparent $hairline),
+  background-image: linear-gradient(to right, var(--debug-column-line) $hairline, transparent $hairline, transparent var(--grid-column), var(--debug-column-line) var(--grid-column), transparent calc(var(--grid-column) + var(--hairline))),
+                    linear-gradient(to right, var(--debug-square-line) $hairline, transparent $hairline),
                     linear-gradient(to bottom, var(--debug-square-line) $hairline, transparent $hairline);
-  background-size: var(--grid-cell) var(--grid-cell);
-  border-inline-end: $hairline solid var(--debug-column-line);
-}
-
-.debug-grid-overlay::before {
-  content: '';
-  display: block;
-  inline-size: var(--grid-cell);
+  background-size: var(--grid-step) 100%, var(--grid-unit) var(--grid-unit), var(--grid-unit) var(--grid-unit);
+  box-shadow: inset ($hairline * -1) 0 var(--debug-column-line);
 }
 
 .debug-grid-ui {

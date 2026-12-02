@@ -30,5 +30,23 @@ new tags with generated slugs.
 
 Start at [AGENTS.md](AGENTS.md) for path/tag-selected rules and focused steps
 for posts, pages, theme styles, injections, configuration and delivery.
-Run `npm run lint:styles` and `npm test` to check the theme token policy and
+Run `npm run lint:styles` and `npm test` to check the theme and site token policy and
 the tooling. Keep preview and evidence local unless publication is requested.
+
+## Layout grid
+
+Change the four breakpoint definitions in [`_scale.styl`](themes/shokaX/source/css/_scale.styl)
+to adapt the site. The same tokens drive the layout and the **Debug Grid** overlay.
+
+| Tier | Viewport | Columns | Column | Gutter | Min. margin | Container |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Phone | <768px | 6 | 48px | 8px | 8px | 328px |
+| Tablet | 768–1199px | 12 | 48px | 16px | 8px | 752px |
+| Desktop | 1200–1599px | 24 | 32px | 16px | 32px | 1136px |
+| Wide | ≥1600px | 24 | 48px | 16px | 40px | 1520px |
+
+Each tier centers a fixed container; phones narrower than 344px can shrink the
+container to avoid page overflow. Use `grid-span()` for horizontal placement,
+`grid-units()` for multiples of 8px, and `$grid-half` or `$hairline` where needed.
+Relative text proportions, full-bleed art, and viewport-height effects still
+scale with their owning element or viewport.
