@@ -21,7 +21,7 @@
     "pagefind": "1.6.0"
   },
   "dependencies": {
-    "hexo": "^7.3.0",
+    "hexo": "^8.1.2",
     "hexo-flwolfy-site": "0.0.0",
     "hexo-feed": "^1.1.2",
     "hexo-generator-baidu-sitemap": "^0.1.9",
