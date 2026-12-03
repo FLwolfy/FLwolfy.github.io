@@ -1,5 +1,4 @@
 ---
-permalink: /other/announce/announce/
 title: 公告栏
 description: ⚠️本公告栏永远置顶，并且会不定期更新内容。里面信息具有时效性，如果有需要了解里面最新的内容，请定期查看以了解最新的资讯和通知。
 categories:
@@ -25,12 +24,12 @@ sticky: true
 ## 最新资讯 | News
 
  - 已发布 | Published
-   [25-05-27]{.label .success} [**「圣地巡礼之《命运石之门》」**](/acg/pilgrimage/sg-visit/) => 讲了站主去秋叶原玩打卡的经历，欢迎阅读～
-   [25-06-21]{.label .success} [**「路卡利欧全方位教程」**](/acg/guide/lucario-guide/) => 如果你玩《任天堂明星大乱斗》，同时又对路卡利欧感兴趣想学习，这是一个不错的参考～
-   [25-11-01]{.label .success} [**「旮旯杂谈之《魔法使之夜》」**](/acg/review/wothn-review/) => 简单回顾和分析了《魔法使之夜》的剧情、人物刻画，分享了自己的看法～
-   [26-05-17]{.label .success} [**「【技巧分享】关于无限轮盘的显示与优化算法」**](/compsci/frontend/infinite-wheel/) => 简分享一种基于固定时间渲染间隔实现的流程加载无限轮盘的方式～
-   [26-05-21]{.label .success} [**「FLwolfy.ShokaX 日志」**](/compsci/frontend/shokax-fork/) => 为我魔改 ShokaX 源码的部分进行讲解和撰写简易文档。 
-   [26-06-02]{.label .success} [**「《鸣潮》二周年「于繁花盛放时赴约」线下主题快闪活动」**](/acg/pilgrimage/wuwa-2nd/) => 鸣潮台北官方的线下生日会活动游览分享。
+   [25-05-27]{.label .success} [**「圣地巡礼之《命运石之门》」**](/blog/sg-visit/) => 讲了站主去秋叶原玩打卡的经历，欢迎阅读～
+   [25-06-21]{.label .success} [**「路卡利欧全方位教程」**](/blog/lucario-guide/) => 如果你玩《任天堂明星大乱斗》，同时又对路卡利欧感兴趣想学习，这是一个不错的参考～
+   [25-11-01]{.label .success} [**「旮旯杂谈之《魔法使之夜》」**](/blog/wothn-review/) => 简单回顾和分析了《魔法使之夜》的剧情、人物刻画，分享了自己的看法～
+   [26-05-17]{.label .success} [**「【技巧分享】关于无限轮盘的显示与优化算法」**](/blog/infinite-wheel/) => 简分享一种基于固定时间渲染间隔实现的流程加载无限轮盘的方式～
+   [26-05-21]{.label .success} [**「FLwolfy.ShokaX 日志」**](/blog/shokax-fork/) => 为我魔改 ShokaX 源码的部分进行讲解和撰写简易文档。
+   [26-06-02]{.label .success} [**「《鸣潮》二周年「于繁花盛放时赴约」线下主题快闪活动」**](/blog/wuwa-2nd/) => 鸣潮台北官方的线下生日会活动游览分享。
    &nbsp;
 
  - 更新中 | Updating

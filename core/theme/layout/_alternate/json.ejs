@@ -4,7 +4,7 @@
     subtitle: config.subtitle,
     icon: full_url_for('/assets/favicon.ico'),
     description: config.description,
-    home_page_url: config.url,
+    home_page_url: full_url_for(config.index_generator.path || '/'),
     items: posts.map(post => ({
         id: post.permalink,
         url: post.permalink,

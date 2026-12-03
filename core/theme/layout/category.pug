@@ -19,7 +19,7 @@ block content
         div(class="collapse wrap")
             - var prev = _category_prev(page.category)
             h2(class="item header")
-                a(href=url_for(config.category_dir)) #{__('title.all')}
+                a(href=url_for(config.category_dir + '/')) #{__('title.all')}
                 if prev
                     small /
                     != prev

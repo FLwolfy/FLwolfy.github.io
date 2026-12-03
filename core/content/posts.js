@@ -3,16 +3,15 @@ const path = require('node:path');
 const yaml = require('js-yaml');
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const permalinkPattern = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)+$/;
+const reservedSlugs = new Set(['archives', 'categories', 'page', 'tags']);
 
 function readPosts(root, taxonomy) {
   const dir = path.join(root, 'blog');
-  const routes = new Set();
   return fs.readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(entry => {
     const slug = entry.name;
     const file = `blog/${slug}/index.md`;
     const source = path.join(root, file);
-    if (!slugPattern.test(slug)) throw new Error(`${file}: invalid post folder name`);
+    if (!slugPattern.test(slug) || reservedSlugs.has(slug)) throw new Error(`${file}: invalid or reserved post folder name`);
     const raw = fs.readFileSync(source, 'utf8');
     const header = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!header) throw new Error(`${file}: expected YAML front matter`);
@@ -21,16 +20,15 @@ function readPosts(root, taxonomy) {
     catch (error) { throw new Error(`${file}: ${error.message}`, { cause: error }); }
     if (!meta || typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`${file}: title must be non-empty`);
     taxonomy.validatePost(meta, file);
-    const { permalink = `/blog/${slug}/`, draft = false, ...frontMatter } = meta;
-    if (!permalinkPattern.test(permalink) || routes.has(permalink)) throw new Error(`${file}: invalid or duplicate permalink "${permalink}"`);
+    if (Object.hasOwn(meta, 'permalink')) throw new Error(`${file}: permalink is derived from the post folder name`);
+    const { draft = false, ...frontMatter } = meta;
     if (typeof draft !== 'boolean') throw new Error(`${file}: draft must be a boolean`);
-    routes.add(permalink);
-    return { slug, source, frontMatter, body: raw.slice(header[0].length), draft, route: permalink.slice(1, -1) };
+    return { slug, source, frontMatter, body: raw.slice(header[0].length), draft, route: `blog/${slug}` };
   });
 }
 
 function publishedAssetPath(slug, url, root = '/') {
-  const base = new URL(`${root}images/post/${slug}/`, 'https://site.invalid');
+  const base = new URL(`${root}blog/${slug}/assets/`, 'https://site.invalid');
   const parsed = new URL(url.slice('assets/'.length), base);
   if (parsed.origin !== base.origin || !parsed.pathname.startsWith(base.pathname)) throw new Error(`blog/${slug}/index.md: asset escapes its folder: ${url}`);
   return parsed.pathname + parsed.search + parsed.hash;
@@ -51,7 +49,7 @@ function stagePost(post, destination, config) {
   const { atime, mtime } = fs.statSync(source);
   fs.utimesSync(output, atime, mtime);
   if (fs.existsSync(assets)) {
-    const target = path.join(destination, 'images/post', slug);
+    const target = path.join(destination, route, 'assets');
     if (fs.existsSync(target)) throw new Error(`blog/${slug}/assets: conflicts with static site assets`);
     fs.cpSync(assets, target, { recursive: true, preserveTimestamps: true });
   }

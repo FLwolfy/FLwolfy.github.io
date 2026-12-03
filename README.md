@@ -22,7 +22,7 @@ npm ci
 npm run server
 ```
 
-The preview is at http://localhost:4321/. Restart it to pick up authoring
+The preview is at http://localhost:4321/blog/. Restart it to pick up authoring
 changes. To generate without serving, run `npm run build`. The generated
 Hexo source, configuration, database and published output all live in
 `core/.generated/`; never edit them. `npm run clean` removes them.
@@ -34,18 +34,26 @@ See the [theme README](core/theme/README.md) for drop-in setup and extension slo
 
 Create `blog/<slug>/index.md` and put that article's media in
 `blog/<slug>/assets/`. Write `assets/diagram.webp` in Markdown and in
-`cover`; the build publishes these at stable `/images/post/<slug>/...`
-URLs. New posts default to `/blog/<slug>/`, and migrated posts declare
-their original `permalink`. Use `draft: true` to omit the article page.
-As before, assets staged under `/images/post/` are public even for drafts.
+`cover`; the build publishes these at `/blog/<slug>/assets/...`.
+The folder name determines the post URL, `/blog/<slug>/`; don't set
+`permalink` in Markdown. The names `archives`, `categories`, `page` and
+`tags` are reserved for listings. Use `draft: true` to omit the article page.
+Draft assets are still public.
 
 Choose a category hierarchy from [blog/taxonomy.yml](blog/taxonomy.yml), e.g.
 `categories: [编程, 前端]`. An undeclared category or a wrong parent fails
 the build. Tags need no declaration: put `tags: [interaction, 新标签]` in
-front matter. Unmapped tags are published at `/tags/tag-<hash>/`, where
+front matter. Unmapped tags are published at `/blog/tags/tag-<hash>/`, where
 `<hash>` is the first 12 hexadecimal digits of the SHA-1 of the exact tag name.
-Existing mappings in that same file retain old URLs. There is no separate
+Existing mappings in that same file preserve tag slugs. There is no separate
 taxonomy update command.
+
+The blog index, pagination, archives, categories and tags are all under
+`/blog/`. Legacy blog pages redirect to the new URLs; `/` also redirects
+there until the personal landing page is ready. Link to canonical URLs
+directly: the build rejects internal HTML links to redirects or missing
+files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
+`/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
 Create `works/<slug>/work.yml` with a non-empty `title` and a non-empty list
 of `blocks`. Each block has a `type`: `hero`, `split`, `gallery`, `video`,

@@ -15,8 +15,7 @@
         wrap.appendChild(cloudContainer);
 
         var tags = !{JSON.stringify(site.tags.map(t => t.name))};
-        var tagSlugMap = !{JSON.stringify(site.tags.reduce((obj, t) => {obj[t.name] = t.slug;return obj;}, {}))};
-        var tagsBaseUrl = !{JSON.stringify(url_for('/tags/'))};
+        var tagUrls = !{JSON.stringify(Object.fromEntries(site.tags.map(t => [t.name, url_for(t.path)])))};
 
         if (typeof TagCloud !== 'undefined') {
           TagCloud(cloudContainer, tags, {
@@ -32,7 +31,7 @@
             item.style.cursor = 'pointer';
             item.addEventListener('click', function() {
               var tagName = item.textContent.trim();
-              window.location.href = tagsBaseUrl + tagSlugMap[tagName] + '/';
+              if (Object.hasOwn(tagUrls, tagName)) window.location.href = tagUrls[tagName];
             });
           });
         }

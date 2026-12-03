@@ -44,7 +44,7 @@ if (!(hexo.config.archive && hexo.config.archive.enabled === false)) {
         if (!config.archive_generator.yearly) return result;
         const posts = {};
         allPosts.forEach((post)=>{
-            const date = post.date;
+            const date = config.timezone ? post.date.clone().tz(config.timezone) : post.date;
             const year = date.year();
             const month = date.month() + 1;
             if (!Object.prototype.hasOwnProperty.call(posts, year)) {

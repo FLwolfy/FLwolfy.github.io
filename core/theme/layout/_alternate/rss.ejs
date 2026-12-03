@@ -4,7 +4,7 @@
         <title><%= config.title %></title>
         <subtitle><%= config.subtitle %></subtitle>
         <icon><%= full_url_for('/assets/favicon.ico') %></icon>
-        <link><%= config.url %></link>
+        <link><%= full_url_for(config.index_generator.path || '/') %></link>
         <author>
           <name><%= config.author %></name>
         </author>

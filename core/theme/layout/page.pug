@@ -41,7 +41,7 @@ block content
 
             div(class="collapse wrap")
                 h2(class="item title")
-                    a(href=url_for(site.path))
+                    a(href=url_for(config.index_generator.path || '/'))
                         != __('menu.home')
                     small
                     != _p('counter.categories', site.categories.length)
@@ -54,7 +54,7 @@ block content
                 
             div(class="collapse wrap")
                 h2(class="item title")
-                    a(href=url_for(site.path))
+                    a(href=url_for(config.index_generator.path || '/'))
                         != __('menu.home')
                     small
                     != _p('counter.tag_cloud', site.tags.length)

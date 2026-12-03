@@ -23,15 +23,15 @@ test('posts use predefined category hierarchies, while new tags get deterministi
   assert.throws(() => taxonomy.validatePost({ categories: ['前端'] }, 'blog/example/index.md'), /undeclared category "前端"/);
 });
 
-test('post media keeps stable public URLs and cannot escape the per-post asset folder', () => {
-  assert.equal(publishedAssetPath('example', 'assets/my file.webp#detail'), '/images/post/example/my%20file.webp#detail');
+test('post media uses the post URL and cannot escape the per-post asset folder', () => {
+  assert.equal(publishedAssetPath('example', 'assets/my file.webp#detail'), '/blog/example/assets/my%20file.webp#detail');
   assert.throws(() => publishedAssetPath('example', 'assets/%2e%2e/private.webp'), /asset escapes its folder/);
 });
 
 test('the authoring tree contains both migrated posts and drafts and has valid personal data', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const posts = readPosts(root, createTaxonomy(readYaml(root, 'blog/taxonomy.yml')));
-  assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'compsci/frontend/infinite-wheel');
+  assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'blog/infinite-wheel');
   assert.ok(posts.some(post => post.draft));
   assert.ok(readPersonal(root).cv.name);
 });

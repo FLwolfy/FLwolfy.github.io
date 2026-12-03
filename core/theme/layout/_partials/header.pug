@@ -7,7 +7,7 @@ nav(id="nav")
                 span(class="line")
         ul(class="menu")
             li(class="item title")
-                a(href=config.root rel="start")
+                a(href=url_for(config.index_generator.path || '/') rel="start")
                     != alternate || title
         ul(class="right" id="rightNav")
             li(class="item theme")

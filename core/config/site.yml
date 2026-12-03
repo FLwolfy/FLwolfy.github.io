@@ -24,9 +24,9 @@ pretty_urls:
 # Directory
 source_dir: core/.generated/source
 public_dir: core/.generated/public
-tag_dir: tags
-archive_dir: archives
-category_dir: categories
+tag_dir: blog/tags
+archive_dir: blog/archives
+category_dir: blog/categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
@@ -55,7 +55,7 @@ prismjs:
 # per_page: Posts displayed per page. (0 = disable pagination)
 # order_by: Posts order. (Order by date descending by default)
 index_generator:
-  path: ''
+  path: blog/
   per_page: 10
   order_by: -date
 
@@ -104,12 +104,12 @@ feed:
   rss:
     enable: true
     template: "core/theme/layout/_alternate/rss.ejs"
-    output: "rss.xml"
+    output: "blog/rss.xml"
   atom:
     enable: true
     template: "core/theme/layout/_alternate/atom.ejs"
-    output: "atom.xml"
+    output: "blog/atom.xml"
   jsonFeed:
     enable: true
     template: "core/theme/layout/_alternate/json.ejs"
-    output: "feed.json"
+    output: "blog/feed.json"

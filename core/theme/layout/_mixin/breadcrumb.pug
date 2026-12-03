@@ -3,7 +3,7 @@ mixin BCRender(post, home)
         != '<div class="breadcrumb" itemListElement itemscope itemtype="https://schema.org/BreadcrumbList">'
         i(class="ic i-home")
         span
-            a(href=url_for(site.path))
+            a(href=url_for(config.index_generator.path || '/'))
                 != __('menu.home')
     else
         != '<div class="breadcrumb">'

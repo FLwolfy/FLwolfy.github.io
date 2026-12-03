@@ -1,5 +1,4 @@
 ---
-permalink: /acg/pilgrimage/wuwa-2nd/
 title: 《鸣潮》二周年「于繁花盛放时赴约」线下主题快闪活动
 description: 5/22-5/24号正值鸣潮官方的线下生日会活动，本次有幸前往台北流行音乐中心文化馆参加活动，下面是一些小心得分享～
 categories:

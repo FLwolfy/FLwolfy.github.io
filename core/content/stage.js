@@ -24,6 +24,7 @@ function stage(root) {
   fs.rmSync(source, { recursive: true, force: true });
   fs.renameSync(stageSource, source);
   fs.writeFileSync(path.join(generated, 'site.yml'), yaml.dump(config, { lineWidth: -1 }));
+  return config;
 }
 
 module.exports = { stage };

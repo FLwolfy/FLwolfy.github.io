@@ -1,5 +1,4 @@
 ---
-permalink: /compsci/frontend/shokax-fork/
 title: 「FLwolfy.ShokaX」博客主题魔改日志
 description: 本篇日志撰写的目的是为了记录我魔改的 Hexo 主题 ShokaX 源码的部分功能，对他们进行比较系统的梳理、讲解，作为简易文档供参考和学习。
 categories:

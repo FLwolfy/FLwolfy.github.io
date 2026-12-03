@@ -1,5 +1,4 @@
 ---
-permalink: /acg/pilgrimage/sg-visit/
 title: 《命运石之门》圣地巡礼
 description: 难得去了一次秋叶原，想着把我最喜欢的动漫之一《命运石之门》里面的场景都去实地考察一下～
 categories:

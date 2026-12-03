@@ -35,7 +35,7 @@ html(lang=page.language?page.language:config.language)
                     div(id="brand")
                         div(class="pjax")
                             block header
-                                a(href=config.root class="logo" rel="start")
+                                a(href=url_for(config.index_generator.path || '/') class="logo" rel="start")
                                     if alternate
                                         p(class="artboard")
                                             != alternate

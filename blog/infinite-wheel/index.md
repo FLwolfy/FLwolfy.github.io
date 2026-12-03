@@ -1,5 +1,4 @@
 ---
-permalink: /compsci/frontend/infinite-wheel/
 title: 【技巧分享】关于无限轮盘的显示与优化算法
 description: 本篇文章会分享一种基于固定时间渲染间隔实现的流程加载无限轮盘的方式，希望能帮助到你～
 categories:

@@ -28,24 +28,24 @@ block content
         div(class="collapse wrap")
             h2(class="item header")
                 if is_month()
-                    a(href=url_for(config.archive_dir))
+                    a(href=url_for(config.archive_dir + '/'))
                         != __('title.all')
                     small /
-                    a(href=url_for(config.archive_dir + '/' + page.year ))
+                    a(href=url_for(config.archive_dir + '/' + page.year + '/'))
                         != `${page.year} ${__('symbol.year')}`
                     small /
                     != `${page.month}${__('symbol.month')}`
                     small
                         != __('title.archive')
                 else if is_year()
-                    a(href=url_for(config.archive_dir))
+                    a(href=url_for(config.archive_dir + '/'))
                         != __('title.all')
                     small /
                     != page.year + __('symbol.year')
                     small
                         != __('title.archive')
                 else
-                    a(href=url_for(site.path))
+                    a(href=url_for(config.index_generator.path || '/'))
                         != __('menu.home')
                     small /
                     - var posts_length = site.posts.length,cheers
@@ -78,9 +78,9 @@ block content
                             small (#{count_post})
                             </h3>
                         <h3 class="item section">
-                        a(href=url_for(config.archive_dir + '/' + year )) #{year} #{__('symbol.year')}
+                        a(href=url_for(config.archive_dir + '/' + year + '/')) #{year} #{__('symbol.year')}
                         small /
-                        a(href=url_for(config.archive_dir + '/' + year  + '/' + month)) #{ month } #{__('symbol.month')}
+                        a(href=url_for(config.archive_dir + '/' + year + '/' + month + '/')) #{ month } #{__('symbol.month')}
                         - current_year = year
                         - current_month = month
                         - count_post = 1
@@ -90,11 +90,11 @@ block content
                     if year !== current_year && !is_year()
                         - current_year = year
                         h3(class="item section")
-                            a(href=url_for(config.archive_dir + '/' + year )) #{ year } #{__('symbol.year')}
+                            a(href=url_for(config.archive_dir + '/' + year + '/')) #{ year } #{__('symbol.year')}
                     if month !== current_month && is_year() && !is_month()
                         - current_month = month
                         h3(class="item section")
-                            a(href=url_for(config.archive_dir + '/' + year + '/' + month)) #{ month } #{__('symbol.month')}
+                            a(href=url_for(config.archive_dir + '/' + year + '/' + month + '/')) #{ month } #{__('symbol.month')}
                     article(class="item normal" itemscope itemtype="http://schema.org/Article")
                         div(class="meta")
                             time(

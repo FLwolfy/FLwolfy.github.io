@@ -1,5 +1,4 @@
 ---
-permalink: /compsci/gamedev/gamedev-guidemap/
 title: 【游戏开发程序员】学习导览与路线规划
 description: 本篇文章是作为一个游戏开发入门的必备计算机知识的学习总览，为作者自己学习路径作计划与记录，主要以「基础学科」和「就业技能」为大方向，具体学习路线可能与传统计算机行业有所出入，供大家参考。
 categories:

@@ -1,5 +1,4 @@
 ---
-permalink: /acg/guide/lucario-guide/
 title: 路卡利欧全方位教程
 description: 本指南面向《任天堂明星大乱斗—特别版》的路卡利欧玩家，旨在提供角色定位、玩法思路及实战技巧的全方位参考，内容整合自国外教学资料及实战经验，方便玩家查阅与学习。
 categories:

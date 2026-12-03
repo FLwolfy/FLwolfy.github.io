@@ -1,5 +1,4 @@
 ---
-permalink: /acg/review/eustia-review/
 draft: true
 title: 旮旯杂谈之《秽翼の尤斯缇娅》，人生的意义为何？
 description: TBA

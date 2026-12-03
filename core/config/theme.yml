@@ -25,6 +25,12 @@ visitor:
 auto_scroll: true
 
 menu:
+  home: /blog/ || home
+  posts:
+    default: /blog/ || feather
+    archives: /blog/archives/ || archive
+    categories: /blog/categories/ || th
+    tags: /blog/tags/ || tags
   about:
     default: / || address-card
     aboutsite: /aboutsite/ || guanyu
