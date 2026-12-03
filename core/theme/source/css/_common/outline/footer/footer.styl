@@ -19,19 +19,6 @@
     margin: $space-32 auto $space-10;
     width: $content-desktop;
     position: relative;
-
-    if (hexo-config('sidebar.position') == 'left') {
-      padding-left: calc(var(--grid-sidebar-columns) * var(--grid-step));
-    } else {
-      padding-right: calc(var(--grid-sidebar-columns) * var(--grid-step));
-    }
-
-
-    +tablet-mobile() {
-      padding-left: 0;
-      padding-right: 0;
-
-    }
   }
 }
 

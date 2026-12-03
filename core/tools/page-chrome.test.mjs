@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import stylus from 'stylus';
+
+test('only detail pages opt in to the content panel', () => {
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  const outline = readFileSync(new URL('../theme/source/css/_common/outline/outline.styl', import.meta.url), 'utf8');
+  assert.match(layout, /'content-detail': is_post\(\) \|\| Boolean\(page\.work\)/);
+  assert.doesNotMatch(outline.match(/^#main \{[\s\S]+?^\}/m)[0], /background:|box-shadow:|border:/);
+  assert.match(outline, /main\.content-detail #main \{[^}]*background:[^}]*box-shadow:/);
+});
+
+test('the sticky TOC shares the visible nav offset and the waves fade over two grid units', () => {
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const styles = stylus(`
+    @import '_mixins'
+    $sidebar-desktop = grid-span(var(--grid-sidebar-columns))
+    @import '_common/outline/sidebar/sidebar'
+    @import '_common/outline/header/waves'
+  `.replace(/^    /gm, '')).include(cssDir).render();
+  assert.match(styles, /#sidebar \{[^}]*position: sticky;[^}]*height: calc\(100dvh - var\(--toc-offset\)\);[^}]*top: var\(--toc-offset\);[^}]*transition: top 200ms ease-in-out/);
+  assert.match(styles, /body:has\(#nav\.show\.up\) #sidebar \{\s*--toc-offset: 52px;/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\) \{\s*#sidebar \{\s*transition: none;/);
+  assert.match(styles, /#waves \+ main::before \{[^}]*top: -16px;[^}]*height: 16px;[^}]*background: linear-gradient\(to bottom, transparent, var\(--grey-1\)\);/);
+});

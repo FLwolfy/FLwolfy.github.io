@@ -68,7 +68,7 @@ directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
-The landing page (`/`) shows the site description and recent blog posts.
+The landing page (`/`) shows recent blog posts.
 The portfolio (`/works/`) is empty until projects are added. Create a project
 at `works/<slug>/work.yml` to publish it at `/works/<slug>/`.
 See [the work schema](works/README.md) for blocks, media and layouts.
@@ -94,9 +94,7 @@ animation. With reduced motion enabled, the color change is immediate.
 ## Layout grid
 
 Change the four breakpoint definitions in [`_scale.styl`](core/theme/source/css/_scale.styl)
-to adapt the site. The same tokens drive the layout and the **Debug Grid** overlay.
-Its column rhythm continues from the container edges across the viewport.
-Horizontal guides are 32px apart; it does not show the 8px spacing subgrid.
+to adapt the site.
 
 | Tier | Viewport | Columns | Column | Gutter | Min. margin | Container |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

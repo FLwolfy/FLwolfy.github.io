@@ -13,10 +13,6 @@ grid-tier(name, columns, column-width, gutter, margin, sidebar) {
   grid-tier(phone, $phone-columns, $phone-column, $phone-gutter, $phone-margin, 0);
   --layout-width: unquote('min(var(--grid-container), calc(100% - 2 * var(--grid-margin)))');
   --grid-step: calc(var(--grid-column) + var(--grid-gutter));
-  --grid-debug-row: grid-units(4);
-  --hairline: $hairline;
-  --layer-debug-overlay: $layer-debug-overlay;
-  --layer-debug-control: $layer-debug-control;
 
   @media (min-width: $tablet-start) {
     grid-tier(tablet, $tablet-columns, $tablet-column, $tablet-gutter, $tablet-margin, 0);
@@ -28,51 +24,5 @@ grid-tier(name, columns, column-width, gutter, margin, sidebar) {
 
   @media (min-width: $wide-start) {
     grid-tier(wide, $wide-columns, $wide-column, $wide-gutter, $wide-margin, $wide-sidebar);
-  }
-}
-
-.debug-grid-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--layer-debug-overlay);
-  pointer-events: none;
-  --debug-grid-start: unquote('calc((100% - var(--layout-width)) / 2)');
-  --debug-grid-column-end: unquote('calc(var(--debug-grid-start) + var(--grid-column))');
-  background-image:
-    repeating-linear-gradient(to right, var(--debug-column-line) var(--debug-grid-start), var(--debug-column-line) calc(var(--debug-grid-start) + var(--hairline)), transparent calc(var(--debug-grid-start) + var(--hairline)), transparent var(--debug-grid-column-end), var(--debug-column-line) var(--debug-grid-column-end), var(--debug-column-line) calc(var(--debug-grid-column-end) + var(--hairline)), transparent calc(var(--debug-grid-column-end) + var(--hairline)), transparent calc(var(--debug-grid-start) + var(--grid-step))),
-    repeating-linear-gradient(to bottom, var(--debug-square-line) 0 var(--hairline), transparent var(--hairline) var(--grid-debug-row));
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--debug-grid-start);
-    inline-size: var(--layout-width);
-    border-inline: $hairline solid var(--debug-column-line);
-  }
-}
-
-.debug-grid-ui {
-  position: fixed;
-  inset-inline-end: $space-16;
-  inset-block-end: $space-16;
-  z-index: var(--layer-debug-control);
-  display: flex;
-  align-items: flex-end;
-  flex-direction: column;
-  gap: $space-4;
-  color: var(--text-color);
-  font-size: $font-size-small;
-
-  > :not([hidden]) {
-    border: $hairline solid var(--text-color);
-    border-radius: $space-8;
-    padding: $space-4 $space-8;
-    background: var(--grey-1);
-    color: inherit;
-  }
-
-  button[aria-pressed="true"] {
-    border-color: var(--primary-color);
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: theme-styles
-description: Change theme tokens, component styles, or Debug Grid
+description: Change theme tokens, component styles, or layout grid
 ---
 
 Select rules for changed paths and tag `styles`.

@@ -5,21 +5,11 @@ favicon:
   hide: (´Д｀)大変だ！
 
 title:
-  archive: アーカイブ
-  category: カテゴリ
-  tag: タグ
-  all: 全て
   not_found: Σ( ° △ °|||)︴404！何も見えない
-  category_in: 「％s」に分類された記事
-  tag_in: タグ "％s"の記事
-  archive_in: 「％s」で公開された記事
 
 menu:
   home: ホーム
   posts: 投稿
-  archives: アーカイブ
-  categories: カテゴリ
-  tags: タグ
   about: プロフィール
   search: 検索
   census: ブログ訪問統計
@@ -31,15 +21,11 @@ menu:
   privacy: プライバシーポリシー
 
 sidebar:
-  overview: 概要
   toc: 見出し
-  related: 関連記事
 
 index:
   sticky: 固定記事
-  category: 注目のカテゴリ
   posts: 記事のリスト
-  random_posts: ランダムな記事
 
 post:
   posted: 投稿日
@@ -47,12 +33,10 @@ post:
   created: 作成日
   modified: 修正日
   edit: この記事を編集する
-  in: カテゴリ
   read_more: 続きを読む
   untitled: 無題
   sticky: 固定
   views: 閲覧数
-  related_posts: 関連記事
   next: 次の記事
   prev: 前の記事
   copyright:
@@ -64,29 +48,6 @@ post:
 
 footer:
   powered: "Powered by %s"
-  total_visitors: 合計閲覧者数
-
-counter:
-  index:
-    post: "%d 件の記事"
-    category:  "%d サブカテゴリ，"
-  tag_cloud:
-    zero: タグなし
-    one: 全 1 タグ
-    other: "全 %d タグ"
-  categories:
-    zero: カテゴリなし
-    one: 全 1 カテゴリ
-    other: "全 %d カテゴリ"
-  archive_posts:
-    zero: ポストなし
-    one: 全 1 ポスト
-    other: "全 %d ポスト"
-
-state:
-  posts: ポスト
-  tags: タグ
-  categories: カテゴリ
 
 search:
   placeholder: 検索…

@@ -4,10 +4,8 @@ import {CONFIG} from '../globals/globalVars'
 import {initThemeColor} from '../globals/themeColor'
 import {resizeHandle, scrollHandle, visibilityListener} from '../globals/handles'
 import {pagePosition} from '../globals/tools'
-import {initDebugGrid} from '../components/debugGrid'
 
 const siteInit = async () => {
-  initDebugGrid()
   domInit()
 
   if (__shokax_VL__) {

@@ -30,11 +30,6 @@ menu:
 pagefind:
   enable: true
 
-social:
-  github: https://github.com/flwolfy || github || "#191717"
-  twitter: https://twitter.com/fl_wolfy || twitter || "#00aff0"
-  email: mailto:hsuankailiao@gmail.com || envelope || "#55acd5"
-
 sidebar:
   avatar: core/avatar.jpg
 

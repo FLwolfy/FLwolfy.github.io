@@ -16,6 +16,20 @@
   }
 }
 
+#waves + main {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: -($wave-fade-height);
+    height: $wave-fade-height;
+    background: linear-gradient(to bottom, transparent, var(--grey-1));
+    pointer-events: none;
+  }
+}
+
 /* Animation */
 .parallax > use {
   animation: wave 75s linear infinite; /* linear 确保匀速 */

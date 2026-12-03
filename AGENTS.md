@@ -14,7 +14,7 @@ Route changing scope again. The rules own requirements; skills own workflow;
 | Add a portfolio entry | [add-work](.agents/skills/add-work/SKILL.md) |
 | Edit the content of an existing page | [edit-page](.agents/skills/edit-page/SKILL.md) |
 | Add a standalone page | [add-page](.agents/skills/add-page/SKILL.md) |
-| Change theme tokens, component styles, or Debug Grid | [theme-styles](.agents/skills/theme-styles/SKILL.md) |
+| Change theme tokens, component styles, or layout grid | [theme-styles](.agents/skills/theme-styles/SKILL.md) |
 | Add a theme feature or site injection | [theme-injections](.agents/skills/theme-injections/SKILL.md) |
 | Change site or theme configuration | [edit-config](.agents/skills/edit-config/SKILL.md) |
 | Verify changes and keep the local preview current | [verify-preview](.agents/skills/verify-preview/SKILL.md) |

@@ -15,7 +15,7 @@ export const siteBrand = document.getElementById('brand')
 export let toolBtn = document.getElementById('tool')
 export let backToTop: HTMLElement
 export let showContents: HTMLElement
-export let siteNavHeight: number, headerHightInner: number, headerHight: number
+export let siteNavHeight: number, headerHightInner: number
 export let oWinHeight = window.innerHeight
 export let oWinWidth = window.innerWidth
 export let LOCAL_HASH = 0
@@ -26,10 +26,6 @@ export function setSiteNavHeight (value:number):void {
 }
 export function setHeaderHightInner (value:number):void {
   headerHightInner = value
-}
-
-export function setHeaderHight (value:number):void {
-  headerHight = value
 }
 
 export function setOWinHeight (value:number):void {

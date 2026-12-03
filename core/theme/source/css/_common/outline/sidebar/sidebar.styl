@@ -1,13 +1,12 @@
 #sidebar {
-  min-height: $viewport-height-100;
-  position: static;
-  overflow-x: hidden;
-  overflow-y: scroll;
+  --toc-offset: ($grid-unit * 0);
+  position: sticky;
   width: $sidebar-desktop;
+  height: unquote('calc(%s - var(--toc-offset))' % $viewport-height-100);
+  height: unquote('calc(%s - var(--toc-offset))' % $dynamic-viewport-height-100);
   flex: none;
-  top: 0;
-  bottom: 0;
-  the-transition();
+  top: var(--toc-offset);
+  transition: top $nav-scroll-duration $nav-scroll-easing, height $nav-scroll-duration $nav-scroll-easing;
 
   +tablet-mobile() {
     display: none;
@@ -15,29 +14,15 @@
     inset-inline-end: unquote('max(var(--grid-margin), calc((100% - var(--grid-container)) / 2))');
     width: grid-span(4);
     max-width: 100%;
-    height: $viewport-height-100;
-    height: $dynamic-viewport-height-100;
-    min-height: $viewport-height-100;
-    min-height: $dynamic-viewport-height-100;
     overflow-y: hidden;
-    transition:
-      background-color .2s ease-in-out,
-      box-shadow .2s ease-in-out;
     background: var(--grey-1);
     box-shadow: 0 $space-6 $space-15 $space-5 $ink-image-background-color-2;
     z-index: $zindex-3;
 
   }
 
-  &.affix {
-    >.inner {
-      position: fixed;
-      top: 0;
-    }
-    .panels {
-      padding-top: $space-58;
-      height: $viewport-height-100;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 
   >.inner {
@@ -45,8 +30,7 @@
     width: $sidebar-desktop;
     max-width: $sidebar-desktop;
     min-width: 0;
-    min-height: $viewport-height-100;
-    height: $viewport-height-100;
+    height: 100%;
     color: var(--grey-6);
     text-align: center;
     display: flex;
@@ -58,10 +42,12 @@
     +tablet-mobile() {
       width: 100%;
       max-width: 100%;
-      height: $dynamic-viewport-height-100;
-      min-height: $dynamic-viewport-height-100;
     }
   }
+}
+
+body:has(#nav.show.up) #sidebar {
+  --toc-offset: $nav-height;
 }
 
 .panels {
@@ -71,7 +57,6 @@
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  padding: $space-12 0;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -81,7 +66,6 @@
     flex: 1 1 auto;
     min-height: 0;
     min-width: 0;
-    margin-top: $space-12;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -119,7 +103,6 @@
         inset 0 $space-16 $space-16 ($space-16 * -1) transparent,
         inset 0 ($space-16 * -1) $space-16 ($space-16 * -1) transparent !important;
       height: 100%;
-      margin-top: 0;
 
       .panel.active {
         min-height: unquote('calc(100% + %s)' % $hairline);
@@ -146,19 +129,10 @@
     min-width: 0;
     width: 100%;
     max-width: 100%;
-    padding: $space-14 $space-15 $space-32;
+    padding: $toc-top-padding $space-15 $space-32;
   }
 }
 
 
 @import 'dimmer';
-@import 'author';
-@import 'menu';
-@import 'social';
-
-@import 'quick';
-@import 'tab';
-
 @import 'toc';
-@import 'related';
-@import 'state';

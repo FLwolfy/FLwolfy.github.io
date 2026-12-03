@@ -147,22 +147,11 @@ menu:
 pagefind: # pagefind 本地搜索 https://pagefind.app/
   enable: false # Enable when the site builds a Pagefind index
 
-# Social Links
-# Usage: `Key: permalink || icon || color`
-# Key is the link label showing to end users.
-# Value before `||` delimiter is the target permalink,
-# secend value is the name of Font icon.
-social: {}
-
 sidebar:
   # Sidebar Position.
   position: left
   # position: right
   avatar:
-
-widgets:
-  # if true, will show random posts
-  random_posts: true
 
 footer:
   # Specify the date when the site was set up. If not defined, current year will be used.

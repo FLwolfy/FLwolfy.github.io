@@ -2,12 +2,10 @@ import { sideBarToggleHandle } from '../components/sidebar'
 import {
   backToTop,
   diffY,
-  headerHight,
   headerHightInner,
   oWinWidth,
   originTitle,
   scrollAction,
-  sideBar,
   siteBrand,
   siteHeader,
   siteNav,
@@ -16,22 +14,17 @@ import {
   toolBtn,
   setSiteNavHeight,
   setHeaderHightInner,
-  setHeaderHight,
   setOWinHeight, setOWinWidth, setDiffY, setTitleTime, CONFIG
 } from './globalVars'
 import { changeMetaTheme } from './themeColor'
 import { Loader } from './thirdparty'
 import { getHeight } from '../library/proto'
 
-const wavesEle = document.getElementById('waves')
-
 export const resizeHandle = () => {
   // 获取 siteNav 的高度
   setSiteNavHeight(getHeight(siteNav))
   // 获取 siteHeader 的高度
   setHeaderHightInner(getHeight(siteHeader))
-  // 获取 #waves 的高度
-  setHeaderHight(headerHightInner + getHeight(wavesEle))
 
   // 判断窗口宽度是否改变
   if (oWinWidth !== window.innerWidth) {
@@ -66,9 +59,7 @@ export const scrollHandle = () => {
   siteNav.classList.toggle('show', SHOW)
   // 控制网站 logo 的显示隐藏
   toolBtn.classList.toggle('affix', startScroll)
-  // 控制侧边栏的显示隐藏，当滚动高度大于 headerHight 且侧边栏属于主网格时显示
   siteBrand.classList.toggle('affix', startScroll)
-  sideBar?.classList.toggle('affix', window.scrollY > headerHight && Number(getComputedStyle(document.documentElement).getPropertyValue('--grid-sidebar-columns')) > 0)
   // 初始化滚动时导航栏的显示方向
   if (typeof scrollAction.y === 'undefined') {
     scrollAction.y = window.scrollY

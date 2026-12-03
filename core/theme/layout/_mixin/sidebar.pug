@@ -1,7 +1,6 @@
-mixin sidebarRender()
+mixin sidebarRender(tocMarkup)
     div(class="inner")
         div(class="panels")
             div(class="inner")
-                div(class="contents panel active" data-title=__('sidebar.toc'))
-                    - var contentWithoutH1 = (page.content || '').replace(/<h1[^>]*>.*?<\/h1>/gi, '')
-                    != toc(contentWithoutH1)
+                nav(class="contents panel active" aria-label=__('sidebar.toc'))
+                    != tocMarkup

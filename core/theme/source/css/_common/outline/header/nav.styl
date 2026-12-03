@@ -2,9 +2,13 @@
   position: fixed;
   z-index: $zindex-3;
   width: 100%;
-  height: $space-50;
+  height: $nav-height;
   backdrop-filter: saturate(180%) blur($space-20-px);
-  the-transition();
+  the-transition($nav-scroll-duration, $nav-scroll-easing);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &.up {
     transform: translateY(0);
@@ -76,7 +80,7 @@
     .toggle[aria-expanded="true"] + .menu > .item:not(.title) {
       display: block;
       position: relative;
-      top: $space-50;
+      top: $nav-height;
       padding: $space-8 $space-12;
       background: var(--grey-1);
       color: var(--text-color);

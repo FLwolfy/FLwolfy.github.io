@@ -2,7 +2,7 @@ const { ridgePaths } = require('../../content/ridge.cjs');
 
 function personalPages({ works }) {
   return [
-    { path: 'index.html', layout: 'landing', description: hexo.config.description },
+    { path: 'index.html', layout: 'landing' },
     { path: 'works/index.html', layout: 'works' },
     ...works.map(work => ({
       path: `works/${work.slug}/index.html`, layout: 'work', title: work.title,

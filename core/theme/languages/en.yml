@@ -7,23 +7,13 @@ favicon:
   hide: (´Д｀) It's a disaster!
 
 title:
-  archive: Archive
-  category: Category
-  tag: Tag
-  all: All
   not_found: Σ( ° △ °|||)︴404! Nothing can be seen
-  category_in: Posted in category "%s"
-  tag_in: Posted with tag "%s"
-  archive_in: Posted on "%s"
 
 menu:
   home: Home
   works: Works
   blog: Blog
   posts: Posts
-  archives: Archives
-  categories: Categories
-  tags: Tags
   about: About
   search: Search
   census: Blog Visits Statistics
@@ -35,15 +25,11 @@ menu:
   privacy: Privacy Policy
 
 sidebar:
-  overview: Overview
   toc: Contents
-  related: Related
 
 index:
   sticky: Sticky Posts
-  category: Categories
   posts: Post List
-  random_posts: Random Posts
 
 post:
   posted: Posted on
@@ -51,12 +37,10 @@ post:
   created: Created
   modified: Modified
   edit: Edit this post
-  in: In
   read_more: Read more
   untitled: Untitled
   sticky: Sticky
   views: Views
-  related_posts: Related Posts
   next: Next Post
   prev: Previous Post
   copyright:
@@ -68,29 +52,6 @@ post:
 
 footer:
   powered: "Powered by %s"
-  total_visitors: Total Visitors
-
-counter:
-  index:
-    post: "%d posts in total"
-    category:  "%d subcategories in total, "
-  tag_cloud:
-    zero: No tags
-    one: 1 tag in total
-    other: "%d tags in total"
-  categories:
-    zero: No categories
-    one: 1 category in total
-    other: "%d categories in total"
-  archive_posts:
-    zero: No posts.
-    one: 1 post.
-    other: "%d posts in total."
-
-state:
-  posts: posts
-  tags: tags
-  categories: categories
 
 search:
   placeholder: Search for Posts

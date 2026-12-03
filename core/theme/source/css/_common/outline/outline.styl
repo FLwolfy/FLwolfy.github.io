@@ -28,18 +28,12 @@ main {
 #main {
   position: relative;
   z-index: $zindex-2;
-  background: linear-gradient(to top, var(--grey-0) 0, var(--grey-1) 20%) no-repeat top;
-  box-shadow: 0 $space-20 $space-16 $space-5 var(--body-bg-shadow);
 
   width: grid-span(var(--grid-main-columns));
   max-width: 100%;
   min-width: 0;
 
   min-height: $space-600;
-
-  .cat {
-    margin-top: $space-160;
-  }
 
   .wrap {
     position: relative;
@@ -63,6 +57,11 @@ main {
       padding: $content-mobile-padding 0;
     }
   }
+}
+
+main.content-detail #main {
+  background: linear-gradient(to top, var(--grey-0) 0, var(--grey-1) 20%) no-repeat top;
+  box-shadow: 0 $space-20 $space-16 $space-5 var(--body-bg-shadow);
 }
 
 main.no-sidebar #main {

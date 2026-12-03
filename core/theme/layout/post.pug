@@ -22,6 +22,5 @@ block header
 
 block content
     div(class="article wrap")
-        +blogBreadcrumb()
         != partial('_partials/post/post.pug', {post: page})
     != partial('_partials/post/nav.pug', {post: page})
