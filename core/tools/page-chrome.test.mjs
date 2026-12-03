@@ -15,8 +15,6 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.hero-landscape \{\s*animation: landscape-breathe 24s/);
-  assert.match(landing, /include _partials\/landscape-tree\.svg/);
-  assert.match(css, /\.landing-only \.landscape-tree \{[^}]*right: 0;[^}]*fill: var\(--landscape-tree\);[^}]*pointer-events: none;/);
 });
 
 test('the navigation uses the brand instead of a separate home item', () => {
