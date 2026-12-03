@@ -18,25 +18,3 @@
 @import 'brand';
 @import 'tool';
 @import 'waves';
-
-#header:has(.hero-ridge) {
-  color: var(--ridge-ink);
-  text-shadow: none;
-
-  #nav:not(.show) {
-    background-color: var(--ridge-paper);
-
-    .line {
-      background-color: var(--ridge-ink);
-    }
-  }
-
-  + #waves {
-    filter: grayscale(1);
-  }
-}
-
-body:has(.hero-ridge) #canvas_float,
-#imgs:has(.hero-ridge) #jsi-flying-fish-container {
-  filter: grayscale(1);
-}

@@ -14,12 +14,13 @@ test('theme switch interpolates the registered palette only when motion is allow
   assert.match(header, /button\(type="button"[^\n]*aria-pressed="false"\)/);
 });
 
-test('ridge uses inverse monochrome palettes and registers both colors for transitions', () => {
+test('ridge keeps the purple palettes registered for theme transitions', () => {
   const folder = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus('@import "_scale"\n@import "_colors"').include(folder).render();
-  assert.match(css, /:root\s*\{[^}]*--ridge-paper: #fff;\s*--ridge-ink: #000;/);
-  assert.match(css, /\[data-theme="dark"\]\s*\{[^}]*--ridge-paper: #000;\s*--ridge-ink: #fff;/);
-  assert.match(css, /@property --ridge-paper\s*\{/);
-  assert.match(css, /@property --ridge-ink\s*\{/);
-  assert.match(css, /transition-property: [^;]*--ridge-paper, --ridge-ink;/);
+  assert.match(css, /:root\s*\{[^}]*--ridge-sky: #675075;\s*--ridge-fill: #7c5178;\s*--ridge-line: #ffd8ec;/);
+  assert.match(css, /\[data-theme="dark"\]\s*\{[^}]*--ridge-sky: #1d1129;\s*--ridge-fill: #26142c;\s*--ridge-line: #d69bcc;/);
+  for (const token of ['--ridge-sky', '--ridge-fill', '--ridge-line']) {
+    assert.ok(css.includes(`@property ${token} {`));
+  }
+  assert.match(css, /transition-property: [^;]*--ridge-sky, --ridge-fill, --ridge-line;/);
 });

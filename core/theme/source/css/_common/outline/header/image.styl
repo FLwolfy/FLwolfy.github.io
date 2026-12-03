@@ -87,7 +87,7 @@
 }
 
 #imgs:has(.hero-ridge) {
-  background-color: var(--ridge-paper);
+  background: linear-gradient(var(--ridge-sky), var(--ridge-fill));
 
   &::before,
   &::after {
@@ -103,12 +103,12 @@
   fill: none;
 
   &-line {
-    stroke: var(--ridge-ink);
+    stroke: var(--ridge-line);
     stroke-width: $hairline;
   }
 
   &-fill {
-    fill: var(--ridge-paper);
+    fill: var(--ridge-fill);
   }
 
   &-lines {

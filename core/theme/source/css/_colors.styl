@@ -1,8 +1,9 @@
 :root {
   --debug-column-line: rgba(99, 25, 70, .38);
   --debug-square-line: rgba(99, 25, 70, .14);
-  --ridge-paper: #fff;
-  --ridge-ink: #000;
+  --ridge-sky: #675075;
+  --ridge-fill: #7c5178;
+  --ridge-line: #ffd8ec;
   --grey-0: #fceded;
   --grey-1: #faedf6;
   --grey-2: #f0ddea;
@@ -64,7 +65,7 @@
 
 }
 
-$theme-color-properties = --grey-0 --grey-1 --grey-2 --grey-3 --grey-4 --grey-5 --grey-6 --grey-7 --grey-8 --grey-9 --grey-0-a7 --grey-0-a5 --grey-0-a3 --grey-1-a0 --grey-1-a7 --grey-1-a5 --grey-1-a3 --grey-3-a6 --grey-6-a2 --grey-9-a6 --grey-9-a3 --grey-9-a1 --grey-2-a6 --grey-2-a0 --color-pink-light --color-cyan-light --color-red --color-pink --color-orange --color-yellow --color-green --color-aqua --color-blue --color-purple --color-grey --body-bg-shadow --box-bg-shadow --text-color --text-heading-color --header-text-color --debug-column-line --debug-square-line --ridge-paper --ridge-ink;
+$theme-color-properties = --grey-0 --grey-1 --grey-2 --grey-3 --grey-4 --grey-5 --grey-6 --grey-7 --grey-8 --grey-9 --grey-0-a7 --grey-0-a5 --grey-0-a3 --grey-1-a0 --grey-1-a7 --grey-1-a5 --grey-1-a3 --grey-3-a6 --grey-6-a2 --grey-9-a6 --grey-9-a3 --grey-9-a1 --grey-2-a6 --grey-2-a0 --color-pink-light --color-cyan-light --color-red --color-pink --color-orange --color-yellow --color-green --color-aqua --color-blue --color-purple --color-grey --body-bg-shadow --box-bg-shadow --text-color --text-heading-color --header-text-color --debug-column-line --debug-square-line --ridge-sky --ridge-fill --ridge-line;
 
 for $property in $theme-color-properties {
   @property {$property} {
@@ -120,8 +121,9 @@ for $property in $theme-color-properties {
 [data-theme="dark"] {
   --debug-column-line: rgba(255, 186, 224, .48);
   --debug-square-line: rgba(255, 186, 224, .18);
-  --ridge-paper: #000;
-  --ridge-ink: #fff;
+  --ridge-sky: #1d1129;
+  --ridge-fill: #26142c;
+  --ridge-line: #d69bcc;
   &:root {
     --grey-0: #210011;
     --grey-1: #27171f;
