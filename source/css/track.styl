@@ -10,6 +10,9 @@
    ============================== */
 .osu-container {
   --wheel-cover-opacity: $wheel-cover-opacity-light;
+  --wheel-panel-surface: linear-gradient(135deg, var(--grey-0), var(--grey-1));
+  --wheel-detail-surface: var(--grey-0);
+  --wheel-inactive-tint: var(--grey-1-a5);
   position: fixed;
   top: 11.5%;
   left: 50%;
@@ -20,7 +23,7 @@
 
   z-index: $layer-site-wheel;
 
-  background: var(--grey-1-a5);
+  background: var(--wheel-panel-surface);
   backdrop-filter: blur(($grid-half * 3));
   -webkit-backdrop-filter: blur(($grid-half * 3));
 
@@ -93,6 +96,9 @@
 
 [data-theme="dark"] .osu-container {
   --wheel-cover-opacity: $wheel-cover-opacity-dark;
+  --wheel-panel-surface: var(--grey-1-a5);
+  --wheel-detail-surface: var(--grey-0-a7);
+  --wheel-inactive-tint: $ink-site-wheel-11;
 }
 
 .osu-container::before {
@@ -422,7 +428,7 @@
     content: "";
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: $ink-site-wheel-11;
+    background: var(--wheel-inactive-tint);
     opacity: calc(1 - var(--track-brightness, 0.75));
     transition: opacity 0.3s ease;
     pointer-events: none; /* 遮罩不挡交互 */
@@ -671,7 +677,7 @@
   --track-detail-fade-ease: cubic-bezier(.22, .61, .36, 1);
   --track-detail-shift-x: ($grid-half * 9);
 
-  background: var(--grey-0-a7);
+  background: var(--wheel-detail-surface);
   position: absolute;
   right: 0%;
   width: 38%;
