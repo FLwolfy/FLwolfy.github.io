@@ -20,6 +20,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /if page\.home\.sky\n\s*- var sky = page\.home\.sky\n\s*\.hero-sky.*--hero-sky-height:.*sky\.fadeEnd.*--hero-sky-fade-start:.*sky\.fadeStart.*--hero-sky-image:.*sky\.image/);
   assert.match(landing, /--hero-sky-light-opacity: \$\{sky\.lightOpacity == null \? 1 : sky\.lightOpacity\}/);
   assert.match(landing, /path\.mountain-ridge-hit\(d=mountain\.edge vector-effect="non-scaling-stroke"\)/);
+  assert.match(landing, /\.ridge-tooltip-heading\n\s+strong\.ridge-tooltip-hour\n\s+i\.ic\.i-github\(aria-hidden="true"\)/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
@@ -62,6 +63,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only:not\(\.home-intro\) \.mountain-ridge-hit,\s*\.landing-only \.hero-landscape\[data-ridges-ready\] \.mountain-ridge-hit \{\s*pointer-events: stroke;/);
   assert.match(css, /\.mountain-layer\[data-ridge-active\] > \.mountain-ridge \{\s*opacity: 1;/);
   assert.match(css, /\.ridge-tooltip\[data-visible\] \{\s*opacity: 1;/);
+  assert.match(css, /\.ridge-tooltip-heading \{\s*display: flex;\s*align-items: baseline;\s*justify-content: space-between;\s*gap: 8px;/);
   assert.doesNotMatch(css, /\.mountain-body \{[^}]*pointer-events: fill;/);
 });
 

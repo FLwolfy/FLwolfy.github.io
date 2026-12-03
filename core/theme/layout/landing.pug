@@ -28,7 +28,9 @@ block hero
                         path.mountain-ridge-hit(d=mountain.edge vector-effect="non-scaling-stroke")
     if page.mountains.some(mountain => mountain.activity)
         .ridge-tooltip(aria-hidden="true" data-total=__('ridge.total', '%s') data-hour=__('ridge.hour', '%s', '%s', '%s') data-weeks=__('ridge.weeks', '%s', '%s', '%s'))
-            strong.ridge-tooltip-hour
+            .ridge-tooltip-heading
+                strong.ridge-tooltip-hour
+                i.ic.i-github(aria-hidden="true")
             span.ridge-tooltip-total
             span.ridge-tooltip-weeks
 
