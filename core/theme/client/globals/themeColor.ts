@@ -3,31 +3,15 @@ import { CONFIG, HTML } from './globalVars'
 /**
  * 更改日夜模式
  */
-export const changeTheme = (type?: string) => {
-  const btn = document.querySelector('.theme .ic')
-  if (type === 'dark') {
-    HTML.setAttribute('data-theme', type)
-    btn.classList.remove('i-sun')
-    btn.classList.add('i-moon')
-  } else {
-    HTML.removeAttribute('data-theme')
-    btn.classList.remove('i-moon')
-    btn.classList.add('i-sun')
-  }
-}
-
-/**
- * 自动调整黑夜白天
- * 优先级: 手动选择>时间>跟随系统
- */
-export const autoDarkmode = () => {
-  if (CONFIG.auto_dark.enable) {
-    if (new Date().getHours() >= CONFIG.auto_dark.start || new Date().getHours() <= CONFIG.auto_dark.end) {
-      changeTheme('dark')
-    } else {
-      changeTheme()
-    }
-  }
+const changeTheme = (type?: string) => {
+  const dark = type === 'dark'
+  if (dark) HTML.setAttribute('data-theme', 'dark')
+  else HTML.removeAttribute('data-theme')
+  const btn = document.querySelector<HTMLButtonElement>('#rightNav .theme button')
+  btn?.setAttribute('aria-pressed', String(dark))
+  const icon = btn?.querySelector('.ic')
+  icon?.classList.toggle('i-sun', !dark)
+  icon?.classList.toggle('i-moon', dark)
 }
 
 /**
@@ -42,7 +26,7 @@ export const changeMetaTheme = (color: string): void => {
 }
 
 // 记忆日夜模式切换和系统亮暗模式监听
-export const themeColorListener = () => {
+export const initThemeColor = () => {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (mediaQueryList) => {
     if (mediaQueryList.matches) {
       changeTheme('dark')
@@ -59,4 +43,11 @@ export const themeColorListener = () => {
       changeTheme('dark')
     }
   }
+
+  document.querySelector('#rightNav .theme button')?.addEventListener('click', () => {
+    const theme = HTML.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    changeTheme(theme)
+    localStorage.setItem('theme', theme)
+  })
+  requestAnimationFrame(() => HTML.classList.add('theme-colors-ready'))
 }

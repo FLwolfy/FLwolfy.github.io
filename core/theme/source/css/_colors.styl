@@ -62,6 +62,24 @@
 
 }
 
+$theme-color-properties = --grey-0 --grey-1 --grey-2 --grey-3 --grey-4 --grey-5 --grey-6 --grey-7 --grey-8 --grey-9 --grey-0-a7 --grey-0-a5 --grey-0-a3 --grey-1-a0 --grey-1-a7 --grey-1-a5 --grey-1-a3 --grey-3-a6 --grey-6-a2 --grey-9-a6 --grey-9-a3 --grey-9-a1 --grey-2-a6 --grey-2-a0 --color-pink-light --color-cyan-light --color-red --color-pink --color-orange --color-yellow --color-green --color-aqua --color-blue --color-purple --color-grey --body-bg-shadow --box-bg-shadow --text-color --text-heading-color --header-text-color --debug-column-line --debug-square-line;
+
+for $property in $theme-color-properties {
+  @property {$property} {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-colors-ready {
+    transition-property: unquote(join(', ', $theme-color-properties));
+    transition-duration: $theme-color-duration;
+    transition-timing-function: $theme-color-easing;
+  }
+}
+
 .primary {
   --note-border: #cda0c7;
   --note-bg: #fdf8ff;

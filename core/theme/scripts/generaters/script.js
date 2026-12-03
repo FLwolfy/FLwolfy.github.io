@@ -16,7 +16,6 @@ hexo.extend.generator.register('script', async function(locals) {
             hidden: theme.assets + '/failure.ico'
         },
         darkmode: theme.darkmode,
-        auto_dark: theme.auto_dark,
         auto_scroll: theme.auto_scroll,
         css: {
             katex: getVendorLink(hexo, theme.vendors.css.katex),

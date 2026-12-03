@@ -36,18 +36,22 @@ Create `blog/<slug>/index.md` and put that article's media in
 `blog/<slug>/assets/`. Write `assets/diagram.webp` in Markdown and in
 `cover`; the build publishes these at stable `/images/post/<slug>/...`
 URLs. New posts default to `/blog/<slug>/`, and migrated posts declare
-their original `permalink`. Use `draft: true` for unpublished content.
+their original `permalink`. Use `draft: true` to omit the article page.
+As before, assets staged under `/images/post/` are public even for drafts.
 
 Choose a category hierarchy from [blog/taxonomy.yml](blog/taxonomy.yml), e.g.
 `categories: [编程, 前端]`. An undeclared category or a wrong parent fails
 the build. Tags need no declaration: put `tags: [interaction, 新标签]` in
-front matter. Unmapped tags use `tag_` plus the first 12 hexadecimal digits
-of the SHA-1 of their exact name; existing mappings in that same file retain
-old URLs. There is no separate taxonomy update command.
+front matter. Unmapped tags are published at `/tags/tag-<hash>/`, where
+`<hash>` is the first 12 hexadecimal digits of the SHA-1 of the exact tag name.
+Existing mappings in that same file retain old URLs. There is no separate
+taxonomy update command.
 
-Create `works/<slug>/work.yml` with a `title` and a list of presentation
-`blocks`. CV data lives in `cv/cv.yml`. Their readers validate input but
-there are no new public portfolio or CV pages yet.
+Create `works/<slug>/work.yml` with a non-empty `title` and a non-empty list
+of `blocks`. Each block has a `type`: `hero`, `split`, `gallery`, `video`,
+`text`, or `links`. Keep its media in `works/<slug>/assets/`. CV data is
+stored in `cv/cv.yml` and requires a non-empty `name`; its media can live in
+`cv/assets/`. Neither collection has public pages yet.
 
 ## Change workflow
 
@@ -55,6 +59,9 @@ Start at [AGENTS.md](AGENTS.md) for path/tag-selected rules and focused steps
 for posts, pages, theme styles, injections, configuration and delivery.
 Run `npm run lint:styles` and `npm test` to check the theme and site token policy and
 the tooling. Keep preview and evidence local unless publication is requested.
+
+The light/dark control interpolates the theme palette without a character
+animation. With reduced motion enabled, the color change is immediate.
 
 ## Layout grid
 

@@ -124,6 +124,7 @@ follow_me:
 
 accessibility:
   nav_toggle: Toggle navigation bar
+  theme_toggle: Dark theme
   prev_page: Previous page
   next_page: Next page
 

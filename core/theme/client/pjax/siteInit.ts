@@ -1,23 +1,19 @@
 import domInit from './domInit'
 import {siteRefresh} from './refresh'
 import {CONFIG} from '../globals/globalVars'
-import {autoDarkmode, themeColorListener} from '../globals/themeColor'
+import {initThemeColor} from '../globals/themeColor'
 import {resizeHandle, scrollHandle, visibilityListener} from '../globals/handles'
 import {pagePosition} from '../globals/tools'
-import {initVue} from '../library/vue'
 import {initDebugGrid} from '../components/debugGrid'
 
 const siteInit = async () => {
-  initVue()
   initDebugGrid()
   domInit()
-
-  autoDarkmode()
 
   if (__shokax_VL__) {
     visibilityListener()
   }
-  themeColorListener()
+  initThemeColor()
 
   if (__shokax_pagefind_search__) {
     const { initializePagefindSearch } = await import('shokax-uikit/components/pagefind/init')

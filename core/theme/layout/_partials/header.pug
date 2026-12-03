@@ -11,7 +11,8 @@ nav(id="nav")
                     != alternate || title
         ul(class="right" id="rightNav")
             li(class="item theme")
-                i(class="ic i-sun")
+                button(type="button" aria-label=__('accessibility.theme_toggle') aria-pressed="false")
+                    i(class="ic i-sun" aria-hidden="true")
             if theme.pagefind.enable
                 li(class="item search")
                     i(class="ic i-search")

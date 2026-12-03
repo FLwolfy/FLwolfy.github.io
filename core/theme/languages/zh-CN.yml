@@ -133,6 +133,7 @@ follow_me:
 
 accessibility:
   nav_toggle: 切换导航栏
+  theme_toggle: 深色主题
   prev_page: 上一页
   next_page: 下一页
 

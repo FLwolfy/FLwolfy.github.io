@@ -124,6 +124,7 @@ follow_me:
 
 accessibility:
   nav_toggle: ナビゲーションバーの切り替え
+  theme_toggle: ダークテーマ
   prev_page: 前のページ
   next_page: 次のページ
 

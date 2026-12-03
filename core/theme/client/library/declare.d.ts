@@ -59,11 +59,6 @@ interface configType {
     hidden: string
   }
   darkmode: boolean
-  auto_dark: {
-    enable: boolean
-    start: number
-    end: number
-  }
   auto_scroll: boolean
   loader: {
     start: boolean
