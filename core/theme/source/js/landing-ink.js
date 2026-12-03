@@ -37,7 +37,7 @@
     const unit = Math.min(bounds.width, bounds.height);
     const radius = unit * .068;
     const rotation = Math.random() * Math.PI * 2;
-    let frame, previous, elapsed = STEP, tick = 0, next = 0;
+    let frame, previous, elapsed = STEP, tick = 0;
 
     function stop() {
       cancelAnimationFrame(frame);
@@ -56,8 +56,8 @@
     window.addEventListener('pagehide', stop);
     motion.addEventListener('change', stop);
 
-    function jet() {
-      const angle = rotation + ((next * 3) % JETS + (Math.random() - .5) * .45) * Math.PI * 2 / JETS;
+    function jet(index) {
+      const angle = rotation + index * Math.PI * 2 / JETS;
       const x = Math.cos(angle), y = Math.sin(angle);
       const speed = 560 + Math.random() * 350;
       const shade = Math.random();
@@ -70,7 +70,6 @@
         y * speed * unit / bounds.height,
         { r, g, b },
       );
-      next++;
     }
 
     function draw(now) {
@@ -79,7 +78,9 @@
       if (elapsed + 1e-7 >= STEP) {
         while (elapsed + 1e-7 >= STEP) {
           if (tick * STEP >= DURATION) return stop();
-          if (next < JETS && tick % 2 === 0) jet();
+          if (tick === 0) {
+            for (let i = 0; i < JETS; i++) jet(i);
+          }
           fluid.step(STEP);
           tick++;
           elapsed -= STEP;

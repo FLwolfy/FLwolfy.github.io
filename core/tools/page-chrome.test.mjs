@@ -77,15 +77,15 @@ test('landing ink keeps the plain mountain entrance when motion or WebGL is unav
   assert.equal(canvas.height, 540);
 });
 
-test('landing ink is a single radial burst with varied shades and frame-rate-independent cleanup', () => {
+test('landing ink fires simultaneous, evenly spaced jets with a random rotation and varied shades', () => {
   const source = readFileSync(new URL('../theme/source/js/landing-ink.js', import.meta.url), 'utf8');
-  function simulate(hz) {
+  function simulate(hz, rotation = .37) {
     const callbacks = new Map();
     const events = () => ({
       addEventListener: (type, fn) => callbacks.set(type, fn),
       removeEventListener: type => callbacks.delete(type),
     });
-    let removed = false, disposed = false, draw, shade = 0;
+    let removed = false, disposed = false, draw, randomCalls = 0;
     const canvas = { ...events(), style: {}, setAttribute() {}, remove: () => { removed = true; } };
     const document = { createElement: () => canvas };
     const dye = [], steps = [];
@@ -99,7 +99,7 @@ test('landing ink is a single radial burst with varied shades and frame-rate-ind
     runInNewContext(source, {
       window, document, matchMedia: () => motion,
       getComputedStyle: () => ({ getPropertyValue: () => '#d7a8f2' }),
-      Math: Object.assign(Object.create(Math), { random: () => (shade += .37) % 1 }),
+      Math: Object.assign(Object.create(Math), { random: () => randomCalls++ === 0 ? rotation : (randomCalls * .37) % 1 }),
       requestAnimationFrame: fn => { draw = fn; return 1; },
       cancelAnimationFrame: () => { draw = undefined; },
     });
@@ -110,7 +110,10 @@ test('landing ink is a single radial burst with varied shades and frame-rate-ind
     const title = { parentElement: { getBoundingClientRect: () => ({ left: 300, top: 210, width: 220, height: 100 }) } };
     window.playLandingInk(scene, title);
     assert.deepEqual([...callbacks.keys()].sort(), ['change', 'pagehide', 'webglcontextlost']);
-    let frame = 0;
+    draw(0);
+    assert.equal(dye.length, 10);
+    assert.equal(steps.length, 1);
+    let frame = 1;
     while (draw && frame <= 6 * hz) draw(frame++ * 1000 / hz);
     assert.ok(Math.abs((frame - 1) / hz - 5) <= 1 / hz);
     assert.ok(removed && disposed);
@@ -124,6 +127,13 @@ test('landing ink is a single radial burst with varied shades and frame-rate-ind
   assert.equal(baseline.steps.length, 150);
   assert.equal(baseline.dye.length, 10);
   assert.equal(new Set(baseline.dye.map(([, , , , color]) => color.r)).size, 10);
+  const angle = ([, , dx, dy]) => Math.atan2(dy * 600, dx * 1000);
+  for (const [rotation, jets] of [[.37, baseline.dye], [.62, simulate(60, .62).dye]]) {
+    jets.forEach((jet, index) => {
+      const difference = angle(jet) - (rotation + index / 10) * 2 * Math.PI;
+      assert.ok(Math.abs(Math.sin(difference / 2)) < 1e-10);
+    });
+  }
   for (const [x, y, dx, dy] of baseline.dye) {
     assert.ok(Math.abs(x - .4) < .07 && Math.abs(y - .6) < .07);
     assert.ok((x - .4) * dx > 0 && (y - .6) * dy > 0);
