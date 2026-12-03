@@ -17,7 +17,7 @@
         "hexo-util": "^3.3.0",
         "js-yaml": "^4.1.0",
         "katex": "^0.16.22",
-        "mouse-firework": "^0.1.1",
+        "mouse-firework": "^0.3.0",
         "shokax-uikit": "0.0.5",
         "theme-shokax-anime": "^0.0.8"
     },
