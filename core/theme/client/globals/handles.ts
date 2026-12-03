@@ -17,7 +17,6 @@ import {
   setOWinHeight, setOWinWidth, setDiffY, setTitleTime, CONFIG
 } from './globalVars'
 import { changeMetaTheme } from './themeColor'
-import { Loader } from './thirdparty'
 import { getHeight } from '../library/proto'
 
 export const resizeHandle = () => {
@@ -100,17 +99,11 @@ export const visibilityListener = () => {
       case 'hidden':
         iconNode.setAttribute('href', statics + CONFIG.favicon.hidden)
         document.title = randomFaviconText(LOCAL.favicon.hide)
-        if (CONFIG.loader.switch) {
-          Loader.show()
-        }
         clearTimeout(titleTime)
         break
       case 'visible':
         iconNode.setAttribute('href', statics + CONFIG.favicon.normal)
         document.title = randomFaviconText(LOCAL.favicon.show)
-        if (CONFIG.loader.switch) {
-          Loader.hide(1000)
-        }
         setTitleTime(setTimeout(() => {
           document.title = originTitle
         }, 2000))

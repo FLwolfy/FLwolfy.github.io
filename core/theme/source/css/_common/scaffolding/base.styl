@@ -20,25 +20,8 @@ body {
   font-size: $font-size-base;
   line-height: $line-height-base;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
-
-  &.loaded {
-    overflow: auto;
-    @extend $big-scrollbar;
-
-    #main .wrap {
-      @extend .slide-up-big-in;
-    }
-
-    #sidebar .panel.active {
-      @extend .slide-up-big-in;
-      display: block;
-    }
-
-    #brand .pjax {
-      @extend .slide-down-in;
-    }
-  }
+  overflow: auto;
+  @extend $big-scrollbar;
 
   +tablet-mobile() {
     // Remove the padding of body when the sidebar is open.

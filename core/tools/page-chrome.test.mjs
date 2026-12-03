@@ -24,7 +24,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
-  assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
+  assert.match(css, /\.landing-only,\s*\.landing-only body \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
@@ -259,6 +259,25 @@ test('Pages deploys on push, schedule or manual dispatch and can fall back to th
   assert.equal(steps[refresh].env.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}');
   assert.ok(steps.slice(build + 1).some(step => step.with?.path === 'core/.generated/public'));
   assert.equal(workflow.jobs.deploy.needs, 'build');
+});
+
+test('page content is available without a startup mask or loader state', () => {
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
+  assert.doesNotMatch(layout, /_partials\/loading|id=["']loading["']/);
+  assert.equal(theme.loader, undefined);
+
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const styles = stylus(`
+    @import '_variables'
+    @import '_mixins'
+    @import '_common/scaffolding/animate'
+    @import '_common/scaffolding/scrollbar'
+    @import '_common/scaffolding/base'
+    @import '_common/components/third-party/third-party'
+  `).include(cssDir).render();
+  assert.match(styles, /body \{[^}]*overflow: auto;/);
+  assert.doesNotMatch(styles, /#loading\b|loading-cat|body\.loaded|slideDownIn/);
 });
 
 test('only detail pages opt in to the content panel', () => {

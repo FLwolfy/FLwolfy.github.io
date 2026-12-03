@@ -25,7 +25,6 @@ hexo.extend.generator.register('script', async function(locals) {
                 sri: ''
             }
         },
-        loader: theme.loader,
         outime: {
             enable: theme.outime.enable,
             days: theme.outime.days

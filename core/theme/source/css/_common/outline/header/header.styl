@@ -31,7 +31,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 }
 
 .landing-only {
-  &, body.loaded {
+  &, body {
     overflow: clip;
   }
 
@@ -80,14 +80,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
         white-space: nowrap;
       }
     }
-  }
-
-  #loading {
-    display: none;
-  }
-
-  body.loaded #brand .pjax {
-    animation: none;
   }
 
   &:has(.hero-sky) #nav:not(.show) {

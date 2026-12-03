@@ -6,7 +6,7 @@ import {
 } from '../globals/globalVars'
 import { positionInit } from '../globals/tools'
 import { menuActive, sideBarTab, sidebarTOC } from '../components/sidebar'
-import { Loader, isOutime } from '../globals/thirdparty'
+import { isOutime } from '../globals/thirdparty'
 import { tabFormat } from '../page/tab'
 
 export const siteRefresh = async (reload) => {
@@ -55,13 +55,6 @@ export const siteRefresh = async (reload) => {
 
   if (__shokax_tabs__) {
     tabFormat()
-  }
-
-  if (sessionStorage.getItem('loaded') === 'true') {
-    Loader.hide(30)
-  } else {
-    sessionStorage.setItem('loaded', 'true')
-    Loader.hide(500)
   }
 
   setTimeout(() => {

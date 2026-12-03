@@ -64,10 +64,6 @@ darkmode: true
 
 auto_scroll: false
 
-loader:
-  start: true # 进入页面时显示加载动画
-  switch: false # 切换页面时显示加载动画
-
 # 显示的动画(烟花)
 # 参阅 https://github.com/D-Sketon/mouse-firework
 fireworks:

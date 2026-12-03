@@ -140,7 +140,6 @@ export const pageScroll = (target: HTMLElement | number, offset?: number, comple
     return
   }
 
-  // Keep every programmed jump visibly slower than the page's loading transition.
   const duration = Math.min(1800, 900 + Math.abs(distance) * .18)
   const startTime = performance.now()
   const easeInOutQuad = (progress: number) => progress < .5

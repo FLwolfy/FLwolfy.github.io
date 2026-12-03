@@ -6,7 +6,6 @@ export let originTitle: string, titleTime: NodeJS.Timeout
 export const BODY = document.getElementsByTagName('body')[0]
 export const HTML = document.documentElement
 export const Container = document.getElementById('container')
-export const loadCat = document.getElementById('loading')
 export const siteNav = document.getElementById('nav')
 export const siteHeader = document.getElementById('header')
 export const menuToggle = siteNav.querySelector('.toggle')

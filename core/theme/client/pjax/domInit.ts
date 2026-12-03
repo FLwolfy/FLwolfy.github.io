@@ -1,7 +1,6 @@
 import { backToTopHandle, sideBarToggleHandle } from '../components/sidebar'
 import {
   backToTop,
-  loadCat,
   menuToggle,
   setBackToTop, setShowContents, setToolBtn,
   showContents,
@@ -9,11 +8,9 @@ import {
   siteNav, sideBar,
   toolBtn
 } from '../globals/globalVars'
-import { Loader } from '../globals/thirdparty'
 import { createChild } from '../library/proto'
 
 export default function domInit () {
-  loadCat.addEventListener('click', Loader.vanish)
   if (sideBar) document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
   menuToggle.addEventListener('click', () => {
     menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'))

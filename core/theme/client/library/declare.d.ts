@@ -60,10 +60,6 @@ interface configType {
   }
   darkmode: boolean
   auto_scroll: boolean
-  loader: {
-    start: boolean
-    switch: boolean
-  }
   js: {
     copy_tex: vendorUrl
   }
