@@ -1,9 +1,17 @@
 # FLwolfy's Blog
 
-This site uses Hexo and the customized FLwolfy.ShokaX theme. The theme lives in
-`themes/shokaX/` as normal source files, copied from revision
-`071ccc9656976a3f119752c7888ebf29289f92be` and maintained here. A clone of this
-repository contains the full theme; no submodule or separate theme install is needed.
+This site uses Hexo 7 and the vendored FLwolfy.ShokaX theme. No Git submodules
+or separate theme build are required.
+
+| Directory | Owner |
+| --- | --- |
+| `core/config/` | Site configuration and ShokaX overrides |
+| `core/theme/` | Portable theme, shared layouts, grid, tokens and browser code |
+| `core/site/` | Site-specific hooks, injections, scaffolds and shared assets |
+| `core/content/` | Content loading, validation and staging for Hexo |
+| `core/tools/` | Build, preview, lint, tests and other tooling |
+| `blog/` | One Markdown post and its own assets per folder |
+| `works/`, `cv/` | Portfolio and CV data; public layouts are not enabled yet |
 
 ## Build and preview
 
@@ -11,20 +19,35 @@ Use Node.js 24 and npm:
 
 ```sh
 npm ci
-npm run build
-python3 -m http.server 4321 --directory public
+npm run server
 ```
 
-Hexo loads the theme's JavaScript hooks directly and bundles the browser
-TypeScript during generation. The site build also creates a Pagefind search
-index. See the [theme README](themes/shokaX/README.md) for drop-in setup and
-extension slots.
+The preview is at http://localhost:4321/. Restart it to pick up authoring
+changes. To generate without serving, run `npm run build`. The generated
+Hexo source, configuration, database and published output all live in
+`core/.generated/`; never edit them. `npm run clean` removes them.
+Hexo loads the JavaScript hooks directly, bundles browser TypeScript and
+publishes to `core/.generated/public/`; the build indexes it with Pagefind.
+See the [theme README](core/theme/README.md) for drop-in setup and extension slots.
 
-Add articles under `source/_posts/`, drafts under `source/_drafts/` and local
-article images under `source/images/`. Refer to those images with
-`/images/...` URLs. The home carousel list is in `source/_data/images.yml`.
-Run `npm run taxonomy:update` when changing the category tree or introducing
-new tags with generated slugs.
+## Author content
+
+Create `blog/<slug>/index.md` and put that article's media in
+`blog/<slug>/assets/`. Write `assets/diagram.webp` in Markdown and in
+`cover`; the build publishes these at stable `/images/post/<slug>/...`
+URLs. New posts default to `/blog/<slug>/`, and migrated posts declare
+their original `permalink`. Use `draft: true` for unpublished content.
+
+Choose a category hierarchy from [blog/taxonomy.yml](blog/taxonomy.yml), e.g.
+`categories: [编程, 前端]`. An undeclared category or a wrong parent fails
+the build. Tags need no declaration: put `tags: [interaction, 新标签]` in
+front matter. Unmapped tags use `tag_` plus the first 12 hexadecimal digits
+of the SHA-1 of their exact name; existing mappings in that same file retain
+old URLs. There is no separate taxonomy update command.
+
+Create `works/<slug>/work.yml` with a `title` and a list of presentation
+`blocks`. CV data lives in `cv/cv.yml`. Their readers validate input but
+there are no new public portfolio or CV pages yet.
 
 ## Change workflow
 
@@ -35,7 +58,7 @@ the tooling. Keep preview and evidence local unless publication is requested.
 
 ## Layout grid
 
-Change the four breakpoint definitions in [`_scale.styl`](themes/shokaX/source/css/_scale.styl)
+Change the four breakpoint definitions in [`_scale.styl`](core/theme/source/css/_scale.styl)
 to adapt the site. The same tokens drive the layout and the **Debug Grid** overlay.
 
 | Tier | Viewport | Columns | Column | Gutter | Min. margin | Container |

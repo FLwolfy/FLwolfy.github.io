@@ -1,5 +1,5 @@
 ---
-paths: ["themes/shokaX/source/css/**","tools/lint-styles*"]
+paths: ["core/theme/source/css/**","core/site/static/css/**","core/tools/lint-styles*"]
 tags: ["styles","grid"]
 ---
 # Styles

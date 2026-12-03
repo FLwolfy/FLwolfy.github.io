@@ -5,6 +5,6 @@ description: Create a Markdown post
 
 Select rules for changed paths and tag `content`.
 
-Start from `scaffolds/post.md`. Choose a stable path and existing taxonomy where appropriate. Put local images under `source/images/`.
+Use the front matter in `core/site/scaffolds/post.md` as a starting point and create `blog/<slug>/index.md`. Put article media in the same folder's `assets/` and refer to it with relative links. Use a category path declared in `blog/taxonomy.yml`; write tags directly in front matter. Set `draft: true` to omit the article page. Draft assets are still public.
 
 Close with applicable current evidence using [verify-preview](../verify-preview/SKILL.md).

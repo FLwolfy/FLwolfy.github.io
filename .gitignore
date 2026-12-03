@@ -4,7 +4,6 @@ db.json
 *.log
 node_modules/
 public/
+core/.generated/
 .deploy*/
 _multiconfig.yml
-.tmp-taxonomy.generated.yml
-_config.taxonomy.generated.yml

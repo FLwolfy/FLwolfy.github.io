@@ -1,0 +1,52 @@
+categories:
+  - name: 编程
+    slug: compsci
+    children:
+      - {name: 前端, slug: frontend}
+      - {name: 后端, slug: backend}
+      - {name: 基础, slug: basics}
+      - {name: 算法, slug: algorithm}
+      - {name: 工具, slug: tools}
+      - {name: 图形学, slug: graphics}
+      - {name: 游戏开发, slug: gamedev}
+  - name: ACG
+    slug: acg
+    children:
+      - {name: 浅尝, slug: trial}
+      - {name: 攻略, slug: guide}
+      - {name: 赏析, slug: review}
+      - {name: 巡礼, slug: pilgrimage}
+  - name: 生活
+    slug: life
+    children:
+      - {name: 旅行, slug: travel}
+      - {name: 日常, slug: daily}
+      - {name: 随笔, slug: essay}
+  - name: 其他
+    slug: other
+    children:
+      - {name: 公告, slug: announce}
+      - {name: 站务, slug: meta}
+      - {name: 杂谈, slug: misc}
+tags:
+  Gal: tag_93c410467860
+  任斗: tag_04d1b3974390
+  优化: tag_903d37c77f71
+  公告: tag_3f9569532847
+  周年庆: tag_474699984f7d
+  圣地巡礼: tag_f958642d785a
+  型月: tag_76a61e2f5b84
+  宝可梦: tag_d1107c563188
+  导览: tag_c1a65c27f35e
+  技巧: tag_041c1fdc6810
+  攻略: tag_27bc88d254f8
+  旅游: tag_49a9d6b3c363
+  日志: tag_4de50894b8c1
+  杂谈: tag_36c07fc2ca65
+  秋叶原: tag_1fe44f2e3c13
+  科幻: tag_8d8943ae315f
+  算法: tag_60f424bf4ef4
+  群像: tag_504030612fca
+  计划: tag_c17bb5de3f8d
+  魔改: tag_c1662d6c64a0
+  鸣潮: tag_f1278b15283d

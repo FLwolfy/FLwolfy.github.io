@@ -1,7 +1,7 @@
 ---
-paths: ["source/**","scaffolds/**","category-tree.json"]
+paths: ["blog/**","works/**","cv/**","core/site/static/**","core/site/scaffolds/**"]
 tags: ["content","post","page"]
 ---
 # Content
 
-Use the existing Markdown front matter and language conventions. Preserve published paths. Keep images local. Use `npm run taxonomy:update` after taxonomy changes and review the generated config diff.
+Preserve published paths. Put each article at `blog/<slug>/index.md` with its local media under `assets/`. Use category paths declared in `blog/taxonomy.yml`; tags are discovered from posts. Keep portfolio and CV content separate from HTML templates. Do not edit `core/.generated/`.

@@ -2,16 +2,15 @@
   "name": "hexo-site",
   "version": "0.0.0",
   "private": true,
-  "workspaces": ["themes/shokaX"],
+  "workspaces": ["core/theme", "core/site"],
   "scripts": {
-    "build": "hexo clean && hexo generate && pagefind --site public",
-    "taxonomy:update": "node tools/generate-taxonomy-map.js",
-    "lint:styles": "node tools/lint-styles.mjs",
-    "rules": "node tools/select-rules.mjs",
-    "test": "node --test tools/*.test.mjs",
-    "clean": "hexo clean",
-    "server": "hexo server",
-    "indexnow:submit": "node tools/submit-indexnow.js"
+    "build": "node core/tools/site.cjs build",
+    "lint:styles": "node core/tools/lint-styles.mjs",
+    "rules": "node core/tools/select-rules.mjs",
+    "test": "node --test core/tools/*.test.mjs",
+    "clean": "node core/tools/site.cjs clean",
+    "server": "node core/tools/site.cjs server",
+    "indexnow:submit": "node core/tools/submit-indexnow.js"
   },
   "hexo": {
     "version": "7.3.0"
@@ -22,6 +21,7 @@
   },
   "dependencies": {
     "hexo": "^7.3.0",
+    "hexo-flwolfy-site": "0.0.0",
     "hexo-feed": "^1.1.2",
     "hexo-generator-baidu-sitemap": "^0.1.9",
     "hexo-renderer-ejs": "^2.0.0",

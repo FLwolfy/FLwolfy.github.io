@@ -4,7 +4,7 @@ Rules apply to both humans and agents. Select by repository-relative path,
 task tag, or explicit rule ID. Example:
 
 ```sh
-npm run rules -- --paths themes/shokaX/source/css/app.styl --tags styles
+npm run rules -- --paths core/theme/source/css/app.styl --tags styles
 ```
 
 Read each selected file in full. Paths and tags are ORed, case-sensitive, and

@@ -1,6 +1,6 @@
 # Fixed layout grid
 
-`themes/shokaX/source/css/_scale.styl` owns the layout geometry; the tier widths are 328, 752, 1136, and 1520 CSS pixels. The small-screen fallback allows the phone container to shrink below 344px (including its minimum margins) rather than overflowing. Relative typography, full-bleed artwork, and viewport-height effects remain separate from fixed content placement.
+`core/theme/source/css/_scale.styl` owns the layout geometry; the tier widths are 328, 752, 1136, and 1520 CSS pixels. The small-screen fallback allows the phone container to shrink below 344px (including its minimum margins) rather than overflowing. Relative typography, full-bleed artwork, and viewport-height effects remain separate from fixed content placement.
 
 ## Verification
 

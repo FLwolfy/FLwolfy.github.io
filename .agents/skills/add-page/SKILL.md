@@ -5,6 +5,6 @@ description: Add a standalone page
 
 Select rules for changed paths and tag `content`.
 
-Create `source/<route>/index.md`, choose a suitable layout and add a site navigation override if the page should appear in the menu.
+Create `core/site/static/<route>/index.md`, choose a suitable layout and add a menu item in `core/config/theme.yml` if needed. Blog, works and CV content belong in their own root directories.
 
 Close with applicable current evidence using [verify-preview](../verify-preview/SKILL.md).
