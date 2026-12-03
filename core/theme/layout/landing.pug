@@ -1,5 +1,16 @@
 extends _partials/layout.pug
 
+block head
+    != _css('post.css')
+
+block header
+    - var homeName = alternate || title
+    a.logo(href=url_for(theme.homePath || config.index_generator.path || '/') rel="start" aria-label=homeName)
+        h1.home-title(itemprop="name headline" aria-label=homeName data-label=homeName)
+            span.home-title-text(aria-hidden="true")= homeName
+    if subtitle
+        p.meta(itemprop="description")= `= ${subtitle} =`
+
 block hero
     svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
         each mountain in page.mountains

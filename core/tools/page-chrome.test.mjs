@@ -2,19 +2,45 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import stylus from 'stylus';
 import yaml from 'js-yaml';
 
 test('landing opts out of content below the hero and fits the dynamic viewport', () => {
   const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   assert.match(landing, /extends _partials\/layout\.pug\n/);
+  assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
+  assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.match(landing, /^block belowHero\s*$/m);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
-  const css = stylus("@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
+  const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.hero-landscape \{\s*animation: landscape-breathe 24s/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.landing-only\.home-intro:not\(\.home-intro-arriving\)[^{}]*\{\s*visibility: hidden;/);
+  assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
+  assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
+  assert.match(css, /\.landing-only\.home-intro-arriving \.hero-landscape \{\s*animation: landing-mountains-in /);
+  assert.match(css, /\.landing-only\.home-intro-arriving \.hero-landscape path \{[^}]*animation: landscape-breathe 24s/);
+  const phaseDelays = [...css.matchAll(/\.hero-landscape path:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
+  assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
+});
+
+test('the typing effect signals the entrance before the last two characters settle', () => {
+  const source = readFileSync(new URL('../site/static/js/binft.js', import.meta.url), 'utf8');
+  const frames = [];
+  const document = {
+    createElement: () => ({ style: {} }),
+    createDocumentFragment: () => ({ appendChild() {} }),
+  };
+  const effect = runInNewContext(source + '\nbinft;', { document, setTimeout: fn => frames.push(fn) });
+  const title = { textContent: 'Wolfiora', appendChild() {} };
+  const entrances = [];
+  effect(title, title.textContent, () => entrances.push(title.textContent));
+  while (frames.length) frames.shift()();
+
+  assert.deepEqual(entrances, ['Wolfi']);
+  assert.equal(title.textContent, 'Wolfiora');
 });
 
 test('the navigation uses the brand instead of a separate home item', () => {

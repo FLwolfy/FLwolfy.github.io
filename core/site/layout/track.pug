@@ -4,7 +4,8 @@
 //- CSS / JS
 //- ==========================
 link(rel="stylesheet", href=url_for('/css/track.css'))
-link(rel="stylesheet", href=url_for('/css/post.css'))
+if !page.landingOnly
+  link(rel="stylesheet", href=url_for('/css/post.css'))
 script(src=url_for('/js/track.js'))
 
 //- ==========================

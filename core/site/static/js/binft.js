@@ -1,4 +1,4 @@
-function binft(targetElement, content) {
+function binft(targetElement, content, onNearEnd) {
   function randomColor() {
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -25,6 +25,7 @@ function binft(targetElement, content) {
         state.prefixP++;
       } else if (state.skillP < content.length) {
         state.text += content[state.skillP++];
+        if (state.skillP === Math.max(1, content.length - 2)) onNearEnd?.();
       } else {
         targetElement.textContent = state.text;
         return; // ✅ 播放完即停
