@@ -105,7 +105,7 @@ function readWorks(root) {
 
 function readHome(root) {
   const file = 'home/home.yml';
-  const { fail, text } = validator(root, file);
+  const { fail, text, asset } = validator(root, file);
   const home = readYaml(root, file);
   const boolean = (value, field) => {
     if (typeof value !== 'boolean') fail(field, 'must be true or false');
@@ -116,6 +116,16 @@ function readHome(root) {
   }
   boolean(home.mountains, 'mountains');
   boolean(home.fish, 'fish');
+  if (home.sky != null && home.sky !== false) {
+    const { image, fadeStart, fadeEnd } = home.sky;
+    asset(image, 'sky.image', 'avif|webp|png|jpe?g');
+    if (!Number.isFinite(fadeStart) || fadeStart < 0 || fadeStart >= 100) {
+      fail('sky.fadeStart', 'must be a percentage from 0 to less than 100');
+    }
+    if (!Number.isFinite(fadeEnd) || fadeEnd <= fadeStart || fadeEnd > 100) {
+      fail('sky.fadeEnd', 'must be a percentage greater than sky.fadeStart and at most 100');
+    }
+  }
   const delay = home.intro?.typingDelay;
   if (!Number.isInteger(delay) || delay < 0 || delay > 300) fail('intro.typingDelay', 'must be an integer from 0 to 300');
   const ink = home.intro.ink;

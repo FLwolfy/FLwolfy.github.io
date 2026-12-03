@@ -24,6 +24,12 @@ function stage(root) {
   for (const post of posts) stagePost(post, stageSource, config);
   fs.writeFileSync(path.join(stageSource, '_data/works.json'), JSON.stringify(works));
   fs.writeFileSync(path.join(stageSource, '_data/home.json'), JSON.stringify({ ...home, ridge }));
+  if (home.sky) {
+    const image = path.join('home', home.sky.image);
+    const destination = path.join(stageSource, image);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, image), destination);
+  }
   for (const { slug } of works) {
     const folder = `works/${slug}`;
     const assets = path.join(root, folder, 'assets');

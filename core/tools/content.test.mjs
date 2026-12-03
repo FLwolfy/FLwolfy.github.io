@@ -50,6 +50,14 @@ test('homepage settings validate intro options and activity data', t => {
     intro: { typingDelay: 0, ink: false } };
   write('home.yml', home);
   assert.deepEqual(readHome(root), home);
+  const sky = { image: 'assets/sky.webp', fadeStart: 22, fadeEnd: 58 };
+  write('home.yml', { ...home, sky });
+  assert.throws(() => readHome(root), /home\/home.yml: sky.image does not exist/);
+  mkdirSync(join(root, 'home/assets'));
+  writeFileSync(join(root, 'home', sky.image), 'fixture');
+  assert.deepEqual(readHome(root).sky, sky);
+  write('home.yml', { ...home, sky: { ...sky, fadeEnd: 22 } });
+  assert.throws(() => readHome(root), /home\/home.yml: sky.fadeEnd must be a percentage greater than sky.fadeStart/);
   write('home.yml', { ...home, intro: { typingDelay: 75, ink: { jets: 0, darkBrightness: .62 } } });
   assert.throws(() => readHome(root), /home\/home.yml: intro.ink.jets must be an integer/);
   write('ridge.json', { since: '2026-06-08', rows: [[-1]] });

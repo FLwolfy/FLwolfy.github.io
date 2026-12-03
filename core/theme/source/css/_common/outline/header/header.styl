@@ -114,6 +114,15 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     margin: 0;
   }
 
+  .hero-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--hero-sky-height);
+    z-index: -1;
+    background: center top / cover no-repeat var(--hero-sky-image);
+    mask-image: linear-gradient(var(--grey-9) var(--hero-sky-fade-start), transparent);
+  }
+
   .hero-ink {
     position: absolute;
     inset: 0;
@@ -200,7 +209,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     }
 
     &.home-intro:not(.home-intro-typing) .home-title,
-    &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-landscape, #canvas_float) {
+    &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-sky, .hero-landscape, #canvas_float) {
       visibility: hidden;
     }
 
@@ -215,6 +224,10 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
       .hero-landscape {
         animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
+      }
+
+      .hero-sky {
+        animation: landing-fade-in $landing-rise-duration $landing-rise-easing;
       }
 
       #canvas_float {

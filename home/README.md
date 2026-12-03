@@ -6,13 +6,15 @@ http://localhost:4321/. No template changes are needed:
 | Setting | What it controls |
 | --- | --- |
 | `title` | Homepage heading and site-wide navigation brand |
+| `sky.image` | Sky image under `home/assets/` (WebP, AVIF, PNG or JPEG); set `sky: false` to hide it |
+| `sky.fadeStart`, `sky.fadeEnd` | Hero-height percentages where the sky starts fading and becomes fully transparent |
 | `mountains`, `fish` | Set either to `false` to hide that layer on the homepage |
 | `intro.typingDelay` | Milliseconds per typewriter step, from 0 to 300 (currently 60) |
 | `intro.ink.jets` | Number of equally spaced jets, from 1 to 24 |
 | `intro.ink.darkBrightness` | Dark-theme ink brightness from 0 to 1; set `intro.ink: false` to skip ink entirely |
 | `github` | GitHub username used when refreshing the contribution landscape |
 
-The navigation, mountains, waves and fish enter once the ink bursts. When ink
+The sky, navigation, mountains, waves and fish enter once the ink bursts. When ink
 is disabled or WebGL is unavailable, they enter as soon as the title finishes.
 
 `ridge.json` contains 26 UTC weeks of public commit counts, grouped by hour.

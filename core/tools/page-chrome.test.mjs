@@ -17,6 +17,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /^block belowHero\s*$/m);
   assert.match(landing, /data-activity=mountain\.activity/);
   assert.doesNotMatch(landing, /hero-backdrop/);
+  assert.match(landing, /if page\.home\.sky\n\s*- var sky = page\.home\.sky\n\s*\.hero-sky.*--hero-sky-height:.*sky\.fadeEnd.*--hero-sky-fade-start:.*sky\.fadeStart.*--hero-sky-image:.*sky\.image/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
@@ -25,6 +26,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
   assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
+  assert.match(css, /\.landing-only \.hero-sky \{[^}]*height: var\(--hero-sky-height\);[^}]*background: center top\s*\/\s*cover no-repeat var\(--hero-sky-image\);[^}]*mask-image: linear-gradient\(var\(--grey-9\) var\(--hero-sky-fade-start\), transparent\);/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.doesNotMatch(typing, /onNearEnd:/);
   assert.match(typing, /onComplete: \(\) => \{\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
@@ -34,6 +36,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving \.hero-landscape \{\s*animation: landing-mountains-in /);
+  assert.match(css, /\.landing-only\.home-intro:not\(\.home-intro-arriving\) :is\([^)]*\.hero-sky[^)]*\) \{\s*visibility: hidden;/);
+  assert.match(css, /\.landing-only\.home-intro-arriving \.hero-sky \{\s*animation: landing-fade-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving \.mountain-layer \{[^}]*animation: landscape-breathe 20s/);
   const phaseDelays = [...css.matchAll(/\.mountain-layer:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
   assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
