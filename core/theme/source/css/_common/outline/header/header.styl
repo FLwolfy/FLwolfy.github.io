@@ -90,6 +90,11 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     animation: none;
   }
 
+  &:has(.hero-sky) #nav:not(.show) {
+    background: unquote('color-mix(in srgb, var(--landscape-sky) 75%, transparent)');
+    backdrop-filter: blur($space-20-px);
+  }
+
   #imgs {
     z-index: 0;
     height: $viewport-height-100;
@@ -143,7 +148,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     pointer-events: none;
 
     .mountain-layer:nth-child(1) .mountain-body { fill: var(--landscape-mist); opacity: .12; filter: blur($space-2); }
-    .mountain-layer:nth-child(2) .mountain-body { opacity: .26; filter: blur($hairline); }
+    .mountain-layer:nth-child(2) .mountain-body { opacity: .26; filter: blur($space-12); }
     .mountain-layer:nth-child(3) .mountain-body { opacity: .38; }
     .mountain-layer:nth-child(4) .mountain-body { opacity: .5; }
     .mountain-layer:nth-child(5) .mountain-body { opacity: .66; }

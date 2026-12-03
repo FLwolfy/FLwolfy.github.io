@@ -22,7 +22,7 @@ const LAYERS = [
   [806, 242],
   [935, 216],
 ];
-const SMOOTHING = [1, 4, 10, 19, 28, 32, 28, 19, 10, 4, 1];
+const SMOOTHING = [32, 28, 19, 10, 6, 4];
 
 function silhouette(heights) {
   const step = 1000 / (heights.length - 1);
@@ -52,9 +52,10 @@ function ridgePaths(rows, since) {
   const curves = bands.map(band => band.map((_, hour) => {
     let sum = 0;
     let weight = 0;
-    SMOOTHING.forEach((factor, i) => {
-      const count = band[hour + i - Math.floor(SMOOTHING.length / 2)];
-      if (count === undefined) return;
+    band.forEach((count, i) => {
+      const distance = Math.abs(i - hour);
+      const tail = (band.length - distance) / (band.length - SMOOTHING.length + 1);
+      const factor = SMOOTHING[distance] ?? SMOOTHING.at(-1) * tail;
       sum += count * factor;
       weight += factor;
     });

@@ -43,6 +43,16 @@ test('ridge renders five smooth closed silhouettes from interleaved activity', (
   assert.deepEqual(paths.slice(1), updated.slice(1));
 });
 
+test('sparse activity produces a continuous slope instead of a horizontal baseline', () => {
+  const rows = [Array(24).fill(0)];
+  rows[0][23] = 1;
+  const [{ edge }] = ridgePaths(rows);
+  const heights = [Number(edge.split(' ')[2]), ...[...edge.matchAll(/C (?:[\d.]+ ){5}([\d.]+)/g)].map(match => Number(match[1]))];
+  assert.equal(heights.length, 24);
+  assert.ok(heights.every((height, i) => i === 0 || height < heights[i - 1]));
+  assert.ok(heights[0] - heights[5] > 5);
+});
+
 test('ridge hover data preserves unsmoothed hourly counts and interleaved week starts', () => {
   const rows = Array.from({ length: 7 }, () => Array(24).fill(0));
   rows[0][3] = 2;

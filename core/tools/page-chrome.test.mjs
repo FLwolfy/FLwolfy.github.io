@@ -27,6 +27,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
   assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
   assert.match(css, /\.landing-only \.hero-sky \{[^}]*height: var\(--hero-sky-height\);[^}]*background: center top\s*\/\s*cover no-repeat var\(--hero-sky-image\);[^}]*mask-image: linear-gradient\(var\(--grey-9\) var\(--hero-sky-fade-start\), transparent\);/);
+  assert.match(css, /\.landing-only:has\(\.hero-sky\) #nav:not\(\.show\) \{\s*background: color-mix\(in srgb, var\(--landscape-sky\) 75%, transparent\);\s*backdrop-filter: blur\(20px\);/);
+  assert.match(css, /\.landing-only \.hero-landscape \.mountain-layer:nth-child\(2\) \.mountain-body \{[^}]*filter: blur\(12px\);/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.doesNotMatch(typing, /onNearEnd:/);
   assert.match(typing, /onComplete: \(\) => \{\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
