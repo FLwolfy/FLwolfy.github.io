@@ -2,14 +2,14 @@ include ../_mixin/sidebar.pug
 
 - var covers
 block heroCovers
-    - covers = _cover_index(page)
+    - covers = page.landingOnly ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = !page.landingOnly && theme.homeConfig?.coverConfig?.enableCover
 - var tocMarkup = is_post() && page.toc !== false && page.sidebar !== false ? toc((page.content || '').replace(/<h1[^>]*>.*?<\/h1>/gi, '')) : ''
 
 doctype html
-html(lang=page.language?page.language:config.language)
+html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly})
     head
         != partial('_partials/head/head.pug', {}, {cache: true})
         if enablePreload && enableCover && (enableFixedCover || covers)
@@ -67,17 +67,18 @@ html(lang=page.language?page.language:config.language)
                         use(xlink:href="#gentle-wave" x="48" y="3")
                         use(xlink:href="#gentle-wave" x="48" y="5")
                         use(xlink:href="#gentle-wave" x="48" y="7")
-            main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || Boolean(page.work)})
-                div(class="inner")
-                    div(id="main" class="pjax")
-                        block content
-                    if tocMarkup
-                        div(id="sidebar")
-                            +sidebarRender(tocMarkup)
-                        div(class="dimmer")
-            footer(id="footer")
-                div(class="inner")
-                    != partial('_partials/footer.pug', {}, {cache: true})
+            block belowHero
+                main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || Boolean(page.work)})
+                    div(class="inner")
+                        div(id="main" class="pjax")
+                            block content
+                        if tocMarkup
+                            div(id="sidebar")
+                                +sidebarRender(tocMarkup)
+                            div(class="dimmer")
+                footer(id="footer")
+                    div(class="inner")
+                        != partial('_partials/footer.pug', {}, {cache: true})
 
         - var ccIcon = '<i class="ic i-creative-commons"></i>'
         - var ccText = theme.creative_commons.license.toUpperCase()

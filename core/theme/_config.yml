@@ -139,8 +139,7 @@ font:
 # 自定义iconfont图标参见文档教程
 iconfont: "5038032_k77kv9bxg8"
 
-menu:
-  home: / || home
+menu: {}
   #   admiration: /admiration/ || coffee
   # friends: /friends/ || heart
 

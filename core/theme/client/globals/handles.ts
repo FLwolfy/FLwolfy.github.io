@@ -40,7 +40,9 @@ export const scrollHandle = () => {
   // 获取窗口高度
   const winHeight = window.innerHeight
   // 获取文档高度
-  const docHeight = (document.querySelector('main > .inner') as HTMLElement).offsetHeight
+  const content = document.querySelector<HTMLElement>('main > .inner')
+  if (!content) return
+  const docHeight = content.offsetHeight
   // 计算可见内容高度
   const contentVisibilityHeight = docHeight > winHeight ? docHeight - winHeight : document.body.scrollHeight - winHeight
   // 判断页面是否滚动超过 headerHightInner

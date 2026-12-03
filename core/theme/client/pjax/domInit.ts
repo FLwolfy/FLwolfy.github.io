@@ -135,7 +135,7 @@ export default function domInit () {
   // 站点工具栏
   // ==============================
 
-  if (!toolBtn) {
+  if (!toolBtn && document.getElementById('main')) {
     setToolBtn(createChild(siteHeader, 'div', {
       id: 'tool',
       innerHTML: `<div class="item contents">
@@ -148,12 +148,14 @@ export default function domInit () {
     }))
   }
 
-  setBackToTop(toolBtn.querySelector('.back-to-top'))
-  setShowContents(toolBtn.querySelector('.contents'))
+  if (toolBtn) {
+    setBackToTop(toolBtn.querySelector('.back-to-top'))
+    setShowContents(toolBtn.querySelector('.contents'))
 
-  backToTop.addEventListener('click', backToTopHandle)
-  if (sideBar) showContents.addEventListener('click', sideBarToggleHandle)
-  else showContents.remove()
+    backToTop.addEventListener('click', backToTopHandle)
+    if (sideBar) showContents.addEventListener('click', sideBarToggleHandle)
+    else showContents.remove()
+  }
 
   // ==============================
   // 视口观察器
@@ -184,6 +186,8 @@ export default function domInit () {
     }).observe(document.getElementById('waves'))
 
     // sakura在视口外时停止动画
+    const footerIcon = document.querySelector('.with-love')
+    if (!footerIcon) return
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         document.querySelectorAll('.with-love>i').forEach(i => {
@@ -197,7 +201,7 @@ export default function domInit () {
     }, {
       root: null,
       threshold: 0.2
-    }).observe(document.querySelector('.with-love'))
+    }).observe(footerIcon)
   }
   createIntersectionObserver()
 }

@@ -5,7 +5,9 @@ script.
   (function(){
     document.addEventListener('DOMContentLoaded', function(){
       // 获取全局 waves 容器
-      var waves = document.getElementById('imgs');
+      var waves = document.getElementById(
+        document.documentElement.classList.contains('landing-only') ? 'waves' : 'imgs'
+      );
       if(!waves) return;
 
       // 创建 fish 容器

@@ -3,6 +3,35 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import stylus from 'stylus';
+import yaml from 'js-yaml';
+
+test('landing opts out of content below the hero and fits the dynamic viewport', () => {
+  const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
+  assert.match(landing, /extends _partials\/layout\.pug\n/);
+  assert.match(landing, /^block belowHero\s*$/m);
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const css = stylus("@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
+  assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
+  assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
+});
+
+test('the navigation uses the brand instead of a separate home item', () => {
+  const site = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
+  const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
+  assert.equal(site.homePath, '/');
+  assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
+});
+
+test('Pages builds and deploys on push to main or manual dispatch', () => {
+  const workflow = yaml.load(readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8'));
+  assert.ok(workflow.on.push.branches.includes('main'));
+  assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'));
+  const steps = workflow.jobs.build.steps;
+  const build = steps.findIndex(step => step.run === 'npm run build');
+  assert.ok(build >= 0);
+  assert.ok(steps.slice(build + 1).some(step => step.with?.path === 'core/.generated/public'));
+  assert.equal(workflow.jobs.deploy.needs, 'build');
+});
 
 test('only detail pages opt in to the content panel', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');

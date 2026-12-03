@@ -19,7 +19,6 @@ auto_scroll: true
 
 homePath: /
 menu:
-  home: / || home
   works: /works/ || th
   blog: /blog/ || feather
   about:

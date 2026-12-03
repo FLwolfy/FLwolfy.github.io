@@ -3,8 +3,6 @@ name: Deploy Hexo to GitHub Pages
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -24,13 +22,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Refresh ridge from public repositories
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 3
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node core/tools/refresh-ridge.cjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

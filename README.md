@@ -34,15 +34,9 @@ See the [theme README](core/theme/README.md) for drop-in setup and extension slo
 
 In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
 [Deploy Hexo to GitHub Pages](.github/workflows/pages.yml) builds and publishes
-on pushes to `main`. It also runs Mondays at 04:23 UTC; to deploy on demand, use
+on pushes to `main`. To deploy on demand, use
 **Actions → Deploy Hexo to GitHub Pages → Run workflow**, selecting `main`.
 The published URL is https://flwolfy.github.io/.
-
-Scheduled and manual runs refresh the ridge before building, using GitHub's
-built-in token. The refresh only reads public repositories, requires no
-custom secret, and writes only to the runner's checkout; it never commits.
-If GitHub's API is unavailable or the refresh fails, the deployed build uses
-the committed snapshot. Push-triggered builds always use that snapshot.
 
 ## Author content
 
@@ -68,18 +62,10 @@ directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
-The landing page (`/`) shows recent blog posts.
+The landing page (`/`) is a single-screen hero. Browse posts at `/blog/`.
 The portfolio (`/works/`) is empty until projects are added. Create a project
 at `works/<slug>/work.yml` to publish it at `/works/<slug>/`.
 See [the work schema](works/README.md) for blocks, media and layouts.
-
-The landing hero plots public GitHub commit density: each line is a UTC week,
-and its horizontal axis runs from 00:00 to 23:00 UTC. Refresh the committed
-snapshot with `node core/tools/refresh-ridge.cjs` using an authenticated
-GitHub CLI (or a `GH_TOKEN` supplied in the environment). The build only
-reads the snapshot and does not call GitHub. Counts cover the latest 26 UTC
-weeks on the default branches of FLwolfy's public repositories; private
-repositories, unmerged branches and other owners' repositories are excluded.
 
 ## Change workflow
 

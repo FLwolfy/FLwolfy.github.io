@@ -1,5 +1,3 @@
-const { ridgePaths } = require('../../content/ridge.cjs');
-
 function personalPages({ works }) {
   return [
     { path: 'index.html', layout: 'landing' },
@@ -11,7 +9,7 @@ function personalPages({ works }) {
   ];
 }
 
-hexo.extend.generator.register('personal', async ({ data, posts }) => {
+hexo.extend.generator.register('personal', async ({ data }) => {
   const pages = personalPages(data);
   return Promise.all(pages.map(async ({ path, layout, work, title, description }) => {
     if (work) {
@@ -22,10 +20,7 @@ hexo.extend.generator.register('personal', async ({ data, posts }) => {
     }
     return {
       path, layout,
-      data: { title, description, work, sidebar: false, ...(layout === 'landing' && {
-        posts: posts.sort('-date').limit(3),
-        ridge: ridgePaths(data.ridge.rows),
-      }) },
+      data: { title, description, work, sidebar: false, landingOnly: layout === 'landing' },
     };
   }));
 });

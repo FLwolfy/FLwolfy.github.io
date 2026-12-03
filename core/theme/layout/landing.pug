@@ -1,16 +1,3 @@
-extends index.pug
+extends _partials/layout.pug
 
-block heroCovers
-    - covers = null
-
-block hero
-    svg.hero-ridge(viewBox="0 0 1000 430" preserveAspectRatio="none" aria-hidden="true" focusable="false")
-        g.hero-ridge-lines
-            each row in page.ridge
-                path.hero-ridge-fill(d=row.fill)
-                path.hero-ridge-line(d=row.line vector-effect="non-scaling-stroke")
-
-block indexContent
-    +indexPosts(page.posts, true)
-
-block indexPagination
+block belowHero
