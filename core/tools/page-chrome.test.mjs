@@ -11,6 +11,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
+  assert.doesNotMatch(landing, /\bsubtitle\b/);
   assert.match(landing, /^block belowHero\s*$/m);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();

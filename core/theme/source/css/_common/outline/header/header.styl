@@ -49,7 +49,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
       font-size: $font-size-logo * 1.35;
       font-weight: normal;
       line-height: 1.2;
-      margin: 0 0 $space-10;
+      margin: 0;
 
       +mobile() {
         font-size: clamp($font-size-title * 1.25, $viewport-width-100 * .12, $font-size-logo * 1.35);
@@ -113,7 +113,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
   @media (prefers-reduced-motion: no-preference) {
     &.home-intro:not(.home-intro-typing) #brand .logo,
-    &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-landscape, #brand .meta, #canvas_float) {
+    &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-landscape, #canvas_float) {
       visibility: hidden;
     }
 
@@ -130,7 +130,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
         animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
       }
 
-      #brand .meta,
       #canvas_float {
         animation: landing-fade-in $landing-rise-duration $landing-rise-easing .46s backwards;
       }
