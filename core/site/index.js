@@ -1,7 +1,7 @@
 const { join } = require('node:path');
 const { publishedAssetPath } = require('../content/posts');
 
-for (const name of ['echarts', 'noteBulletPoint', 'siteData', 'themeInject', 'personal']) {
+for (const name of ['echarts', 'noteBulletPoint', 'personal']) {
   await hexo.loadPlugin(join(__dirname, 'hooks', `${name}.js`));
 }
 

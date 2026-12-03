@@ -11,6 +11,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
+  assert.doesNotMatch(landing, /a\.logo\b/);
   assert.doesNotMatch(landing, /\bsubtitle\b/);
   assert.match(landing, /^block belowHero\s*$/m);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
@@ -22,26 +23,42 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving \.hero-landscape \{\s*animation: landing-mountains-in /);
-  assert.match(css, /\.landing-only\.home-intro-arriving \.hero-landscape path \{[^}]*animation: landscape-breathe 24s/);
-  const phaseDelays = [...css.matchAll(/\.hero-landscape path:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
+  assert.match(css, /\.landing-only\.home-intro-arriving \.mountain-layer \{[^}]*animation: landscape-breathe 20s/);
+  const phaseDelays = [...css.matchAll(/\.mountain-layer:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
   assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.mountain-body \{\s*pointer-events: fill;/);
+  assert.match(css, /\.mountain-layer:hover > \.mountain-ridge \{\s*opacity: 1;/);
 });
 
 test('the typing effect signals the entrance before the last two characters settle', () => {
-  const source = readFileSync(new URL('../site/static/js/binft.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../theme/source/js/binft.js', import.meta.url), 'utf8');
   const frames = [];
   const document = {
     createElement: () => ({ style: {} }),
     createDocumentFragment: () => ({ appendChild() {} }),
   };
-  const effect = runInNewContext(source + '\nbinft;', { document, setTimeout: fn => frames.push(fn) });
+  const effect = runInNewContext(source + '\nbinft;', { document, setTimeout: (fn, delay) => frames.push([fn, delay]) });
   const title = { textContent: 'Wolfiora', appendChild() {} };
   const entrances = [];
-  effect(title, title.textContent, () => entrances.push(title.textContent));
-  while (frames.length) frames.shift()();
+  effect(title, title.textContent, { delay: 37.5, onNearEnd: () => entrances.push(title.textContent) });
+  while (frames.length) {
+    const [frame, delay] = frames.shift();
+    assert.equal(delay, 37.5);
+    frame();
+  }
 
   assert.deepEqual(entrances, ['Wolfi']);
   assert.equal(title.textContent, 'Wolfiora');
+});
+
+test('host widgets are explicitly enabled through theme configuration', () => {
+  const site = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
+  const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  for (const widget of ['titleTyping', 'fish', 'osuWheel', 'postCalendar', 'petalsImage']) {
+    assert.ok(!theme.widgets[widget] && site.widgets[widget]);
+    assert.ok(layout.includes(`if theme.widgets.${widget}`));
+  }
 });
 
 test('the navigation uses the brand instead of a separate home item', () => {

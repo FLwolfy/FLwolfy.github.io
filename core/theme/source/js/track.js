@@ -1,4 +1,5 @@
 (function() {
+    const postCss = document.currentScript?.dataset.postCss;
     // ================================
     // 配置参数
     // ================================
@@ -241,7 +242,7 @@
         if (postCssReadyPromise) return postCssReadyPromise;
 
         postCssReadyPromise = new Promise((resolve) => {
-            const hrefSuffix = '/css/post.css';
+            const hrefSuffix = postCss;
             const existing = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
                 .find((el) => {
                     const href = el.getAttribute('href') || '';

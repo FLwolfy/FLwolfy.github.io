@@ -1,6 +1,13 @@
 # Site identity
 alternate: Wolfiora
 
+widgets:
+  titleTyping: true
+  fish: true
+  petalsImage: /assets/core/sakura.png
+  osuWheel: true
+  postCalendar: true
+
 open_graph:
   type: website
   title: FLwolfy's Blog

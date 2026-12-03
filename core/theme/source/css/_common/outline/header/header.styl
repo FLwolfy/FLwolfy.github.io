@@ -22,6 +22,14 @@
 $landing-rise-duration = 1.55s;
 $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
+#canvas_float {
+  filter: brightness(var(--petal-brightness));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: filter $theme-color-duration $theme-color-easing;
+  }
+}
+
 .landing-only {
   &, body.loaded {
     overflow: clip;
@@ -40,8 +48,10 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
   #brand {
     position: absolute;
+    z-index: $zindex-1;
     height: 100%;
     min-height: 0;
+    pointer-events: none;
 
     .home-title {
       display: grid;
@@ -81,15 +91,22 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
   }
 
   #imgs {
+    z-index: 0;
     height: $viewport-height-100;
     height: $dynamic-viewport-height-100;
     min-height: 0;
-    background: linear-gradient(var(--landscape-sky), var(--landscape-sky) 27%, var(--landscape-mist) 88%);
+    background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
+    pointer-events: none;
 
     &::before,
     &::after {
       display: none;
     }
+  }
+
+  #waves {
+    position: relative;
+    z-index: $zindex-1;
   }
 
   .waves {
@@ -104,15 +121,38 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     fill: var(--landscape-ink);
     pointer-events: none;
 
-    path:nth-child(1) { fill: var(--landscape-mist); opacity: .12; filter: blur($space-2); }
-    path:nth-child(2) { opacity: .26; filter: blur($hairline); }
-    path:nth-child(3) { opacity: .38; }
-    path:nth-child(4) { opacity: .5; }
-    path:nth-child(5) { opacity: .66; }
+    .mountain-layer:nth-child(1) .mountain-body { fill: var(--landscape-mist); opacity: .12; filter: blur($space-2); }
+    .mountain-layer:nth-child(2) .mountain-body { opacity: .26; filter: blur($hairline); }
+    .mountain-layer:nth-child(3) .mountain-body { opacity: .38; }
+    .mountain-layer:nth-child(4) .mountain-body { opacity: .5; }
+    .mountain-layer:nth-child(5) .mountain-body { opacity: .66; }
+  }
+
+  .mountain-ridge {
+    fill: none;
+    stroke: var(--landscape-glow);
+    stroke-width: $space-2;
+    filter: drop-shadow(0 0 $space-4 var(--landscape-glow)) drop-shadow(0 0 $space-8 var(--landscape-glow));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .mountain-body {
+      pointer-events: fill;
+    }
+
+    .mountain-layer:hover > .mountain-ridge {
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &.home-intro:not(.home-intro-typing) #brand .logo,
+    .mountain-ridge {
+      transition: opacity $theme-color-duration $theme-color-easing;
+    }
+
+    &.home-intro:not(.home-intro-typing) .home-title,
     &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-landscape, #canvas_float) {
       visibility: hidden;
     }
@@ -135,15 +175,15 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
       }
     }
 
-    &:not(.home-intro) .hero-landscape path,
-    &.home-intro-arriving .hero-landscape path {
+    &:not(.home-intro) .mountain-layer,
+    &.home-intro-arriving .mountain-layer {
       transform-origin: center bottom;
-      animation: landscape-breathe 24s ease-in-out infinite alternate;
+      animation: landscape-breathe 20s ease-in-out infinite alternate;
 
       for layer in 1..5 {
         &:nth-child({layer}) {
           animation-delay: $landing-rise-duration + (layer - 1) * .65s;
-          animation-duration: 20s + layer * 2s;
+          animation-duration: 17s + layer * 1.6s;
         }
       }
     }
@@ -171,5 +211,5 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
 @keyframes landscape-breathe {
   from { transform: scaleY(1); }
-  to { transform: scaleY(1.018); }
+  to { transform: scaleY(1.027); }
 }

@@ -18,8 +18,10 @@ test('ridge renders five smooth closed silhouettes from interleaved activity', (
   const paths = ridgePaths(snapshot.rows);
   assert.equal(paths.length, 5);
   const crests = [];
-  for (const path of paths) {
+  for (const { body: path, edge } of paths) {
     assert.match(path, /^M 0\.000 [\d.]+ C .* V 1000 H 0 Z$/);
+    assert.equal(path, `${edge} V 1000 H 0 Z`);
+    assert.doesNotMatch(edge, /[HVZ]/);
     assert.equal(path.match(/ C /g).length, 23);
     assert.doesNotMatch(path, /NaN|Infinity/);
     const segments = [...path.matchAll(/C ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/g)]
@@ -33,10 +35,10 @@ test('ridge renders five smooth closed silhouettes from interleaved activity', (
   assert.ok(crests[0] < 175 && crests.at(-1) > 700);
   assert.ok(crests.every((crest, i) => i === 0 || crest - crests[i - 1] > 90));
   const inactive = ridgePaths(snapshot.rows.map(row => row.map(() => 0)));
-  assert.ok(paths.every((path, i) => path !== inactive[i]));
+  assert.ok(paths.every(({ body }, i) => body !== inactive[i].body));
   const changed = snapshot.rows.map(row => [...row]);
   changed[5][0] += 50;
   const updated = ridgePaths(changed);
-  assert.notEqual(paths[0], updated[0]);
+  assert.notEqual(paths[0].body, updated[0].body);
   assert.deepEqual(paths.slice(1), updated.slice(1));
 });

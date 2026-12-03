@@ -38,7 +38,8 @@ function silhouette(heights) {
     const end = point((i + 2 / 3) * step, heights[i + 1] - tangents[i + 1] / 3);
     return `C ${start} ${end} ${point((i + 1) * step, heights[i + 1])}`;
   });
-  return `M ${point(0, heights[0])} ${segments.join(' ')} V 1000 H 0 Z`;
+  const edge = `M ${point(0, heights[0])} ${segments.join(' ')}`;
+  return { body: `${edge} V 1000 H 0 Z`, edge };
 }
 
 function ridgePaths(rows) {

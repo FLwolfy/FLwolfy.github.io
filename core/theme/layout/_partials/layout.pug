@@ -21,7 +21,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 link(rel="preload" href!=covers as="image" fetchpriority="high")
 
         != partial('_partials/head/head_com.pug')
-        != shokax_inject('head')
+        if theme.widgets.titleTyping
+            != partial('_partials/third-party/binft.pug')
         block head
         title
             block title
@@ -112,4 +113,11 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
 
         != _js('siteInit.js')
 
-        != shokax_inject('bodyEnd')
+        if theme.widgets.fish
+            != partial('_partials/third-party/fish.pug')
+        if theme.widgets.petalsImage
+            script(src=url_for(theme.statics + theme.js + '/petals.js') data-image=url_for(theme.widgets.petalsImage))
+        if theme.widgets.osuWheel
+            != partial('_partials/third-party/track.pug')
+        if theme.widgets.postCalendar
+            != partial('_partials/third-party/site-data.pug')

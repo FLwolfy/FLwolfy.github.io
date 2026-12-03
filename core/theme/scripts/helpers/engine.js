@@ -21,9 +21,6 @@ const randomBG = function(count = 1, image_list = []) {
     }
     return image_list[Math.floor(Math.random() * image_list.length)];
 };
-hexo.extend.helper.register('shokax_inject', function(point) {
-    return hexo.theme.config.injects[point].map((item)=>this.partial(item.layout, item.locals, item.options)).join('');
-});
 hexo.extend.helper.register('_url', function(path, text, options = {}) {
     if (!path) {
         return;

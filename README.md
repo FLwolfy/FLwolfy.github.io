@@ -7,7 +7,7 @@ or separate theme build are required.
 | --- | --- |
 | `core/config/` | Site configuration and ShokaX overrides |
 | `core/theme/` | Portable theme, shared layouts, grid, tokens and browser code |
-| `core/site/` | Site-specific hooks, injections, scaffolds and shared assets |
+| `core/site/` | Site-specific hooks, scaffolds and shared assets |
 | `core/content/` | Content loading, validation and staging for Hexo |
 | `core/tools/` | Build, preview, lint, tests and other tooling |
 | `blog/` | One Markdown post and its own assets per folder |
@@ -79,7 +79,7 @@ See [the work schema](works/README.md) for blocks, media and layouts.
 ## Change workflow
 
 Start at [AGENTS.md](AGENTS.md) for path/tag-selected rules and focused steps
-for posts, pages, theme styles, injections, configuration and delivery.
+for posts, pages, theme styles, components, configuration and delivery.
 Run `npm run lint:styles` and `npm test` to check the theme and site token policy and
 the tooling. Keep preview and evidence local unless publication is requested.
 

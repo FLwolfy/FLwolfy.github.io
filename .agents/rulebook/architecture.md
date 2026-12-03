@@ -4,4 +4,4 @@ tags: ["theme","extension"]
 ---
 # Architecture
 
-Keep generic Hexo generators, layout, tokens and browser features in `core/theme/`. Keep host widgets and pages in `core/site/` and content adapters in `core/content/`. Use the documented `theme_inject` slots instead of importing site files from the theme. Server hooks are CommonJS; esbuild bundles browser TypeScript at generation time.
+Keep generic Hexo generators, layout, tokens and browser features in `core/theme/`. Keep host pages and assets in `core/site/` and content adapters in `core/content/`. Render theme components explicitly in the owning templates; pass site-specific settings through `core/config/`, not template injection or imports from the host. Server hooks are CommonJS; esbuild bundles browser TypeScript at generation time.

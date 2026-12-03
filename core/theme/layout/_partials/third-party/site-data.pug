@@ -1,3 +1,8 @@
+- const dates = site.posts.toArray().reduce((counts, post) => {
+-   const date = post.date.format('YYYY-MM-DD');
+-   counts[date] = (counts[date] || 0) + 1;
+-   return counts;
+- }, {});
 script.
   (function() {
     // ======================================================
@@ -35,4 +40,5 @@ script.
         }
       });
     };
+    window.siteData = window.createReactiveObject({ dates: !{JSON.stringify(dates)} });
   })();

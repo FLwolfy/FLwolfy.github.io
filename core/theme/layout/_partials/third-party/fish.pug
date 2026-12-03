@@ -1,6 +1,5 @@
-//- fish.pug
-link(rel="stylesheet", href=url_for('/css/fish.css'))
-script(src=url_for('/js/fish.js'))
+!= _css('fish.css')
+script(src=url_for(theme.statics + theme.js + '/fish.js'))
 script.
   (function(){
     document.addEventListener('DOMContentLoaded', function(){

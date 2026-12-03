@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +20,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const theme = resolve(root, 'core/theme/source/css');
   const exemptions = new Set([...tokens].map(file => resolve(theme, file)));
-  const roots = [theme, resolve(root, 'core/site/static/css'), resolve(root, 'core/site/static/_data')];
+  const roots = [theme, resolve(root, 'core/site/static/css'), resolve(root, 'core/site/static/_data')].filter(existsSync);
   const files = roots.flatMap(dir => readdirSync(dir, { recursive: true })
     .map(file => resolve(dir, file)))
     .filter(file => /\.(styl|css)$/.test(file) && !exemptions.has(file));

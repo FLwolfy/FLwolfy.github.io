@@ -1,6 +1,5 @@
-//- binft.pug
-if (page.__index && page.current === 1) || page.path === 'index.html' || page.path === 'works/index.html'
-  script(src=url_for('/js/binft.js') defer)
+if page.landingOnly || (page.__index && page.current === 1) || page.path === 'index.html' || page.path === 'works/index.html'
+  script(src=url_for(theme.statics + theme.js + '/binft.js') defer)
   script.
     (function(){
       const root = document.documentElement;
@@ -27,8 +26,9 @@ if (page.__index && page.current === 1) || page.path === 'index.html' || page.pa
             root.classList.remove('home-intro');
             return;
           }
-          binft(title, title.textContent, function(){
-            root.classList.add('home-intro-arriving');
+          binft(title, title.textContent, {
+            delay: 37.5,
+            onNearEnd: () => root.classList.add('home-intro-arriving')
           });
           root.classList.add('home-intro-typing');
         }, 300);

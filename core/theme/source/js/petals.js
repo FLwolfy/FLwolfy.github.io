@@ -1,13 +1,9 @@
-//- sakura.pug
-script.
-
+(() => {
     // ======================================================
     // 配置区（只需要改这里）
     // ======================================================
 
-    const ALLOW_ALL = true; // 是否允许所有页面显示漂浮物
-    const URL_ALLOW_LIST = ["/about/", "/friends/"]; // ALLOW_ALL = false 时允许的页面
-    const FLOAT_IMG_SRC = "#{url_for('/assets/core/sakura.png')}"; // 漂浮物图片路径
+    const image = document.currentScript.dataset.image;
     const FLOAT_COUNT = 10; // 漂浮物数量
     const FLOAT_SCROLL_THRESHOLD = 50; // 顶部缓冲区 px
     const FADE_SPEED = 0.05; // 每帧透明度变化
@@ -17,10 +13,9 @@ script.
     // 全局变量区
     // ======================================================
 
-    var isAllowFloat = false;
     var stop;
     var img = new Image();
-    img.src = FLOAT_IMG_SRC;
+    img.src = image;
 
     let canvas; // 全局 canvas
     let canvasOpacity = 0; // 当前透明度
@@ -31,15 +26,6 @@ script.
     // ======================================================
     // 工具函数
     // ======================================================
-
-    function GetUrlRelativePath() {
-        var url = document.location.toString();
-        var arrUrl = url.split("//");
-        var start = arrUrl[1].indexOf("/");
-        var relUrl = arrUrl[1].substring(start);
-        if (relUrl.indexOf("?") != -1) relUrl = relUrl.split("?")[0];
-        return relUrl;
-    }
 
     function createCanvas() {
         if (canvas) return canvas;
@@ -67,20 +53,6 @@ script.
         } else {
             canvas.style.display = "block";
         }
-    }
-
-    // ======================================================
-    // 判断是否允许启用漂浮物
-    // ======================================================
-
-    function decide() {
-        isAllowFloat = true;
-        if (!ALLOW_ALL) {
-            var url = GetUrlRelativePath();
-            isAllowFloat = URL_ALLOW_LIST.includes(url);
-        }
-        console.log("[Float] 是否启用漂浮物：", isAllowFloat);
-        if (isAllowFloat) startFloat();
     }
 
     // ======================================================
@@ -247,18 +219,19 @@ script.
     // ======================================================
 
     function onSakuraScrollTop() {
-        if (!isAllowFloat || !canvas) return;
+        if (!canvas) return;
         targetOpacity = window.scrollY < FLOAT_SCROLL_THRESHOLD ? 1 : 0;
     }
-    
+
 
     // ======================================================
     // 页面加载完成后执行
     // ======================================================
 
     window.addEventListener("DOMContentLoaded", () => {
-        decide();
+        startFloat();
         onSakuraScrollTop();
 
         window.addEventListener("scroll", onSakuraScrollTop);
     });
+})();

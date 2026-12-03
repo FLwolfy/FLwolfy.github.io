@@ -14,11 +14,11 @@ come from `source/_data/images.yml` and optionally `images_index.yml`; list
 local image URLs. Pagefind search is opt-in: enable it only on sites that run
 the Pagefind CLI against the generated output.
 
-Register a synchronous Hexo `theme_inject` filter in the host's `scripts/`.
-View slots accept `.file(name, hostRelativePath, locals, options, order)`
-or `.raw(name, template, locals, options, order)`: `head`, `sidebar`,
-`rightNav`, `postMeta`, `postBodyEnd`, `footer`, `bodyEnd` and `status`.
-Stylus slots `variable`, `mixin` and `style` accept `.push(path)`.
+The layout renders optional widgets directly. Enable `widgets.titleTyping`,
+`widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's
+theme config. The wheel trigger uses the Pagefind toolbar. Set
+`widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
+These widgets are disabled by default.
 
 ## 公告
 **[ShokaX Astro 已初步达到生产稳定](https://github.com/theme-shoka-x/astro-blog-shokax/discussions/11)**

@@ -3,10 +3,10 @@
 //- ==========================
 //- CSS / JS
 //- ==========================
-link(rel="stylesheet", href=url_for('/css/track.css'))
+!= _css('track.css')
 if !page.landingOnly
-  link(rel="stylesheet", href=url_for('/css/post.css'))
-script(src=url_for('/js/track.js'))
+  != _css('post.css')
+script(src=url_for(theme.statics + theme.js + '/track.js') data-post-css=url_for(theme.statics + theme.css + '/post.css'))
 
 //- ==========================
 //- 所有 Mixin
@@ -126,22 +126,6 @@ div(class="osu-container" id="osuContainer")
 script.
   (function(){
     document.addEventListener('DOMContentLoaded', function(){
-      // --------------------------
-      // 1. 导航栏按钮
-      // --------------------------
-      const rightNav = document.getElementById('rightNav');
-      if (rightNav) {
-        const searchItem = rightNav.querySelector('.item.search');
-        if (searchItem) {
-          const wheelItem = document.createElement('li');
-          wheelItem.className = 'item wheel';
-          const icon = document.createElement('i');
-          icon.className = 'ic i-list-alt';
-          wheelItem.appendChild(icon);
-          searchItem.insertAdjacentElement('afterend', wheelItem);
-        }
-      }
-
       // --------------------------
       // 2. 动画函数
       // --------------------------

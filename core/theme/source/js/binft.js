@@ -1,4 +1,4 @@
-function binft(targetElement, content, onNearEnd) {
+function binft(targetElement, content, { delay = 75, onNearEnd } = {}) {
   function randomColor() {
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -42,7 +42,6 @@ function binft(targetElement, content, onNearEnd) {
 
   const prefix = "";
   const stepGap = 1;
-  const delay = 75;
   const noiseChars = 5;
   const colors = [
     "rgb(255,255,255)",

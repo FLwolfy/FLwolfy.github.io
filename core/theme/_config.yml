@@ -8,6 +8,13 @@ js: "js"
 
 open_graph:
 
+widgets:
+  titleTyping: false
+  fish: false
+  petalsImage:
+  osuWheel: false
+  postCalendar: false
+
 # 实验性特性
 experiments:
   copyrightLength: 50 # 自定义复制时显示copyright的长度

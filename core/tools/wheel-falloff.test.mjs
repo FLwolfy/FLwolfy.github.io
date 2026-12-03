@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 test('wheel cards fade symmetrically from opaque center to faint edges, including fractional slots', () => {
-  const source = readFileSync(new URL('../site/static/js/track.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const window = { addEventListener() {} };
-  const context = { window };
+  const context = { window, document: { currentScript: { dataset: {} } } };
   runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.getTrackOpacity = getTrackOpacity; })();'), context);
   const { getTrackOpacity: opacity } = window;
 
