@@ -13,6 +13,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const css = stylus("@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
+  assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.hero-landscape \{\s*animation: landscape-breathe 24s/);
 });
 
 test('the navigation uses the brand instead of a separate home item', () => {
@@ -22,13 +24,18 @@ test('the navigation uses the brand instead of a separate home item', () => {
   assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
 });
 
-test('Pages builds and deploys on push to main or manual dispatch', () => {
+test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
   const workflow = yaml.load(readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8'));
   assert.ok(workflow.on.push.branches.includes('main'));
   assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'));
+  assert.equal(workflow.on.schedule[0].cron, '23 4 * * 1');
   const steps = workflow.jobs.build.steps;
   const build = steps.findIndex(step => step.run === 'npm run build');
-  assert.ok(build >= 0);
+  const refresh = steps.findIndex(step => step.run === 'node core/tools/refresh-ridge.cjs');
+  assert.ok(refresh >= 0 && refresh < build);
+  assert.equal(steps[refresh].if, "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'");
+  assert.equal(steps[refresh]['continue-on-error'], true);
+  assert.equal(steps[refresh].env.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}');
   assert.ok(steps.slice(build + 1).some(step => step.with?.path === 'core/.generated/public'));
   assert.equal(workflow.jobs.deploy.needs, 'build');
 });

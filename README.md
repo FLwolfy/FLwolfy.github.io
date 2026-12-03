@@ -34,9 +34,13 @@ See the [theme README](core/theme/README.md) for drop-in setup and extension slo
 
 In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
 [Deploy Hexo to GitHub Pages](.github/workflows/pages.yml) builds and publishes
-on pushes to `main`. To deploy on demand, use
+on pushes to `main` and Mondays at 04:23 UTC. To deploy on demand, use
 **Actions → Deploy Hexo to GitHub Pages → Run workflow**, selecting `main`.
 The published URL is https://flwolfy.github.io/.
+
+Scheduled and manual runs refresh the home landscape's activity snapshot with
+GitHub's built-in token. The refresh reads only public repositories, does not
+commit data, and falls back to the committed snapshot if it fails.
 
 ## Author content
 
@@ -62,7 +66,12 @@ directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
-The landing page (`/`) is a single-screen hero. Browse posts at `/blog/`.
+The landing page (`/`) is a single-screen landscape. Five smoothed mountain
+silhouettes are drawn from interleaved buckets of public GitHub commits over
+26 UTC weeks. The horizontal axis is the hour of day (UTC). Refresh the
+snapshot locally with `node core/tools/refresh-ridge.cjs` using an authenticated
+GitHub CLI. The build itself reads the snapshot and does not use the network
+to fetch commit activity. Browse posts at `/blog/`.
 The portfolio (`/works/`) is empty until projects are added. Create a project
 at `works/<slug>/work.yml` to publish it at `/works/<slug>/`.
 See [the work schema](works/README.md) for blocks, media and layouts.

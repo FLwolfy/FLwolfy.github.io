@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { activityRows, ridgePaths } from '../content/ridge.cjs';
+
+test('ridge buckets commits by UTC hour and Monday-started week, omitting future dates', () => {
+  const { rows } = activityRows([
+    '2026-11-29T23:45:00Z', '2026-11-30T14:10:00+02:00', '2026-12-04T12:00:00Z', 'bad',
+  ], new Date('2026-12-03T00:00:00Z'));
+  assert.equal(rows.length, 26);
+  assert.equal(rows.at(-2)[23], 1);
+  assert.equal(rows.at(-1)[12], 1);
+  assert.equal(rows.flat().reduce((sum, count) => sum + count), 2);
+});
+
+test('ridge renders five smooth closed silhouettes from interleaved activity', () => {
+  const snapshot = JSON.parse(readFileSync(new URL('../site/static/_data/ridge.json', import.meta.url), 'utf8'));
+  const paths = ridgePaths(snapshot.rows);
+  assert.equal(paths.length, 5);
+  for (const [i, path] of paths.entries()) {
+    assert.match(path, /^M 0\.0 [\d.]+ C .* V 1000 H 0 Z$/);
+    assert.equal(path.match(/ C /g).length, 23);
+    assert.doesNotMatch(path, /NaN|Infinity/);
+  }
+  const inactive = ridgePaths(snapshot.rows.map(row => row.map(() => 0)));
+  assert.ok(paths.every((path, i) => path !== inactive[i]));
+  const changed = snapshot.rows.map(row => [...row]);
+  changed[5][0] += 50;
+  const updated = ridgePaths(changed);
+  assert.notEqual(paths[0], updated[0]);
+  assert.deepEqual(paths.slice(1), updated.slice(1));
+});
