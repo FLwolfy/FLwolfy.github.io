@@ -98,9 +98,11 @@
     gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
 
     const label = title.getBoundingClientRect();
-    const tint = getComputedStyle(scene).getPropertyValue('--landscape-wash').trim();
-    if (!/^#[\da-f]{6}$/i.test(tint)) return stop();
-    const color = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16) / 255);
+    const tint = getComputedStyle(scene).getPropertyValue('--landscape-glow').trim();
+    const hex = tint.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
+    const rgb = tint.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+    if (!hex && !rgb) return stop();
+    const color = (hex || rgb).slice(1).map(channel => parseInt(channel, hex ? 16 : 10) / 255);
     gl.uniform3f(gl.getUniformLocation(program, 'ink'), ...color);
     gl.uniform2f(gl.getUniformLocation(program, 'size'), canvas.width, canvas.height);
     gl.uniform2f(gl.getUniformLocation(program, 'origin'), .5,

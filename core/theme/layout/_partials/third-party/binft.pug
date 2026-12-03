@@ -28,7 +28,6 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
           }
           binft(title, title.textContent, {
             delay: 37.5,
-            noiseColor: 'color-mix(in srgb, var(--landscape-text) 65%, transparent)',
             onNearEnd: () => root.classList.add('home-intro-arriving'),
             onComplete: () => window.playLandingInk?.(document.getElementById('imgs'), title)
           });

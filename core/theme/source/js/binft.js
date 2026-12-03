@@ -1,4 +1,4 @@
-function binft(targetElement, content, { delay = 75, noiseColor, onNearEnd, onComplete } = {}) {
+function binft(targetElement, content, { delay = 75, onNearEnd, onComplete } = {}) {
   function randomColor() {
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -10,7 +10,7 @@ function binft(targetElement, content, { delay = 75, noiseColor, onNearEnd, onCo
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.textContent = randomChar();
-      span.style.color = noiseColor ?? randomColor();
+      span.style.color = randomColor();
       frag.appendChild(span);
     }
     return frag;

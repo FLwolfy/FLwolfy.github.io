@@ -35,10 +35,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     overflow: clip;
   }
 
-  body {
-    background: var(--landscape-sky);
-  }
-
   #container {
     height: $viewport-height-100;
     height: $dynamic-viewport-height-100;
@@ -48,20 +44,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     flex: 1 1 auto;
     height: auto;
     min-height: 0;
-    color: var(--landscape-text);
-    text-shadow: none;
-  }
-
-  #nav {
-    &.show {
-      background: var(--landscape-sky);
-      color: var(--landscape-text);
-    }
-
-    .line {
-      background: var(--landscape-text);
-      box-shadow: none;
-    }
   }
 
   #brand {
@@ -130,18 +112,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
   .waves {
     display: block;
     margin: 0;
-  }
-
-  .parallax > use {
-    fill: var(--landscape-water);
-
-    &:nth-child(1) { fill-opacity: .7; }
-    &:nth-child(2) { fill-opacity: .5; }
-    &:nth-child(3) { fill-opacity: .3; }
-  }
-
-  #jsi-flying-fish-container {
-    color: unquote('color-mix(in srgb, var(--landscape-water) 70%, transparent)');
   }
 
   .hero-ink {
