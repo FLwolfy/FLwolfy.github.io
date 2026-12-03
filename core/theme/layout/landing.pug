@@ -2,20 +2,32 @@ extends _partials/layout.pug
 
 block head
     != _css('post.css')
-    if theme.widgets.titleTyping
+    if page.mountains.some(mountain => mountain.activity)
+        script(src=url_for(theme.statics + theme.js + '/landing-ridge.js') defer)
+    if theme.widgets.titleTyping && page.home.intro.ink
         script(src=url_for(theme.statics + theme.js + '/vendor/aquainkgl/renderer.js') defer)
         script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
 
 block header
-    - var homeName = alternate || title
-    h1.home-title(itemprop="name headline" aria-label=homeName data-label=homeName)
+    - var homeName = page.home.title
+    - var ink = page.home.intro.ink
+    h1.home-title(itemprop="name headline" aria-label=homeName data-label=homeName data-typing-delay=page.home.intro.typingDelay data-ink-jets=ink && ink.jets data-ink-brightness=ink && ink.darkBrightness)
         span.home-title-text(aria-hidden="true")= homeName
 
 block hero
-    svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
-        each mountain in page.mountains
-            g.mountain-layer
-                path.mountain-body(d=mountain.body)
-                path.mountain-ridge(d=mountain.edge vector-effect="non-scaling-stroke")
+    - var background = page.home.background
+    if background
+        .hero-backdrop(aria-hidden="true" style=`opacity: var(--hero-backdrop-opacity, 0); --hero-backdrop-light: url("${url_for('/home/' + background.light)}"); --hero-backdrop-dark: url("${url_for('/home/' + background.dark)}")`)
+    if page.mountains.length
+        svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
+            each mountain in page.mountains
+                g.mountain-layer(data-activity=mountain.activity && JSON.stringify(mountain.activity))
+                    path.mountain-body(d=mountain.body)
+                    path.mountain-ridge(d=mountain.edge vector-effect="non-scaling-stroke")
+    if page.mountains.some(mountain => mountain.activity)
+        .ridge-tooltip(aria-hidden="true" data-total=__('ridge.total', '%s') data-hour=__('ridge.hour', '%s', '%s', '%s') data-weeks=__('ridge.weeks', '%s', '%s', '%s'))
+            strong.ridge-tooltip-hour
+            span.ridge-tooltip-total
+            span.ridge-tooltip-weeks
 
 block belowHero

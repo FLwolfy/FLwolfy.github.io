@@ -11,6 +11,7 @@ or separate theme build are required.
 | `core/content/` | Content loading, validation and staging for Hexo |
 | `core/tools/` | Build, preview, lint, tests and other tooling |
 | `blog/` | One Markdown post and its own assets per folder |
+| `home/` | Homepage title, appearance settings, backgrounds and activity data |
 | `works/` | Portfolio authoring directory |
 
 ## Build and preview
@@ -66,6 +67,8 @@ directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
+Edit [home/home.yml](home/home.yml) and [home/assets/](home/assets/) to change the
+landing title, backdrops or animation settings; see the [homepage guide](home/README.md).
 The landing page (`/`) is a single-screen landscape. Five smoothed mountain
 silhouettes are drawn from interleaved buckets of public GitHub commits over
 26 UTC weeks. The horizontal axis is the hour of day (UTC). Refresh the

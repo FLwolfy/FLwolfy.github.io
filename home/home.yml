@@ -1,0 +1,12 @@
+title: Wolfiora
+github: FLwolfy
+background:
+  light: assets/card-light.svg
+  dark: assets/card-dark.svg
+mountains: true
+fish: true
+intro:
+  typingDelay: 75
+  ink:
+    jets: 10
+    darkBrightness: 0.62

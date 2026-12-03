@@ -1,6 +1,5 @@
 (() => {
   const STEP = 1 / 30;
-  const JETS = 10;
   const DURATION = 5;
 
   function channels(value) {
@@ -32,6 +31,8 @@
     if (!fluid) return;
 
     const label = title.parentElement.getBoundingClientRect();
+    const jets = Number(title.parentElement.dataset?.inkJets ?? 10);
+    const brightness = title.parentElement.dataset?.inkBrightness ?? 1;
     const centerX = (label.left + label.width / 2 - bounds.left) / bounds.width;
     const centerY = 1 - (label.top + label.height / 2 - bounds.top) / bounds.height;
     const unit = Math.min(bounds.width, bounds.height);
@@ -51,13 +52,14 @@
     canvas.className = 'hero-ink';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.opacity = 0;
+    canvas.style.setProperty('--landing-ink-brightness', brightness);
     scene.appendChild(canvas);
     canvas.addEventListener('webglcontextlost', stop);
     window.addEventListener('pagehide', stop);
     motion.addEventListener('change', stop);
 
     function jet(index) {
-      const angle = rotation + index * Math.PI * 2 / JETS;
+      const angle = rotation + index * Math.PI * 2 / jets;
       const x = Math.cos(angle), y = Math.sin(angle);
       const speed = 560 + Math.random() * 350;
       const shade = Math.random();
@@ -79,7 +81,7 @@
         while (elapsed + 1e-7 >= STEP) {
           if (tick * STEP >= DURATION) return stop();
           if (tick === 0) {
-            for (let i = 0; i < JETS; i++) jet(i);
+            for (let i = 0; i < jets; i++) jet(i);
           }
           fluid.step(STEP);
           tick++;

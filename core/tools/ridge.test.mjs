@@ -14,7 +14,7 @@ test('ridge buckets commits by UTC hour and Monday-started week, omitting future
 });
 
 test('ridge renders five smooth closed silhouettes from interleaved activity', () => {
-  const snapshot = JSON.parse(readFileSync(new URL('../site/static/_data/ridge.json', import.meta.url), 'utf8'));
+  const snapshot = JSON.parse(readFileSync(new URL('../../home/ridge.json', import.meta.url), 'utf8'));
   const paths = ridgePaths(snapshot.rows);
   assert.equal(paths.length, 5);
   const crests = [];
@@ -41,4 +41,20 @@ test('ridge renders five smooth closed silhouettes from interleaved activity', (
   const updated = ridgePaths(changed);
   assert.notEqual(paths[0].body, updated[0].body);
   assert.deepEqual(paths.slice(1), updated.slice(1));
+});
+
+test('ridge hover data preserves unsmoothed hourly counts and interleaved week starts', () => {
+  const rows = Array.from({ length: 7 }, () => Array(24).fill(0));
+  rows[0][3] = 2;
+  rows[5][3] = 1;
+  rows[5][18] = 4;
+  rows[6][3] = 5;
+  const [{ activity: first }, { activity: second }] = ridgePaths(rows, '2026-06-08');
+  const expected = Array(24).fill(0);
+  expected[3] = 3;
+  expected[18] = 4;
+  assert.deepEqual(first, { counts: expected, firstWeek: '2026-06-08', lastWeek: '2026-07-13', stride: 5 });
+  assert.equal(second.counts[3], 5);
+  assert.equal(second.firstWeek, '2026-06-15');
+  assert.equal(second.lastWeek, '2026-07-20');
 });

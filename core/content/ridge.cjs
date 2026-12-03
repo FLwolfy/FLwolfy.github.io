@@ -42,7 +42,7 @@ function silhouette(heights) {
   return { body: `${edge} V 1000 H 0 Z`, edge };
 }
 
-function ridgePaths(rows) {
+function ridgePaths(rows, since) {
   const bands = LAYERS.map(() => Array(24).fill(0));
   rows.forEach((row, week) => {
     const band = bands[week % bands.length];
@@ -64,7 +64,19 @@ function ridgePaths(rows) {
   return curves.map((curve, layer) => {
     const [baseline, height] = LAYERS[layer];
     const peak = Math.max(...curve);
-    return silhouette(curve.map(count => baseline - (peak ? height * (count / peak) ** .8 : 0)));
+    const paths = silhouette(curve.map(count => baseline - (peak ? height * (count / peak) ** .8 : 0)));
+    if (!since || layer >= rows.length) return paths;
+    const date = week => new Date(Date.parse(since) + week * WEEK).toISOString().slice(0, 10);
+    const lastWeek = layer + Math.floor((rows.length - 1 - layer) / bands.length) * bands.length;
+    return {
+      ...paths,
+      activity: {
+        counts: bands[layer],
+        firstWeek: date(layer),
+        lastWeek: date(lastWeek),
+        stride: bands.length,
+      },
+    };
   });
 }
 

@@ -1,7 +1,7 @@
 # FLwolfy site agent instructions
 
-This is a Hexo 7 site. Keep implementation in `core/`, content in `blog/`,
-and `works/`, and never edit `core/.generated/`.
+This is a Hexo 7 site. Keep implementation in `core/`, content in `home/`,
+`blog/` and `works/`, and never edit `core/.generated/`.
 
 Read [the rulebook](.agents/rulebook/README.md) before editing. Run
 `npm run rules -- --paths <paths> --tags <tags>` and read every selected rule.
@@ -12,6 +12,7 @@ Route changing scope again. The rules own requirements; skills own workflow;
 | --- | --- |
 | Create a Markdown post | [add-post](.agents/skills/add-post/SKILL.md) |
 | Add a portfolio entry | [add-work](.agents/skills/add-work/SKILL.md) |
+| Edit the homepage | [edit-home](.agents/skills/edit-home/SKILL.md) |
 | Edit the content of an existing page | [edit-page](.agents/skills/edit-page/SKILL.md) |
 | Add a standalone page | [add-page](.agents/skills/add-page/SKILL.md) |
 | Change theme tokens, component styles, or layout grid | [theme-styles](.agents/skills/theme-styles/SKILL.md) |

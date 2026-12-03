@@ -103,4 +103,49 @@ function readWorks(root) {
     .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name));
 }
 
-module.exports = { readYaml, readWorks };
+function readHome(root) {
+  const file = 'home/home.yml';
+  const { fail, text, asset } = validator(root, file);
+  const home = readYaml(root, file);
+  const boolean = (value, field) => {
+    if (typeof value !== 'boolean') fail(field, 'must be true or false');
+  };
+  text(home?.title, 'title');
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(home.github ?? '')) {
+    fail('github', 'must be a GitHub username');
+  }
+  if (home.background !== false) {
+    for (const mode of ['light', 'dark']) asset(home.background?.[mode], 'background.' + mode, 'svg|avif|webp|png|jpe?g');
+  }
+  boolean(home.mountains, 'mountains');
+  boolean(home.fish, 'fish');
+  const delay = home.intro?.typingDelay;
+  if (!Number.isInteger(delay) || delay < 0 || delay > 300) fail('intro.typingDelay', 'must be an integer from 0 to 300');
+  const ink = home.intro.ink;
+  if (ink !== false) {
+    if (!Number.isInteger(ink?.jets) || ink.jets < 1 || ink.jets > 24) fail('intro.ink.jets', 'must be an integer from 1 to 24');
+    if (typeof ink.darkBrightness !== 'number' || !(ink.darkBrightness >= 0 && ink.darkBrightness <= 1)) {
+      fail('intro.ink.darkBrightness', 'must be a number between 0 and 1');
+    }
+  }
+  return home;
+}
+
+function readRidge(root) {
+  const file = 'home/ridge.json';
+  const { fail } = validator(root, file);
+  let ridge;
+  try { ridge = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); }
+  catch (error) { throw new Error(`${file}: ${error.message}`, { cause: error }); }
+  const date = new Date(ridge?.since);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ridge?.since) || date.getUTCDay() !== 1 || date.toISOString().slice(0, 10) !== ridge.since) {
+    fail('since', 'must be a Monday in YYYY-MM-DD format (UTC)');
+  }
+  if (!Array.isArray(ridge.rows) || ridge.rows.length !== 26 || !ridge.rows.every(row =>
+    Array.isArray(row) && row.length === 24 && row.every(value => Number.isSafeInteger(value) && value >= 0))) {
+    fail('rows', 'must have 26 weeks of 24 nonnegative integer counts');
+  }
+  return ridge;
+}
+
+module.exports = { readYaml, readWorks, readHome, readRidge };

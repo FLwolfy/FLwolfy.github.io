@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishedAssetPath, readPosts } from '../content/posts.js';
 import { createTaxonomy, autoTagSlug } from '../content/taxonomy.js';
-import { readWorks, readYaml } from '../content/personal.js';
+import { readWorks, readYaml, readHome, readRidge } from '../content/personal.js';
 
 const tree = {
   categories: [{ name: '编程', slug: 'code', children: [{ name: '前端', slug: 'frontend' }] }],
@@ -37,6 +37,25 @@ test('the authoring tree contains both migrated posts and drafts and valid works
   assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'blog/infinite-wheel');
   assert.ok(posts.some(post => post.draft));
   assert.ok(Array.isArray(readWorks(root)));
+  assert.ok(readHome(root).title);
+  assert.equal(readRidge(root).rows.length, 26);
+});
+
+test('homepage settings validate assets, intro options and activity data', t => {
+  const root = mkdtempSync(join(tmpdir(), 'home-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'home'));
+  const write = (name, data) => writeFileSync(join(root, 'home', name), JSON.stringify(data));
+  const home = { title: 'Example', github: 'example', background: false, mountains: false, fish: false,
+    intro: { typingDelay: 0, ink: false } };
+  write('home.yml', home);
+  assert.deepEqual(readHome(root), home);
+  write('home.yml', { ...home, background: { light: 'assets/missing.svg', dark: 'assets/missing.svg' } });
+  assert.throws(() => readHome(root), /home\/home.yml: background.light does not exist/);
+  write('home.yml', { ...home, intro: { typingDelay: 75, ink: { jets: 0, darkBrightness: .62 } } });
+  assert.throws(() => readHome(root), /home\/home.yml: intro.ink.jets must be an integer/);
+  write('ridge.json', { since: '2026-06-08', rows: [[-1]] });
+  assert.throws(() => readRidge(root), /home\/ridge.json: rows must have 26 weeks/);
 });
 
 test('portfolio supports an empty collection and validates work block variants and media', t => {

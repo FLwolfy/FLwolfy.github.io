@@ -1,4 +1,8 @@
 name: English
+ridge:
+  hour: '%s:00–%s:59 UTC · Commits: %s'
+  total: 'Commits in this layer: %s'
+  weeks: 'Week starts: %s – %s (every %s weeks)'
 works:
   empty: No projects yet.
 

@@ -2,8 +2,10 @@ const { execFileSync } = require('node:child_process');
 const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { activityRows } = require('../content/ridge.cjs');
+const { readHome } = require('../content/personal');
 
-const user = 'FLwolfy';
+const root = join(__dirname, '../..');
+const { github: user } = readHome(root);
 const now = new Date();
 const since = activityRows([], now).since;
 const api = endpoint => JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', endpoint], {
@@ -19,5 +21,5 @@ for (const repo of repos) {
   for (const { sha, commit } of api(endpoint)) commits.set(sha, commit.author.date);
 }
 const activity = activityRows([...commits.values()], now);
-writeFileSync(join(__dirname, '../site/static/_data/ridge.json'), JSON.stringify(activity) + '\n');
+writeFileSync(join(root, 'home/ridge.json'), JSON.stringify(activity) + '\n');
 console.log(`Wrote ${activity.rows.length} UTC weeks from ${commits.size} public commits across ${repos.length} public repositories.`);

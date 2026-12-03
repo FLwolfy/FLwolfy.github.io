@@ -12,6 +12,8 @@ function personalPages({ works }) {
 }
 
 hexo.extend.generator.register('personal', async ({ data }) => {
+  const { ridge, ...home } = data.home;
+  const mountains = ridge ? ridgePaths(ridge.rows, ridge.since) : [];
   const pages = personalPages(data);
   return Promise.all(pages.map(async ({ path, layout, work, title, description }) => {
     if (work) {
@@ -24,7 +26,7 @@ hexo.extend.generator.register('personal', async ({ data }) => {
       path, layout,
       data: {
         title, description, work, sidebar: false,
-        ...(layout === 'landing' && { landingOnly: true, mountains: ridgePaths(data.ridge.rows) }),
+        ...(layout === 'landing' && { title: home.title, landingOnly: true, home, mountains }),
       },
     };
   }));

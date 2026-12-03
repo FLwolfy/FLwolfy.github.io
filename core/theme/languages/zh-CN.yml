@@ -1,5 +1,9 @@
 ---
 name: 简体中文
+ridge:
+  hour: '%s:00–%s:59 UTC · %s 次提交'
+  total: '这一层共 %s 次提交'
+  weeks: '周起始日：%s 至 %s（每 %s 周取一周）'
 works:
   empty: 暂无作品。
 favicon:

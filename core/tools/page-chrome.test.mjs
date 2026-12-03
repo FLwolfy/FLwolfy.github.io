@@ -10,17 +10,24 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
-  assert.match(landing, /if theme\.widgets\.titleTyping\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
+  assert.match(landing, /if theme\.widgets\.titleTyping && page\.home\.intro\.ink\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.doesNotMatch(landing, /\bsubtitle\b/);
   assert.match(landing, /^block belowHero\s*$/m);
+  assert.match(landing, /data-activity=mountain\.activity/);
+  assert.match(landing, /hero-backdrop.*opacity: var\(--hero-backdrop-opacity, 0\).*--hero-backdrop-light.*--hero-backdrop-dark/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
+  assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
+  assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-backdrop \{\s*background-image: var\(--hero-backdrop-dark\);/);
+  assert.match(css, /\.landing-only\.home-intro:not\(\.home-intro-complete\) \.hero-backdrop \{\s*--hero-backdrop-opacity: 0;/);
+  const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
+  assert.match(typing, /onComplete: \(\) => \{\s*root.classList.add\('home-intro-complete'\)/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.landing-only\.home-intro:not\(\.home-intro-arriving\)[^{}]*\{\s*visibility: hidden;/);
   assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
@@ -30,6 +37,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.mountain-body \{\s*pointer-events: fill;/);
   assert.match(css, /\.mountain-layer:hover > \.mountain-ridge \{\s*opacity: 1;/);
+  assert.match(css, /#imgs:has\(\.mountain-layer:hover\) \.ridge-tooltip\[data-visible\] \{\s*opacity: 1;/);
 });
 
 test('the typing effect signals the entrance before the last two characters settle', () => {
@@ -43,13 +51,12 @@ test('the typing effect signals the entrance before the last two characters sett
   const title = { textContent: 'Wolfiora', appendChild() {} };
   const entrances = [];
   effect(title, title.textContent, {
-    delay: 37.5,
     onNearEnd: () => entrances.push(['arrival', title.textContent]),
     onComplete: () => entrances.push(['ink', title.textContent]),
   });
   while (frames.length) {
     const [frame, delay] = frames.shift();
-    assert.equal(delay, 37.5);
+    assert.equal(delay, 75);
     frame();
   }
 
@@ -79,14 +86,14 @@ test('landing ink keeps the plain mountain entrance when motion or WebGL is unav
 
 test('landing ink fires simultaneous, evenly spaced jets with a random rotation and varied shades', () => {
   const source = readFileSync(new URL('../theme/source/js/landing-ink.js', import.meta.url), 'utf8');
-  function simulate(hz, rotation = .37) {
+  function simulate(hz, rotation = .37, jetCount = 10) {
     const callbacks = new Map();
     const events = () => ({
       addEventListener: (type, fn) => callbacks.set(type, fn),
       removeEventListener: type => callbacks.delete(type),
     });
     let removed = false, disposed = false, draw, randomCalls = 0;
-    const canvas = { ...events(), style: {}, setAttribute() {}, remove: () => { removed = true; } };
+    const canvas = { ...events(), style: { setProperty: (key, val) => { canvas.style[key] = val; } }, setAttribute() {}, remove: () => { removed = true; } };
     const document = { createElement: () => canvas };
     const dye = [], steps = [];
     const fluid = {
@@ -107,11 +114,15 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
       getBoundingClientRect: () => ({ left: 10, top: 20, width: 1000, height: 600 }),
       appendChild: node => assert.equal(node, canvas),
     };
-    const title = { parentElement: { getBoundingClientRect: () => ({ left: 300, top: 210, width: 220, height: 100 }) } };
+    const title = { parentElement: {
+      dataset: { inkJets: String(jetCount), inkBrightness: '0.62' },
+      getBoundingClientRect: () => ({ left: 300, top: 210, width: 220, height: 100 }),
+    } };
     window.playLandingInk(scene, title);
     assert.deepEqual([...callbacks.keys()].sort(), ['change', 'pagehide', 'webglcontextlost']);
     draw(0);
-    assert.equal(dye.length, 10);
+    assert.equal(dye.length, jetCount);
+    assert.equal(canvas.style['--landing-ink-brightness'], '0.62');
     assert.equal(steps.length, 1);
     let frame = 1;
     while (draw && frame <= 6 * hz) draw(frame++ * 1000 / hz);
@@ -122,6 +133,7 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
   }
 
   const baseline = simulate(60);
+  assert.equal(simulate(60, .37, 6).dye.length, 6);
   assert.deepEqual(simulate(30), baseline);
   assert.deepEqual(simulate(144), baseline);
   assert.equal(baseline.steps.length, 150);

@@ -1,5 +1,9 @@
 ---
 name: 日本語
+ridge:
+  hour: '%s:00–%s:59 UTC · コミット %s 件'
+  total: 'この層のコミット：%s 件'
+  weeks: '週の開始日：%s ～ %s（%s 週ごと）'
 favicon:
   show: （●´3｀●）やれやれだぜ
   hide: (´Д｀)大変だ！
