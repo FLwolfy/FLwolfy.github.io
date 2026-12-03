@@ -20,7 +20,7 @@ export const cardActive = () => {
     io.observe(article)
   })
 
-  document.querySelector('.index.wrap .item:first-child').classList.add('show')
+  document.querySelector('.index.wrap .item:first-child')?.classList.add('show')
 
   document.querySelectorAll('.cards .item').forEach((element) => {
     ['mouseenter', 'touchstart'].forEach((item) => {

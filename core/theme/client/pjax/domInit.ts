@@ -6,7 +6,7 @@ import {
   quickBtn, setBackToTop, setShowContents, setToolBtn,
   showContents,
   siteHeader,
-  siteNav,
+  siteNav, sideBar,
   toolBtn
 } from '../globals/globalVars'
 import { Loader } from '../globals/thirdparty'
@@ -19,11 +19,21 @@ export default function domInit () {
   sidebarMenuInit()
 
   loadCat.addEventListener('click', Loader.vanish)
-  menuToggle.addEventListener('click', sideBarToggleHandle)
-  document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
-
-  quickBtn.querySelector('.down').addEventListener('click', goToBottomHandle)
-  quickBtn.querySelector('.up').addEventListener('click', backToTopHandle)
+  if (sideBar) {
+    menuToggle.addEventListener('click', sideBarToggleHandle)
+    document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
+    quickBtn.querySelector('.down').addEventListener('click', goToBottomHandle)
+    quickBtn.querySelector('.up').addEventListener('click', backToTopHandle)
+  } else {
+    menuToggle.addEventListener('click', () => {
+      menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'))
+    })
+    siteNav.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return
+      menuToggle.setAttribute('aria-expanded', 'false')
+      ;(menuToggle as HTMLElement).focus()
+    })
+  }
 
   // ==============================
   // 背景图视差滚动
@@ -153,7 +163,8 @@ export default function domInit () {
   setShowContents(toolBtn.querySelector('.contents'))
 
   backToTop.addEventListener('click', backToTopHandle)
-  showContents.addEventListener('click', sideBarToggleHandle)
+  if (sideBar) showContents.addEventListener('click', sideBarToggleHandle)
+  else showContents.remove()
 
   // ==============================
   // 视口观察器

@@ -6,6 +6,7 @@ import { pageScroll, transition } from '../library/anime'
 import { getHeight, setDisplay } from '../library/proto'
 
 export const sideBarToggleHandle = (event:Event, force?:number) => {
+  if (!sideBar) return
   if (sideBar.classList.contains('on')) {
     sideBar.classList.remove('on')
     menuToggle.classList.remove('close')
@@ -31,6 +32,7 @@ export const sideBarToggleHandle = (event:Event, force?:number) => {
 }
 
 export const sideBarTab = () => {
+  if (!sideBar) return
   const sideBarInner = sideBar.querySelector('.inner')
 
   if (sideBar.querySelector('.tab')) {
@@ -98,6 +100,7 @@ export const sideBarTab = () => {
 }
 
 export const sidebarTOC = () => {
+  if (!sideBar) return
   const activateNavByIndex = (index:number): void => {
     const target = navItems[index]
 

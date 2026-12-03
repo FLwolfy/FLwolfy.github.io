@@ -1,8 +1,7 @@
-function personalPages({ cv, works }) {
+function personalPages({ works }) {
   return [
-    { path: 'index.html', layout: 'landing', title: cv.name, description: cv.intro },
-    { path: 'cv/index.html', layout: 'cv', title: 'CV', description: cv.headline },
-    { path: 'works/index.html', layout: 'works', title: 'Works', description: 'Selected software and game development projects.' },
+    { path: 'index.html', layout: 'landing', description: hexo.config.description },
+    { path: 'works/index.html', layout: 'works' },
     ...works.map(work => ({
       path: `works/${work.slug}/index.html`, layout: 'work', title: work.title,
       description: work.summary, work
@@ -10,7 +9,7 @@ function personalPages({ cv, works }) {
   ];
 }
 
-hexo.extend.generator.register('personal', async ({ data }) => {
+hexo.extend.generator.register('personal', async ({ data, posts }) => {
   const pages = personalPages(data);
   return Promise.all(pages.map(async ({ path, layout, work, title, description }) => {
     if (work) {
@@ -19,7 +18,10 @@ hexo.extend.generator.register('personal', async ({ data }) => {
       }));
       work = { ...work, blocks };
     }
-    return { path, layout, data: { title, description, work, language: 'en', shell: 'focused' } };
+    return {
+      path, layout,
+      data: { title, description, work, sidebar: false, ...(layout === 'landing' && { posts: posts.sort('-date').limit(3) }) },
+    };
   }));
 });
 

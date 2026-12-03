@@ -1,6 +1,5 @@
 //- binft.pug
-//- 只有在主页才启用 binft
-- if (page.__index && page.current === 1)
+if (page.__index && page.current === 1) || page.path === 'index.html' || page.path === 'works/index.html'
   script(src=url_for('/js/binft.js'))
   script.
     (function(){

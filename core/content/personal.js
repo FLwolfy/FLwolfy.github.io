@@ -54,7 +54,6 @@ function readWork(root, slug) {
   for (const field of ['title', 'summary', 'role', 'motif']) text(work?.[field], field);
   if (!['editorial', 'exhibit'].includes(work.layout)) fail('layout', 'must be editorial or exhibit');
   if (!accents.includes(work.accent)) fail('accent', 'must be plum, rose or aqua');
-  if (work.featured != null && typeof work.featured !== 'boolean') fail('featured', 'must be a boolean');
   if (work.cover != null) image(work.cover, 'cover');
   list(work.tags, 'tags', text, 1);
   if (new Set(work.tags).size !== work.tags.length) fail('tags', 'must not repeat');
@@ -99,27 +98,9 @@ function readWork(root, slug) {
   return { ...work, slug };
 }
 
-function readPersonal(root) {
-  const cvFile = 'cv/cv.yml';
-  const cv = readYaml(root, cvFile);
-  const { fail, text, list, link, image } = validator(root, cvFile);
-  for (const field of ['name', 'headline', 'intro']) text(cv?.[field], field);
-  if (cv.photo != null) image(cv.photo, 'photo');
-  list(cv.links ?? [], 'links', link);
-  list(cv.skills ?? [], 'skills', text);
-  for (const section of ['experience', 'education']) {
-    list(cv[section] ?? [], section, (item, field) => {
-      for (const key of ['title', 'organization']) text(item?.[key], field + '.' + key);
-      if (item.period != null) text(item.period, field + '.period');
-      list(item.highlights ?? [], field + '.highlights', text);
-    });
-  }
-  const works = fs.readdirSync(path.join(root, 'works'), { withFileTypes: true })
+function readWorks(root) {
+  return fs.readdirSync(path.join(root, 'works'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name));
-  list(cv.selectedWorks ?? [], 'selectedWorks', (slug, field) => {
-    if (!works.some(work => work.slug === slug)) fail(field, 'must reference an existing work');
-  });
-  return { cv, works };
 }
 
-module.exports = { readYaml, readPersonal };
+module.exports = { readYaml, readWorks };

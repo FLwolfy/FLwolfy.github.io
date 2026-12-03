@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishedAssetPath, readPosts } from '../content/posts.js';
 import { createTaxonomy, autoTagSlug } from '../content/taxonomy.js';
-import { readPersonal, readYaml } from '../content/personal.js';
+import { readWorks, readYaml } from '../content/personal.js';
 
 const tree = {
   categories: [{ name: '编程', slug: 'code', children: [{ name: '前端', slug: 'frontend' }] }],
@@ -31,33 +31,28 @@ test('post media uses the post URL and cannot escape the per-post asset folder',
   assert.throws(() => publishedAssetPath('example', 'assets/%2e%2e/private.webp'), /asset escapes its folder/);
 });
 
-test('the authoring tree contains both migrated posts and drafts and has valid personal data', () => {
+test('the authoring tree contains both migrated posts and drafts and valid works data', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const posts = readPosts(root, createTaxonomy(readYaml(root, 'blog/taxonomy.yml')));
   assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'blog/infinite-wheel');
   assert.ok(posts.some(post => post.draft));
-  assert.ok(readPersonal(root).cv.name);
+  assert.ok(Array.isArray(readWorks(root)));
 });
 
-test('personal content validates references, block variants and media before publishing', t => {
+test('portfolio supports an empty collection and validates work block variants and media', t => {
   const root = mkdtempSync(join(tmpdir(), 'personal-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, 'cv'));
+  mkdirSync(join(root, 'works'));
+  assert.deepEqual(readWorks(root), []);
   mkdirSync(join(root, 'works/sample/assets'), { recursive: true });
   const write = (file, data) => writeFileSync(join(root, file), JSON.stringify(data));
-  const cv = { name: 'Name', headline: 'Headline', intro: 'Intro', selectedWorks: ['sample'] };
   const work = { title: 'Title', summary: 'Summary', role: 'Role', motif: 'Motif', tags: ['Graphics'], layout: 'exhibit', accent: 'rose',
     blocks: [{ type: 'hero', src: 'assets/cover.webp', alt: 'A cover' }] };
-  write('cv/cv.yml', cv);
   write('works/sample/work.yml', work);
-  assert.throws(() => readPersonal(root), /works\/sample\/work.yml: blocks\[0\].src does not exist/);
+  assert.throws(() => readWorks(root), /works\/sample\/work.yml: blocks\[0\].src does not exist/);
   write('works/sample/assets/cover.webp', 'fixture');
-  assert.equal(readPersonal(root).works[0].slug, 'sample');
+  assert.equal(readWorks(root)[0].slug, 'sample');
   work.blocks[0].variant = 'wrong';
   write('works/sample/work.yml', work);
-  assert.throws(() => readPersonal(root), /blocks\[0\].variant is unsupported/);
-  work.blocks[0].variant = 'framed';
-  write('works/sample/work.yml', work);
-  write('cv/cv.yml', { ...cv, selectedWorks: ['missing'] });
-  assert.throws(() => readPersonal(root), /cv\/cv.yml: selectedWorks\[0\] must reference an existing work/);
+  assert.throws(() => readWorks(root), /blocks\[0\].variant is unsupported/);
 });

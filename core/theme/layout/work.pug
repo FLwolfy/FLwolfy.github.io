@@ -1,14 +1,22 @@
-extends _partials/focused.pug
-include _mixin/personal.pug
+extends index.pug
 
-block content
+mixin workFigure(image)
+    figure
+        img(src=image.src alt=image.alt loading="lazy" decoding="async")
+        if image.caption
+            figcaption= image.caption
+
+block indexContent
     - const work = page.work
-    article.personal-page.work-page(data-pagefind-body lang="en" class=['accent-' + work.accent, 'layout-' + work.layout])
-        a.personal-back(href=url_for('/works/')) ← All works
-        +personalTitle(work.role, work.title, work.summary)
-        +workTags(work.tags)
+    article.post.block(data-pagefind-body)
+      .md
+        p
+            a(href=url_for('/works/'))= __('menu.works')
+        p= work.role
+        p= work.summary
+        p= work.tags.join(' · ')
         each block in work.blocks
-            section.work-block(class=['block-' + block.type, block.variant || ''])
+            section
                 case block.type
                     when 'hero'
                         if block.title
@@ -16,11 +24,11 @@ block content
                         if block.src
                             +workFigure(block)
                         else
-                            figure.work-figure
-                                +workArt(work)
+                            figure
+                                p= work.motif
                                 figcaption= block.caption
                     when 'split'
-                        .work-split-copy
+                        div
                             h2= block.title
                             p= block.text
                         +workFigure(block.media)
@@ -28,9 +36,8 @@ block content
                     when 'compare'
                         if block.title
                             h2= block.title
-                        .work-gallery
-                            each image in block.items
-                                +workFigure(image)
+                        each image in block.items
+                            +workFigure(image)
                     when 'video'
                         h2= block.title
                         video(controls preload="metadata" poster=block.poster aria-label=block.title)
@@ -41,10 +48,18 @@ block content
                         if block.title
                             h2= block.title
                         if block.html != null
-                            .work-notes!= block.html
+                            div!= block.html
                         else
                             p= block.text
                     when 'links'
                         if block.title
                             h2= block.title
-                        +personalLinks(block.items)
+                        ul
+                            each item in block.items
+                                li
+                                    a(href=item.href)= item.label
+
+block head
+    != _css('post.css')
+
+block indexPagination

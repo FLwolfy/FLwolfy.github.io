@@ -1,39 +1,7 @@
-extends _partials/focused.pug
-include _mixin/personal.pug
+extends index.pug
 
-block content
-    - const profile = site.data.cv
-    - const featured = site.data.works.filter(work => work.featured).slice(0, 3)
-    .personal-page.landing-page(data-pagefind-body)
-        section.personal-hero
-            .personal-hero-copy
-                +personalTitle('Portfolio · FLwolfy', profile.name, profile.headline)
-                p= profile.intro
-                +personalLinks([{label: 'View works', href: '/works/'}, {label: 'Read CV', href: '/cv/'}, {label: 'Visit the blog', href: '/blog/'}])
-            .personal-portrait
-                if profile.photo
-                    img(src=url_for('cv/' + profile.photo.src) alt=profile.photo.alt)
-                else if theme.sidebar.avatar
-                    img(src=url_for(theme.assets + '/' + theme.sidebar.avatar) alt="")
-                span FLwolfy
-        if featured.length
-            section.personal-section(aria-labelledby="featured-works")
-                .personal-section-heading
-                    h2#featured-works Featured works
-                    a(href=url_for('/works/')) All works →
-                .work-grid
-                    each work in featured
-                        +workCard(work)
-        section.personal-section(aria-labelledby="recent-writing")
-            .personal-section-heading
-                h2#recent-writing Recent writing
-                a(href=url_for(config.index_generator.path)) All posts →
-            ul.personal-writing
-                each post in site.posts.sort('-date').limit(3).toArray()
-                    li
-                        a(href=url_for(post.path) lang=post.language || config.language)= post.title
-                        time(datetime=date_xml(post.date))= date(post.date, 'YYYY-MM-DD')
-        if profile.links && profile.links.length
-            section.personal-section(aria-labelledby="find-me")
-                h2#find-me Find me
-                +personalLinks(profile.links)
+block indexContent
+    p= page.description
+    +indexPosts(page.posts, true)
+
+block indexPagination

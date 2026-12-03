@@ -11,7 +11,7 @@ or separate theme build are required.
 | `core/content/` | Content loading, validation and staging for Hexo |
 | `core/tools/` | Build, preview, lint, tests and other tooling |
 | `blog/` | One Markdown post and its own assets per folder |
-| `works/`, `cv/` | Portfolio entries and structured CV data |
+| `works/` | Portfolio authoring directory |
 
 ## Build and preview
 
@@ -54,18 +54,10 @@ directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
-The English landing page (`/`) uses the short profile in `cv/cv.yml`,
-up to three featured works, and recent blog posts. Create a project at
-`works/<slug>/work.yml` to publish it at `/works/<slug>/`. Set `featured: true`
-for the landing page and add tags to make it filterable at `/works/`.
+The landing page (`/`) shows the site description and recent blog posts.
+The portfolio (`/works/`) is empty until projects are added. Create a project
+at `works/<slug>/work.yml` to publish it at `/works/<slug>/`.
 See [the work schema](works/README.md) for blocks, media and layouts.
-
-Edit `cv/cv.yml` for `/cv/`: `name`, `headline` and `intro` are required;
-`links`, `skills`, `education`, `experience`, `selectedWorks` and `photo` are
-optional. Experience/education entries take `title`, `organization`, an
-optional `period` and a list of `highlights`. Selected works are existing
-folder slugs. Use **Print / Save PDF** for a clean A4 version. Empty
-sections stay hidden; only add information intended for public release.
 
 ## Change workflow
 

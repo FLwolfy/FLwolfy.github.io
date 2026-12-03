@@ -68,7 +68,7 @@ export const scrollHandle = () => {
   toolBtn.classList.toggle('affix', startScroll)
   // 控制侧边栏的显示隐藏，当滚动高度大于 headerHight 且侧边栏属于主网格时显示
   siteBrand.classList.toggle('affix', startScroll)
-  sideBar.classList.toggle('affix', window.scrollY > headerHight && Number(getComputedStyle(document.documentElement).getPropertyValue('--grid-sidebar-columns')) > 0)
+  sideBar?.classList.toggle('affix', window.scrollY > headerHight && Number(getComputedStyle(document.documentElement).getPropertyValue('--grid-sidebar-columns')) > 0)
   // 初始化滚动时导航栏的显示方向
   if (typeof scrollAction.y === 'undefined') {
     scrollAction.y = window.scrollY
@@ -91,7 +91,7 @@ export const scrollHandle = () => {
     backToTop.querySelector('span').innerText = scrollPercent
   }
   // 更新百分比进度条的宽度
-  if (document.getElementById('sidebar').classList.contains('affix') || document.getElementById('sidebar').classList.contains('on')) {
+  if (sideBar?.classList.contains('affix') || sideBar?.classList.contains('on')) {
     setWidth(document.querySelector('.percent'), scrollPercent)
   }
 }

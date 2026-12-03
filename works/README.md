@@ -2,8 +2,7 @@
 
 Add a work at `works/<slug>/work.yml` and put its media in `assets/`.
 The build validates each entry and publishes it at `/works/<slug>/`.
-The list and its filters use the same tags as the detail pages. No per-project
-HTML or CSS is needed.
+Tags are displayed with each project. No per-project HTML or CSS is needed.
 
 ```yaml
 title: My project
@@ -12,7 +11,6 @@ role: What I worked on
 motif: Short text for the illustrated placeholder
 layout: editorial
 accent: plum
-featured: false
 tags: [Graphics]
 cover: {src: assets/cover.webp, alt: The project in use}
 blocks:
@@ -25,8 +23,10 @@ blocks:
     markdown: notes.md
 ```
 
-Choose `editorial` or `exhibit`, and `plum`, `rose` or `aqua`. A missing
-cover uses the project motif. Blocks render in the order listed:
+The schema accepts `editorial` or `exhibit`, and `plum`, `rose` or `aqua`
+for future display options. The current theme uses the shared blog styling
+regardless of those choices or the block variants. Blocks render in the
+order listed:
 
 | Type | Fields |
 | --- | --- |

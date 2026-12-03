@@ -63,6 +63,31 @@
       box-sizing: unset;
     }
   }
+
+  .toggle[aria-controls="header-menu"] {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  +mobile() {
+    .toggle[aria-expanded="true"] + .menu > .item:not(.title) {
+      display: block;
+      position: relative;
+      top: $space-50;
+      padding: $space-8 $space-12;
+      background: var(--grey-1);
+      color: var(--text-color);
+      text-shadow: none;
+      text-align: start;
+    }
+
+    #header-menu .dropdown:focus-within .submenu {
+      display: block;
+    }
+  }
 }
 
 

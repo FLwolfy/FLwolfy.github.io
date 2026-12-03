@@ -1,4 +1,6 @@
 name: English
+works:
+  empty: No projects yet.
 
 favicon:
   show: (●´3｀●) Here we go again.
@@ -17,7 +19,6 @@ title:
 menu:
   home: Home
   works: Works
-  cv: CV
   blog: Blog
   posts: Posts
   archives: Archives

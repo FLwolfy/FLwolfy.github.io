@@ -2,11 +2,10 @@ include ../_mixin/breadcrumb.pug
 include ../_mixin/sidebar.pug
 include ../_mixin/widgets.pug
 
-- var focused = page.shell === 'focused'
-- var covers = focused ? null : _cover_index(page, 6)
+- var covers = _cover_index(page, 6)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = !focused && theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = theme.homeConfig?.coverConfig?.enableCover
 
 doctype html
 html(lang=page.language?page.language:config.language)
@@ -27,7 +26,7 @@ html(lang=page.language?page.language:config.language)
         title
             block title
                 != `${alternate ? alternate : title ? title : config.title}`
-    body(class=focused ? 'focused-shell' : null itemscope itemtype="http://schema.org/WebPage")
+    body(itemscope itemtype="http://schema.org/WebPage")
         != partial('_partials/loading.pug', {}, {cache: true})
         div(id="pagefind_mount")
         div(id="container")
@@ -68,14 +67,15 @@ html(lang=page.language?page.language:config.language)
                         use(xlink:href="#gentle-wave" x="48" y="3")
                         use(xlink:href="#gentle-wave" x="48" y="5")
                         use(xlink:href="#gentle-wave" x="48" y="7")
-            main
+            main(class=page.sidebar === false ? 'no-sidebar' : null)
                 div(class="inner")
                     div(id="main" class="pjax")
                         block content
-                    div(id="sidebar")
-                        block sidebar
-                            +sidebarRender
-                    div(class="dimmer")
+                    if page.sidebar !== false
+                        div(id="sidebar")
+                            block sidebar
+                                +sidebarRender
+                        div(class="dimmer")
             footer(id="footer")
                 div(class="inner")
                     div(class="widgets")

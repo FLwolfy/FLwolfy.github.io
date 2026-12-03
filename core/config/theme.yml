@@ -28,7 +28,6 @@ homePath: /
 menu:
   home: / || home
   works: /works/ || th
-  cv: /cv/ || address-card
   blog:
     default: /blog/ || feather
     archives: /blog/archives/ || archive

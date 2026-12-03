@@ -8,7 +8,7 @@ test('combines path and tag rules without selecting unrelated topics', () => {
 });
 
 test('routes authors to the content rule for all of their folders', () => {
-  for (const path of ['blog/new-post/index.md', 'works/new-work/work.yml', 'cv/cv.yml']) {
+  for (const path of ['blog/new-post/index.md', 'works/new-work/work.yml']) {
     deepEqual(selectRules(['--paths', path]), ['content.md', 'validation.md']);
   }
 });
