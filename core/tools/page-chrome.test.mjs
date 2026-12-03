@@ -10,7 +10,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
-  assert.match(landing, /if theme\.widgets\.titleTyping\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
+  assert.match(landing, /if theme\.widgets\.titleTyping\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.doesNotMatch(landing, /\bsubtitle\b/);
@@ -61,17 +61,19 @@ test('landing ink keeps the plain mountain entrance when motion or WebGL is unav
   const window = {};
   const motion = { matches: false };
   let attempts = 0;
-  const canvas = { getContext: () => (++attempts, null) };
+  const canvas = {};
+  window.createAquaInk = () => (++attempts, null);
   const document = { createElement: () => canvas };
-  runInNewContext(source, { window, document, matchMedia: () => motion });
+  const getComputedStyle = () => ({ getPropertyValue: token => token === '--landscape-glow' ? 'rgb(255, 219, 255)' : '#b394ab' });
+  runInNewContext(source, { window, document, getComputedStyle, matchMedia: () => motion });
   const scene = { getBoundingClientRect: () => ({ width: 1500, height: 900 }) };
   window.playLandingInk(scene);
   assert.equal(attempts, 0);
   motion.matches = true;
   window.playLandingInk(scene);
   assert.equal(attempts, 1);
-  assert.equal(canvas.width, 540);
-  assert.equal(canvas.height, 324);
+  assert.equal(canvas.width, 900);
+  assert.equal(canvas.height, 540);
 });
 
 test('host widgets are explicitly enabled through theme configuration', () => {
