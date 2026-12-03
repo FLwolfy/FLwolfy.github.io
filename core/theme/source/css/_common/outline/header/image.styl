@@ -39,16 +39,9 @@
     background-repeat: no-repeat;
     opacity: 0;
     z-index: 0;
-    animation: imageAnimation 60s linear infinite 0s;
+    animation: imageAnimation linear infinite;
     backface-visibility: hidden;
     transform-style: preserve-3d;
-  }
-
-  // Start the first slide at the end of its 3s fade-in.
-  for num in (1 .. 6) {
-    .item:nth-child({num}) {
-      animation-delay: unit((num - 1) * 10 - 3, 's');
-    }
   }
 
   &::before {
@@ -88,28 +81,53 @@
   }
 }
 
-// keyframes 同时控制透明度和缩放
 @keyframes imageAnimation {
-  0% { 
-    opacity: 0; 
-    transform: scale(1); 
-    animation-timing-function: ease-in;
+  from { opacity: 0; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.1667); }
+}
+
+#imgs:has(.hero-ridge) {
+  background: linear-gradient(var(--ridge-sky), var(--ridge-fill));
+
+  &::before,
+  &::after {
+    display: none;
   }
-  5% { 
-    opacity: 1; 
-    transform: scale(1.05); 
+}
+
+.hero-ridge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+
+  &-line {
+    stroke: var(--ridge-line);
+    stroke-width: $hairline;
   }
-  16.67% { 
-    opacity: 1; 
-    transform: scale(1.1667);
-    animation-timing-function: ease-out;
+
+  &-fill {
+    fill: var(--ridge-fill);
   }
-  21.67% { 
-    opacity: 0; 
-    transform: scale(1.2167); 
+
+  &-lines {
+    transform-origin: center bottom;
   }
-  100% { 
-    opacity: 0; 
-    transform: scale(1); 
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ridge-lines {
+    animation: ridge-rise 900ms ease-out both, ridge-breathe 8s ease-in-out 900ms infinite alternate;
   }
+}
+
+@keyframes ridge-rise {
+  from { transform: scaleY(.2); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes ridge-breathe {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(1.035); }
 }

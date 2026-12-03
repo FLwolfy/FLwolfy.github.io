@@ -1,6 +1,6 @@
 /* 边栏分区 */
 
-import { CONFIG, Container, diffY, menuToggle, showContents, sideBar } from '../globals/globalVars'
+import { CONFIG, diffY, showContents, sideBar } from '../globals/globalVars'
 import { clipBoard } from '../globals/tools'
 import { pageScroll, transition } from '../library/anime'
 import { getHeight, setDisplay } from '../library/proto'
@@ -9,7 +9,6 @@ export const sideBarToggleHandle = (event:Event, force?:number) => {
   if (!sideBar) return
   if (sideBar.classList.contains('on')) {
     sideBar.classList.remove('on')
-    menuToggle.classList.remove('close')
     if (force) {
       // @ts-ignore
       // noinspection JSConstantReassignment
@@ -25,78 +24,14 @@ export const sideBarToggleHandle = (event:Event, force?:number) => {
     } else {
       transition(sideBar, 'slideRightIn', () => {
         sideBar.classList.add('on')
-        menuToggle.classList.add('close')
       })
     }
   }
 }
 
 export const sideBarTab = () => {
-  if (!sideBar) return
-  const sideBarInner = sideBar.querySelector('.inner')
-
-  if (sideBar.querySelector('.tab')) {
-    sideBarInner.removeChild(sideBar.querySelector('.tab'))
-  }
-
-  const list = document.createElement('ul'); let active = 'active'
-  list.className = 'tab';
-
-  ['contents', 'related', 'overview'].forEach((item) => {
-    const element = sideBar.querySelector('.panel.' + item)
-
-    if (element.innerHTML.trim().length < 1) {
-      if (item === 'contents') {
-        setDisplay(showContents, 'none')
-      }
-      return
-    }
-
-    if (item === 'contents') {
-      setDisplay(showContents, '')
-    }
-
-    const tab = document.createElement('li')
-    const span = document.createElement('span')
-    const text = document.createTextNode(element.getAttribute('data-title'))
-    span.appendChild(text)
-    tab.appendChild(span)
-    tab.classList.add(item)
-    tab.classList.add('item')
-
-    if (active) {
-      element.classList.add(active)
-      tab.classList.add(active)
-    } else {
-      element.classList.remove('active')
-    }
-    tab.addEventListener('click', (event) => {
-      const target = event.currentTarget as HTMLElement
-      if (target.classList.contains('active')) return
-
-      sideBar.querySelectorAll('.tab .item').forEach((element) => {
-        element.classList.remove('active')
-      })
-
-      sideBar.querySelectorAll('.panel').forEach((element) => {
-        element.classList.remove('active')
-      })
-
-      sideBar.querySelector('.panel.' + target.className.replace(' item', '')).classList.add('active')
-
-      target.classList.add('active')
-    })
-
-    list.appendChild(tab)
-    active = ''
-  })
-
-  if (list.childNodes.length > 1) {
-    sideBarInner.insertBefore(list, sideBarInner.childNodes[0]);
-    (sideBar.querySelector('.panels') as HTMLElement).style.paddingTop = ''
-  } else {
-    (sideBar.querySelector('.panels') as HTMLElement).style.paddingTop = '.625rem'
-  }
+  const toc = sideBar?.querySelector('.contents')
+  if (showContents) setDisplay(showContents, toc?.querySelector('a') ? '' : 'none')
 }
 
 export const sidebarTOC = () => {
@@ -237,28 +172,6 @@ export const sidebarTOC = () => {
 
 export const backToTopHandle = () => {
   pageScroll(0)
-}
-
-export const goToBottomHandle = () => {
-  pageScroll(parseInt(String(getHeight(Container))))
-}
-
-export const sidebarMenuInit = () => {
-  document.querySelectorAll<HTMLElement>('.overview .menu > .item.dropdown').forEach((item) => {
-    const toggle = item.querySelector(':scope > a')
-    if (!toggle || item.dataset.dropdownBound) return
-
-    item.dataset.dropdownBound = 'true'
-    toggle.addEventListener('click', (event) => {
-      event.preventDefault()
-
-      const expanded = item.classList.contains('expand')
-      item.parentElement?.querySelectorAll<HTMLElement>(':scope > .item.dropdown.expand').forEach((sibling) => {
-        if (sibling !== item) sibling.classList.remove('expand')
-      })
-      item.classList.toggle('expand', !expanded)
-    })
-  })
 }
 
 export const menuActive = () => {

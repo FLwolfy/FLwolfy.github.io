@@ -68,6 +68,8 @@ mixin postTrack(post)
     data-description=previewHtml
     data-cover=url_for(cover)
     data-link=url_for(linkPath)
+    data-categories=JSON.stringify(post.categories.toArray().map(category => category.name))
+    data-tags=JSON.stringify(post.tags.toArray().map(tag => tag.name))
   )
     .track-content(class=cover ? 'has-cover' : 'no-cover')
       .track-meta-container
@@ -85,7 +87,8 @@ mixin postTrack(post)
         span
           if post.categories.length > 0
             - var lastcat = post.categories.last()
-            != _url(lastcat.path, '<i class="ic i-flag"></i>' + lastcat.name, {itemprop: 'url', title: lastcat.name})
+            i.ic.i-flag
+            = lastcat.name
     .track-image
       img(src=url_for(cover) decoding="async" alt=title)
     .track-meta-html

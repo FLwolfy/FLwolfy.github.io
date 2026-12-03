@@ -10,7 +10,6 @@
         url: post.permalink,
         title: post.title,
         date_published: moment(post.date).toISOString(),
-        content_html: post.content || '',
-        tags: [...(post.categories ? post.categories.toArray() : []).map(({ name }) => name), ...(post.tags ? post.tags.toArray() : []).map(({ name }) => name)]
+        content_html: post.content || ''
     }))
 }, null, 4) _%>

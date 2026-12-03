@@ -1,68 +1,19 @@
 extends _partials/layout.pug
-include _mixin/sidebar.pug
 
 block head
     != _css('post.css')
-    // 临时处理
     link(rel="stylesheet" media="none" onload="this.media='all'" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css")
 
 block title
-    if page.type === 'categories'
-        != __('title.all') + __('title.category')
-    else if page.type === 'tags'
-        != __('title.all') + __('title.tag')
-    else if page.type === '404'
-        != __('title.not_found')
-    else
-        != page.title
+    != page.type === '404' ? __('title.not_found') : page.title
 
 block header
     h1(itemprop="name headline")
         if page.link
-            - var postTitleIcon = '<i class="ic i-link-alt"></i>'
-            - var postText = page.title || page.link
-            != _url(page.link, postText + postTitleIcon, {class: 'link external', itemprop: 'url'})
+            != _url(page.link, (page.title || page.link) + '<i class="ic i-link-alt"></i>', {class: 'link external', itemprop: 'url'})
         else
-            if page.type === 'categories'
-                != __('title.all') + __('title.category')
-            else if page.type === 'tags'
-                != __('title.all') + __('title.tag')
-            else if page.type === '404'
-                != __('title.not_found')
-            else
-                != page.title
+            != page.type === '404' ? __('title.not_found') : page.title
 
 block content
-    if page.type === 'categories'
-        //- 包一层封面的布局
-        div(class="index wrap")
-            h2(class="divider")
-                != __('category.title')
-
-            div(class="collapse wrap")
-                h2(class="item title")
-                    a(href=url_for(config.index_generator.path || '/'))
-                        != __('menu.home')
-                    small
-                    != _p('counter.categories', site.categories.length)
-                != _list_categories(3)
-    else if page.type === 'tags'
-        //- 包一层封面的布局
-        div(class="index wrap")
-            h2(class="divider")
-                != __('tag.title')
-                
-            div(class="collapse wrap")
-                h2(class="item title")
-                    a(href=url_for(config.index_generator.path || '/'))
-                        != __('menu.home')
-                    small
-                    != _p('counter.tag_cloud', site.tags.length)
-                div(class="tag cloud")
-                    != tagcloud({min_font: theme.tagcloud.min,max_font: theme.tagcloud.max,amount: theme.tagcloud.amount,color: true,start_color: theme.tagcloud.start,end_color: theme.tagcloud.end})
-    else
-        div(class="page wrap")
-            != partial('_partials/post/post.pug', {post: page})
-
-block sidebar
-    +sidebarRender(page.toc !== false)
+    div(class="page wrap")
+        != partial('_partials/post/post.pug', {post: page})

@@ -1,6 +1,3 @@
-const fmtNum = (num)=>{
-    return num < 10 ? '0' + num : num;
-};
 hexo.extend.filter.register('template_locals', (locals)=>{
     const { config } = hexo;
     const { __, theme } = locals;
@@ -28,20 +25,5 @@ hexo.extend.filter.register('template_locals', (locals)=>{
     }
     if (locals.page.title) {
         locals.page.title = pangu.spacing(locals.page.title);
-    }
-    locals.page.lastcat = '';
-    if (locals.page.categories) {
-        locals.page.categories.map((cat)=>{
-            if (cat.name) {
-                cat.name = locals.page.lastcat = pangu.spacing(cat.name);
-            }
-            return cat;
-        });
-    }
-    if (locals.page.category) {
-        locals.page.title = pangu.spacing(locals.page.category);
-    }
-    if (locals.page.month) {
-        locals.page.month = fmtNum(locals.page.month);
     }
 });

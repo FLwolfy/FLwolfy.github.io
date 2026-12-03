@@ -14,12 +14,6 @@ article(itemscope itemtype="http://schema.org/Article" class="post block" data-p
                 each photo in post.photos
                     img(loading="lazy" decoding="async" src=_image_url(photo, post.path) itemprop="contentUrl")
         != post.content
-        if post.tags && post.tags.length
-            div(class="tags")
-                each tag in post.tags.toArray()
-                    a(href!=url_for(tag.path) rel="tag")
-                        i(class="ic i-tag")
-                        != tag.name
 
     //- 添加选择可以不显示页脚
     if page.footer !== false

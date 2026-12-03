@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
-import stylus from 'stylus';
 
 test('index layouts share one shuffled playlist and retain explicit page covers', () => {
   const helpers = new Map();
@@ -32,9 +30,8 @@ test('index layouts share one shuffled playlist and retain explicit page covers'
 });
 
 test('hero cover starts fully visible and still advances every ten seconds', () => {
-  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
-  const css = stylus('@import "_scale"\n@import "_common/outline/header/image"').include(cssDir).render();
-  assert.match(css, /#imgs \.item:nth-child\(1\)\s*\{\s*animation-delay: -3s/);
-  assert.match(css, /#imgs \.item:nth-child\(2\)\s*\{\s*animation-delay: 7s/);
-  assert.match(css, /@keyframes imageAnimation[\s\S]*?5%\s*\{\s*opacity: 1/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /cycle = covers.length \* 10/);
+  assert.match(layout, /animation-delay:\$\{index \* 10 - 3\}s/);
+  assert.match(layout, /linear\(0, 1 \$\{300 \/ cycle\}%/);
 });

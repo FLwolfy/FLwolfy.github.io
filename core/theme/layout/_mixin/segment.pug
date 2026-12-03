@@ -27,9 +27,4 @@ mixin SMRender(item, lazy)
                     != item.excerpt
                 else
                     != _truncate(escape_html(_striptags(item.content)),300)
-            if item.categories.length > 0
-                div(class="meta footer")
-                    span
-                        - var lastcat = item.categories.last()
-                        != _url(lastcat.path, '<i class="ic i-flag"></i>' + lastcat.name, {itemprop: 'url', title: lastcat.name})
             != _url(link1, 'more...', {itemprop: 'url', title: postText, class: 'btn'})

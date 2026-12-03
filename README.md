@@ -37,19 +37,19 @@ Create `blog/<slug>/index.md` and put that article's media in
 `cover`; the build publishes these at `/blog/<slug>/assets/...`.
 The folder name determines the post URL, `/blog/<slug>/`; don't set
 `permalink` in Markdown. The names `archives`, `categories`, `page` and
-`tags` are reserved for listings. Use `draft: true` to omit the article page.
+`tags` are reserved. Use `draft: true` to omit the article page.
 Draft assets are still public.
 
 Choose a category hierarchy from [blog/taxonomy.yml](blog/taxonomy.yml), e.g.
 `categories: [编程, 前端]`. An undeclared category or a wrong parent fails
 the build. Tags need no declaration: put `tags: [interaction, 新标签]` in
-front matter. Unmapped tags are published at `/blog/tags/tag-<hash>/`, where
-`<hash>` is the first 12 hexadecimal digits of the SHA-1 of the exact tag name.
-Existing mappings in that same file preserve tag slugs. There is no separate
-taxonomy update command.
+front matter. Categories and tags are supplied as osu! wheel metadata, not
+public listing pages. Unmapped tag identifiers remain deterministic.
 
-The blog index, pagination, archives, categories and tags are all under
-`/blog/`. Legacy blog pages redirect to the new URLs. Link to canonical URLs
+The blog index and posts are under `/blog/`. The index uses published post
+covers; only posts can have a sidebar, and it contains only the table of
+contents. Former category, tag and archive URLs redirect to `/blog/`.
+Link to canonical URLs
 directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
@@ -58,6 +58,16 @@ The landing page (`/`) shows the site description and recent blog posts.
 The portfolio (`/works/`) is empty until projects are added. Create a project
 at `works/<slug>/work.yml` to publish it at `/works/<slug>/`.
 See [the work schema](works/README.md) for blocks, media and layouts.
+
+The landing hero plots public GitHub commit density: each line is a UTC week,
+and its horizontal axis runs from 00:00 to 23:00 UTC. Refresh the committed
+snapshot with `node core/tools/refresh-ridge.cjs` using an authenticated
+GitHub CLI (or a `GH_TOKEN` supplied in the environment). The build only
+reads the snapshot and does not call GitHub. Counts cover the latest 26 UTC
+weeks on the default branches of FLwolfy's public repositories; private
+repositories, unmerged branches and other owners' repositories are excluded.
+A future weekly GitHub Action could refresh the snapshot and open a PR when
+it changes; no job or secret is required for the current build.
 
 ## Change workflow
 
@@ -73,6 +83,8 @@ animation. With reduced motion enabled, the color change is immediate.
 
 Change the four breakpoint definitions in [`_scale.styl`](core/theme/source/css/_scale.styl)
 to adapt the site. The same tokens drive the layout and the **Debug Grid** overlay.
+Its column rhythm continues from the container edges across the viewport.
+Horizontal guides are 32px apart; it does not show the 8px spacing subgrid.
 
 | Tier | Viewport | Columns | Column | Gutter | Min. margin | Container |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

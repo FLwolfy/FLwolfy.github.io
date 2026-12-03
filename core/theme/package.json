@@ -10,8 +10,6 @@
     },
     "dependencies": {
         "esbuild": "^0.25.8",
-        "hexo-generator-category": "^2.0.0",
-        "hexo-generator-tag": "^2.0.0",
         "hexo-pagination": "^4.0.0",
         "hexo-renderer-aether": "^0.0.6",
         "hexo-renderer-pug": "^3.0.0",

@@ -21,7 +21,7 @@ import {
 } from './globalVars'
 import { changeMetaTheme } from './themeColor'
 import { Loader } from './thirdparty'
-import { getHeight, setWidth } from '../library/proto'
+import { getHeight } from '../library/proto'
 
 const wavesEle = document.getElementById('waves')
 
@@ -89,10 +89,6 @@ export const scrollHandle = () => {
   // 更新回到顶部按钮的文字
   if (backToTop.querySelector('span').innerText !== scrollPercent) {
     backToTop.querySelector('span').innerText = scrollPercent
-  }
-  // 更新百分比进度条的宽度
-  if (sideBar?.classList.contains('affix') || sideBar?.classList.contains('on')) {
-    setWidth(document.querySelector('.percent'), scrollPercent)
   }
 }
 

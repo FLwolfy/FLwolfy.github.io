@@ -8,13 +8,6 @@ open_graph:
   site_name: FLwolfy's Blog
   description: FLwolfy的博客～不定时分享编程、游戏、动漫的小干货、技巧、观后感等，期待你的拜访～
 
-homeConfig:
-  cateCards:
-    - slug: acg
-      cover: /images/category/acg.webp
-    - slug: compsci
-      cover: /images/category/compsci.webp
-
 seo:
   bing: 8EDE155D32FABF416CBC99317CAFFEBF
   google: b0PULFkF33w7y5bd5mHZDgsCuuQ8LQ0kljxOPixgEkM
@@ -28,12 +21,7 @@ homePath: /
 menu:
   home: / || home
   works: /works/ || th
-  blog:
-    default: /blog/ || feather
-    archives: /blog/archives/ || archive
-    categories: /blog/categories/ || th
-    tags: /blog/tags/ || tags
-  posts: null
+  blog: /blog/ || feather
   about:
     default: / || address-card
     aboutsite: /aboutsite/ || guanyu

@@ -1,9 +1,9 @@
-import { backToTopHandle, goToBottomHandle, sidebarMenuInit, sideBarToggleHandle } from '../components/sidebar'
+import { backToTopHandle, sideBarToggleHandle } from '../components/sidebar'
 import {
   backToTop,
   loadCat,
   menuToggle,
-  quickBtn, setBackToTop, setShowContents, setToolBtn,
+  setBackToTop, setShowContents, setToolBtn,
   showContents,
   siteHeader,
   siteNav, sideBar,
@@ -13,27 +13,16 @@ import { Loader } from '../globals/thirdparty'
 import { createChild } from '../library/proto'
 
 export default function domInit () {
-  document.querySelectorAll('.overview .menu > .item').forEach((el) => {
-    siteNav.querySelector('.menu').appendChild(el.cloneNode(true))
-  })
-  sidebarMenuInit()
-
   loadCat.addEventListener('click', Loader.vanish)
-  if (sideBar) {
-    menuToggle.addEventListener('click', sideBarToggleHandle)
-    document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
-    quickBtn.querySelector('.down').addEventListener('click', goToBottomHandle)
-    quickBtn.querySelector('.up').addEventListener('click', backToTopHandle)
-  } else {
-    menuToggle.addEventListener('click', () => {
-      menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'))
-    })
-    siteNav.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return
-      menuToggle.setAttribute('aria-expanded', 'false')
-      ;(menuToggle as HTMLElement).focus()
-    })
-  }
+  if (sideBar) document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
+  menuToggle.addEventListener('click', () => {
+    menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'))
+  })
+  siteNav.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return
+    menuToggle.setAttribute('aria-expanded', 'false')
+    ;(menuToggle as HTMLElement).focus()
+  })
 
   // ==============================
   // 背景图视差滚动

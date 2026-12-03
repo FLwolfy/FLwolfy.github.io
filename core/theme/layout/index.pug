@@ -1,10 +1,10 @@
 extends _partials/layout.pug
-include _mixin/card.pug
 include _mixin/postmeta.pug
 include _mixin/segment.pug
 
 block heroCovers
-    - covers = _cover_index(page, true)
+    - covers = page.coverPosts ? [...new Set(page.coverPosts.toArray().filter(post => post.cover).map(post => _image_url(post.cover, post.path)))] : _cover_index(page, true)
+    - if (Array.isArray(covers) && covers.length === 0) covers = _cover_index(page, true)
 
 block head
     != _css('page.css')
@@ -29,12 +29,6 @@ block content
                     div(class="segments sticky")
                         each post in sticky
                             +SMRender(post, false)
-                if page.catlist.length > 0
-                    h2(class="divider")
-                        != __('index.category')
-                    div(class="cards")
-                        each cat in page.catlist
-                            +CardRender(cat)
             +indexPosts(page.posts, page.current === 1)
     block indexPagination
         include _partials/pagination.pug

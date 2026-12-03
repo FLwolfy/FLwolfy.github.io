@@ -2,7 +2,6 @@ mixin field(item)
     if item.link
         - var postTitleIcon = '<i class="ic i-link-alt"></i>'
     li(class="item")
-        +BCRender(item, false)
         - var postText = item.title || item.link || __('post.untitled')
         - var link1 = item.link || item.path
         span

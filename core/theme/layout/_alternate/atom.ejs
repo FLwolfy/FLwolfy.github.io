@@ -18,12 +18,6 @@
         <title><%= post.title %></title>
         <link rel="alternate" href="<%= post.permalink %>"/>
         <content type="html"><%= post.content %></content>
-        <%_ for (const { name, path } of (post.categories ? post.categories.toArray() : [])) { _%>
-        <category term="<%= name %>" scheme="<%= full_url_for(path) %>" />
-        <%_ } _%>
-        <%_ for (const { name, path } of (post.tags ? post.tags.toArray() : [])) { _%>
-        <category term="<%= name %>" scheme="<%= full_url_for(path) %>" />
-        <%_ } _%>
         <updated><%= moment(post.date).toISOString() %></updated>
     </entry>
     <%_ } _%>

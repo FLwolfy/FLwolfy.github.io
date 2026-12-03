@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linkErrors, redirectPage } from './blog-output.cjs';
+import { blogRedirects, linkErrors, redirectPage } from './blog-output.cjs';
+
+test('retired taxonomy URLs at both prefixes redirect directly to the blog index', () => {
+  assert.deepEqual(blogRedirects({
+    '/tags/test/': '/blog/tags/test/',
+    '/old-post/': '/blog/post/',
+  }), {
+    '/tags/test/': '/blog/',
+    '/blog/tags/test/': '/blog/',
+    '/old-post/': '/blog/post/',
+  });
+});
 
 test('legacy pages point directly to the canonical page and are not indexable', () => {
   const html = redirectPage('/blog/post/', 'https://example.com');

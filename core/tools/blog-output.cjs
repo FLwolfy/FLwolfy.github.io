@@ -5,6 +5,16 @@ const { Parser } = require('htmlparser2');
 const indexFile = pathname => pathname.replace(/^\//, '') + 'index.html';
 const escapeAttribute = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+function blogRedirects(legacyRoutes) {
+  const routes = { ...legacyRoutes };
+  for (const [previous, next] of Object.entries(legacyRoutes)) {
+    if (/^\/blog\/(archives|categories|tags)\//.test(next)) {
+      routes[previous] = routes[next] = '/blog/';
+    }
+  }
+  return routes;
+}
+
 function redirectPage(destination, origin) {
   const href = escapeAttribute(destination);
   const scriptUrl = JSON.stringify(destination).replace(/</g, '\\u003c');
@@ -45,6 +55,7 @@ function linkErrors(html, source, origin, files, redirects) {
 }
 
 function finishBlogOutput(publicDir, config, legacyRoutes) {
+  legacyRoutes = blogRedirects(legacyRoutes);
   const output = filename => path.join(publicDir, filename);
   const files = new Set(fs.readdirSync(publicDir, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile())
@@ -76,4 +87,4 @@ function finishBlogOutput(publicDir, config, legacyRoutes) {
   console.log(`Published ${redirects.size} legacy redirects and ${feedAliases.length} feed aliases`);
 }
 
-module.exports = { finishBlogOutput, linkErrors, redirectPage };
+module.exports = { blogRedirects, finishBlogOutput, linkErrors, redirectPage };

@@ -21,7 +21,6 @@ homeConfig:
     enableCover: true # 是否开启头图
     enablePreload: true # 是否开启预加载头图
     enableNextGradientCover: false # 使用CSS渐变作为上/下一页封面
-  cateCards: []
 
 # ShokaX 模块化分包引入设置
 # 请关闭所有不使用的模块以优化主题 js 体积和性能
@@ -142,11 +141,6 @@ iconfont: "5038032_k77kv9bxg8"
 
 menu:
   home: / || home
-  posts:
-    default: / || feather
-    archives: /archives/ || archive
-    categories: /categories/ || th
-    tags: /tags/ || tags
   #   admiration: /admiration/ || coffee
   # friends: /friends/ || heart
 
@@ -203,15 +197,6 @@ reward:
     wechatpay: /wechatpay.png
     alipay: /alipay.png
     # paypal: /paypal.png
-
-# TagCloud settings for tags page.
-tagcloud:
-  # All values below are same as default, change them by yourself.
-  min: 16 # Minimun font size in px
-  max: 22 # Maxium font size in px
-  start: "#72cecf" # Start color (hex, rgba, hsla or color keywords)
-  end: "#ffbac3" # End color (hex, rgba, hsla or color keywords)
-  amount: 200 # Amount of tags, change it if you have more than 200 tags
 
 # ---------------------------------------------------------------
 # Third Party Plugins & Services Settings
