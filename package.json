@@ -16,7 +16,7 @@
     "version": "7.3.0"
   },
   "devDependencies": {
-    "glob": "^11.0.3",
+    "glob": "^15.0.0",
     "htmlparser2": "^9.1.0",
     "pagefind": "1.6.0"
   },
