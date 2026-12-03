@@ -119,6 +119,20 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     margin: 0;
   }
 
+  &:not([data-theme="dark"]) .waves .parallax > use {
+    &:nth-child(1) {
+      fill: unquote('color-mix(in srgb, var(--grey-5) 70%, transparent)');
+    }
+
+    &:nth-child(2) {
+      fill: unquote('color-mix(in srgb, var(--grey-4) 50%, transparent)');
+    }
+
+    &:nth-child(3) {
+      fill: unquote('color-mix(in srgb, var(--grey-2) 30%, transparent)');
+    }
+  }
+
   .hero-sky {
     position: absolute;
     inset: 0 0 auto;

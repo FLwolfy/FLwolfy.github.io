@@ -4,7 +4,7 @@ sky:
   image: assets/starry-sky.webp
   fadeStart: 22
   fadeEnd: 58
-  lightOpacity: 0.6
+  lightOpacity: 0.42
 mountains: true
 fish: true
 intro:
