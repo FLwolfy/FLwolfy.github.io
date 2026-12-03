@@ -5,6 +5,8 @@
     const CONFIG = {
         activeZIndex: 50,          // 激活条目的 z-index
         visibleCount: 11,          // 右侧可见条目数量（奇数）
+        edgeOpacity: 0.15,
+        opacityFalloffPower: 1.5,
         spacing: 15,               // 每条条目角度间隔（度数）
         mobileSpacing: 8,          // 移动端 spacing
 
@@ -133,6 +135,11 @@
 
     function clamp(num, min, max) {
         return Math.max(min, Math.min(max, num));
+    }
+
+    function getTrackOpacity(distance) {
+        const progress = Math.min(Math.abs(distance) / halfVisible, 1);
+        return 1 - (1 - CONFIG.edgeOpacity) * progress ** CONFIG.opacityFalloffPower;
     }
 
     function isPortraitMode() {
@@ -1456,6 +1463,11 @@
             if (visual.zIndex !== nextZIndex) {
                 track.style.zIndex = String(nextZIndex);
                 visual.zIndex = nextZIndex;
+            }
+            const opacity = getTrackOpacity(logicalSlot);
+            if (visual.opacity !== opacity) {
+                track.style.opacity = String(opacity);
+                visual.opacity = opacity;
             }
             // 亮度曲线：中心 1.0，两侧从 0.75 递减到最外侧 0.15（由 :after 控制）
             const distance = Math.abs(logicalSlot);
