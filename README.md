@@ -30,6 +30,20 @@ Hexo loads the JavaScript hooks directly, bundles browser TypeScript and
 publishes to `core/.generated/public/`; the build indexes it with Pagefind.
 See the [theme README](core/theme/README.md) for drop-in setup and extension slots.
 
+## Deploy to GitHub Pages
+
+In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+[Deploy Hexo to GitHub Pages](.github/workflows/pages.yml) builds and publishes
+on pushes to `main`. It also runs Mondays at 04:23 UTC; to deploy on demand, use
+**Actions → Deploy Hexo to GitHub Pages → Run workflow**, selecting `main`.
+The published URL is https://flwolfy.github.io/.
+
+Scheduled and manual runs refresh the ridge before building, using GitHub's
+built-in token. The refresh only reads public repositories, requires no
+custom secret, and writes only to the runner's checkout; it never commits.
+If GitHub's API is unavailable or the refresh fails, the deployed build uses
+the committed snapshot. Push-triggered builds always use that snapshot.
+
 ## Author content
 
 Create `blog/<slug>/index.md` and put that article's media in
@@ -66,8 +80,6 @@ GitHub CLI (or a `GH_TOKEN` supplied in the environment). The build only
 reads the snapshot and does not call GitHub. Counts cover the latest 26 UTC
 weeks on the default branches of FLwolfy's public repositories; private
 repositories, unmerged branches and other owners' repositories are excluded.
-A future weekly GitHub Action could refresh the snapshot and open a PR when
-it changes; no job or secret is required for the current build.
 
 ## Change workflow
 
