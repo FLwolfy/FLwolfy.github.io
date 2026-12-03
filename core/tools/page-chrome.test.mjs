@@ -18,6 +18,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /data-activity=mountain\.activity/);
   assert.doesNotMatch(landing, /hero-backdrop/);
   assert.match(landing, /if page\.home\.sky\n\s*- var sky = page\.home\.sky\n\s*\.hero-sky.*--hero-sky-height:.*sky\.fadeEnd.*--hero-sky-fade-start:.*sky\.fadeStart.*--hero-sky-image:.*sky\.image/);
+  assert.match(landing, /--hero-sky-light-opacity: \$\{sky\.lightOpacity == null \? 1 : sky\.lightOpacity\}/);
+  assert.match(landing, /path\.mountain-ridge-hit\(d=mountain\.edge vector-effect="non-scaling-stroke"\)/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
@@ -27,6 +29,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
   assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
   assert.match(css, /\.landing-only \.hero-sky \{[^}]*height: var\(--hero-sky-height\);[^}]*background: center top\s*\/\s*cover no-repeat var\(--hero-sky-image\);[^}]*mask-image: linear-gradient\(var\(--grey-9\) var\(--hero-sky-fade-start\), transparent\);/);
+  assert.match(css, /\.landing-only:not\(\[data-theme="dark"\]\) \.hero-sky \{\s*opacity: var\(--hero-sky-light-opacity, 1\);/);
   assert.match(css, /\.landing-only:has\(\.hero-sky\) #nav:not\(\.show\) \{\s*background: color-mix\(in srgb, var\(--landscape-sky\) 75%, transparent\);\s*backdrop-filter: blur\(20px\);/);
   assert.match(css, /\.landing-only \.hero-landscape \.mountain-layer:nth-child\(2\) \.mountain-body \{[^}]*filter: blur\(12px\);/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
@@ -43,9 +46,11 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only\.home-intro-arriving \.mountain-layer \{[^}]*animation: landscape-breathe 20s/);
   const phaseDelays = [...css.matchAll(/\.mountain-layer:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
   assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only \.mountain-body \{\s*pointer-events: fill;/);
-  assert.match(css, /\.mountain-layer:hover > \.mountain-ridge \{\s*opacity: 1;/);
-  assert.match(css, /#imgs:has\(\.mountain-layer:hover\) \.ridge-tooltip\[data-visible\] \{\s*opacity: 1;/);
+  assert.match(css, /\.mountain-ridge-hit \{[^}]*stroke-width: 20px;\s*pointer-events: none;/);
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only:not\(\.home-intro\) \.mountain-ridge-hit,\s*\.landing-only \.hero-landscape\[data-ridges-ready\] \.mountain-ridge-hit \{\s*pointer-events: stroke;/);
+  assert.match(css, /\.mountain-layer\[data-ridge-active\] > \.mountain-ridge \{\s*opacity: 1;/);
+  assert.match(css, /\.ridge-tooltip\[data-visible\] \{\s*opacity: 1;/);
+  assert.doesNotMatch(css, /\.mountain-body \{[^}]*pointer-events: fill;/);
 });
 
 test('the typing effect signals the entrance before the last two characters settle', () => {

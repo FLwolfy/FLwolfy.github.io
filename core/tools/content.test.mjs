@@ -58,6 +58,10 @@ test('homepage settings validate intro options and activity data', t => {
   assert.deepEqual(readHome(root).sky, sky);
   write('home.yml', { ...home, sky: { ...sky, fadeEnd: 22 } });
   assert.throws(() => readHome(root), /home\/home.yml: sky.fadeEnd must be a percentage greater than sky.fadeStart/);
+  write('home.yml', { ...home, sky: { ...sky, lightOpacity: .6 } });
+  assert.equal(readHome(root).sky.lightOpacity, .6);
+  write('home.yml', { ...home, sky: { ...sky, lightOpacity: 1.1 } });
+  assert.throws(() => readHome(root), /home\/home.yml: sky.lightOpacity must be a number between 0 and 1/);
   write('home.yml', { ...home, intro: { typingDelay: 75, ink: { jets: 0, darkBrightness: .62 } } });
   assert.throws(() => readHome(root), /home\/home.yml: intro.ink.jets must be an integer/);
   write('ridge.json', { since: '2026-06-08', rows: [[-1]] });

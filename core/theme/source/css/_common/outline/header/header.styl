@@ -128,6 +128,10 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     mask-image: linear-gradient(var(--grey-9) var(--hero-sky-fade-start), transparent);
   }
 
+  &:not([data-theme="dark"]) .hero-sky {
+    opacity: var(--hero-sky-light-opacity, 1);
+  }
+
   .hero-ink {
     position: absolute;
     inset: 0;
@@ -163,6 +167,13 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     pointer-events: none;
   }
 
+  .mountain-ridge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: $space-20;
+    pointer-events: none;
+  }
+
   .ridge-tooltip {
     --ridge-tooltip-gap: $space-12;
     position: absolute;
@@ -191,11 +202,12 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .mountain-body {
-      pointer-events: fill;
+    &:not(.home-intro) .mountain-ridge-hit,
+    .hero-landscape[data-ridges-ready] .mountain-ridge-hit {
+      pointer-events: stroke;
     }
 
-    .mountain-layer:hover > .mountain-ridge {
+    .mountain-layer[data-ridge-active] > .mountain-ridge {
       opacity: 1;
     }
 
@@ -203,7 +215,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
       display: block;
     }
 
-    #imgs:has(.mountain-layer:hover) .ridge-tooltip[data-visible] {
+    .ridge-tooltip[data-visible] {
       opacity: 1;
     }
   }

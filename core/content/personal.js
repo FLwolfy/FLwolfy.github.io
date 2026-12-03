@@ -117,13 +117,16 @@ function readHome(root) {
   boolean(home.mountains, 'mountains');
   boolean(home.fish, 'fish');
   if (home.sky != null && home.sky !== false) {
-    const { image, fadeStart, fadeEnd } = home.sky;
+    const { image, fadeStart, fadeEnd, lightOpacity = 1 } = home.sky;
     asset(image, 'sky.image', 'avif|webp|png|jpe?g');
     if (!Number.isFinite(fadeStart) || fadeStart < 0 || fadeStart >= 100) {
       fail('sky.fadeStart', 'must be a percentage from 0 to less than 100');
     }
     if (!Number.isFinite(fadeEnd) || fadeEnd <= fadeStart || fadeEnd > 100) {
       fail('sky.fadeEnd', 'must be a percentage greater than sky.fadeStart and at most 100');
+    }
+    if (!Number.isFinite(lightOpacity) || lightOpacity < 0 || lightOpacity > 1) {
+      fail('sky.lightOpacity', 'must be a number between 0 and 1');
     }
   }
   const delay = home.intro?.typingDelay;

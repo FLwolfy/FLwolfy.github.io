@@ -12,13 +12,23 @@
   let active, counts, lastHour;
 
   const format = (template, ...values) => template.replace(/%s/g, () => values.shift());
-  const hide = () => { tooltip.removeAttribute('data-visible'); };
+  const hide = () => {
+    active?.removeAttribute('data-ridge-active');
+    tooltip.removeAttribute('data-visible');
+  };
+
+  landscape.addEventListener('animationend', event => {
+    if (event.target === landscape && event.animationName === 'landing-mountains-in') {
+      landscape.setAttribute('data-ridges-ready', '');
+    }
+  });
 
   function show(event) {
-    const layer = event.target.closest('.mountain-body')?.parentElement;
+    const layer = event.target.closest('.mountain-ridge-hit')?.parentElement;
     if (!canHover.matches || event.pointerType === 'touch' || !layer?.dataset.activity) return hide();
 
     if (layer !== active) {
+      hide();
       const activity = JSON.parse(layer.dataset.activity);
       active = layer;
       counts = activity.counts;
@@ -43,11 +53,13 @@
       point + gap + size <= limit - gap ? point + gap : point - size - gap));
     const waterline = waves ? Math.min(height, waves.getBoundingClientRect().top - top) : height;
     tooltip.style.transform = `translate(${place(x, tooltip.offsetWidth, width)}px, ${place(y, tooltip.offsetHeight, waterline)}px)`;
+    layer.setAttribute('data-ridge-active', '');
     tooltip.setAttribute('data-visible', '');
   }
 
   landscape.addEventListener('pointerover', show);
   landscape.addEventListener('pointermove', show);
   landscape.addEventListener('pointerleave', hide);
+  landscape.addEventListener('pointercancel', hide);
   canHover.addEventListener('change', hide);
 })();

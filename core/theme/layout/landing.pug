@@ -17,13 +17,15 @@ block header
 block hero
     if page.home.sky
         - var sky = page.home.sky
-        .hero-sky(aria-hidden="true" style=`--hero-sky-height: ${sky.fadeEnd}%; --hero-sky-fade-start: ${100 * sky.fadeStart / sky.fadeEnd}%; --hero-sky-image: url("${url_for('/home/' + sky.image)}")`)
+        .hero-sky(aria-hidden="true" style=`--hero-sky-height: ${sky.fadeEnd}%; --hero-sky-fade-start: ${100 * sky.fadeStart / sky.fadeEnd}%; --hero-sky-image: url("${url_for('/home/' + sky.image)}"); --hero-sky-light-opacity: ${sky.lightOpacity == null ? 1 : sky.lightOpacity}`)
     if page.mountains.length
         svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
             each mountain in page.mountains
                 g.mountain-layer(data-activity=mountain.activity && JSON.stringify(mountain.activity))
                     path.mountain-body(d=mountain.body)
                     path.mountain-ridge(d=mountain.edge vector-effect="non-scaling-stroke")
+                    if mountain.activity
+                        path.mountain-ridge-hit(d=mountain.edge vector-effect="non-scaling-stroke")
     if page.mountains.some(mountain => mountain.activity)
         .ridge-tooltip(aria-hidden="true" data-total=__('ridge.total', '%s') data-hour=__('ridge.hour', '%s', '%s', '%s') data-weeks=__('ridge.weeks', '%s', '%s', '%s'))
             strong.ridge-tooltip-hour
