@@ -2,6 +2,8 @@ extends _partials/layout.pug
 
 block head
     != _css('post.css')
+    if theme.widgets.titleTyping
+        script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
 
 block header
     - var homeName = alternate || title

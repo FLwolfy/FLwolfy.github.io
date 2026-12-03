@@ -10,6 +10,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
+  assert.match(landing, /if theme\.widgets\.titleTyping\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.doesNotMatch(landing, /\bsubtitle\b/);
@@ -40,15 +41,37 @@ test('the typing effect signals the entrance before the last two characters sett
   const effect = runInNewContext(source + '\nbinft;', { document, setTimeout: (fn, delay) => frames.push([fn, delay]) });
   const title = { textContent: 'Wolfiora', appendChild() {} };
   const entrances = [];
-  effect(title, title.textContent, { delay: 37.5, onNearEnd: () => entrances.push(title.textContent) });
+  effect(title, title.textContent, {
+    delay: 37.5,
+    onNearEnd: () => entrances.push(['arrival', title.textContent]),
+    onComplete: () => entrances.push(['ink', title.textContent]),
+  });
   while (frames.length) {
     const [frame, delay] = frames.shift();
     assert.equal(delay, 37.5);
     frame();
   }
 
-  assert.deepEqual(entrances, ['Wolfi']);
+  assert.deepEqual(entrances, [['arrival', 'Wolfi'], ['ink', 'Wolfiora']]);
   assert.equal(title.textContent, 'Wolfiora');
+});
+
+test('landing ink keeps the plain mountain entrance when motion or WebGL is unavailable', () => {
+  const source = readFileSync(new URL('../theme/source/js/landing-ink.js', import.meta.url), 'utf8');
+  const window = {};
+  const motion = { matches: false };
+  let attempts = 0;
+  const canvas = { getContext: () => (++attempts, null) };
+  const document = { createElement: () => canvas };
+  runInNewContext(source, { window, document, matchMedia: () => motion });
+  const scene = { getBoundingClientRect: () => ({ width: 1500, height: 900 }) };
+  window.playLandingInk(scene);
+  assert.equal(attempts, 0);
+  motion.matches = true;
+  window.playLandingInk(scene);
+  assert.equal(attempts, 1);
+  assert.equal(canvas.width, 540);
+  assert.equal(canvas.height, 324);
 });
 
 test('host widgets are explicitly enabled through theme configuration', () => {

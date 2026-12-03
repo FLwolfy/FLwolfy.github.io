@@ -173,9 +173,7 @@ var RENDERER = {
         this.context.clearRect(0, 0, this.width, this.height);
 
         // 设置水面颜色
-        const root = document.documentElement;
-        const grey01 = getComputedStyle(root).getPropertyValue('--grey-1-a7').trim();
-        this.context.fillStyle = grey01;
+        this.context.fillStyle = getComputedStyle(this.$container).color;
 
         // 渲染鱼
         for(var i = 0; i < this.fishes.length; i++){

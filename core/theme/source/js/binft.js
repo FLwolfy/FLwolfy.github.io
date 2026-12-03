@@ -1,4 +1,4 @@
-function binft(targetElement, content, { delay = 75, onNearEnd } = {}) {
+function binft(targetElement, content, { delay = 75, noiseColor, onNearEnd, onComplete } = {}) {
   function randomColor() {
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -10,7 +10,7 @@ function binft(targetElement, content, { delay = 75, onNearEnd } = {}) {
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.textContent = randomChar();
-      span.style.color = randomColor();
+      span.style.color = noiseColor ?? randomColor();
       frag.appendChild(span);
     }
     return frag;
@@ -28,7 +28,8 @@ function binft(targetElement, content, { delay = 75, onNearEnd } = {}) {
         if (state.skillP === Math.max(1, content.length - 2)) onNearEnd?.();
       } else {
         targetElement.textContent = state.text;
-        return; // ✅ 播放完即停
+        onComplete?.();
+        return;
       }
     }
     targetElement.textContent = state.text;
