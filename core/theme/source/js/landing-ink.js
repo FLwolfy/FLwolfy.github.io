@@ -1,13 +1,7 @@
 (() => {
-  const openingSplats = [
-    [0, .16, .65, 280, 145],
-    [.09, .78, .68, -310, 85],
-    [.18, .36, .30, -215, 160],
-    [.29, .64, .35, 285, -105],
-    [.41, .43, .82, 125, -200],
-    [.54, .86, .22, -260, 190],
-    [.68, .12, .19, 180, 225],
-  ];
+  const STEP = 1 / 30;
+  const JETS = 10;
+  const DURATION = 5;
 
   function channels(value) {
     const tint = value.trim();
@@ -16,11 +10,15 @@
     return (hex || rgb)?.slice(1).map(channel => parseInt(channel, hex ? 16 : 10) / 255);
   }
 
-  window.playLandingInk = scene => {
+  window.playLandingInk = (scene, title) => {
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     if (!motion.matches || !scene || !window.createAquaInk) return;
     const bounds = scene.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
+    const style = getComputedStyle(scene);
+    const glow = channels(style.getPropertyValue('--landscape-glow'));
+    const mist = channels(style.getPropertyValue('--landscape-mist'));
+    if (!glow || !mist) return;
 
     const portrait = bounds.height > bounds.width;
     const canvas = document.createElement('canvas');
@@ -33,39 +31,17 @@
     });
     if (!fluid) return;
 
-    let frame, previous, pointer, pending;
-    let age = 0, next = 0, ambientAt = 2.8;
-
-    function queuePointer(event) {
-      if (!event.isPrimary || document.hidden) return;
-      pending = {
-        id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp,
-        fresh: event.type === 'pointerdown' || pending?.fresh,
-      };
-    }
-
-    function pause() {
-      cancelAnimationFrame(frame);
-      frame = previous = pointer = pending = undefined;
-    }
-
-    function syncVisibility() {
-      if (document.hidden) pause();
-      else if (frame === undefined) frame = requestAnimationFrame(draw);
-    }
-
-    function leave(event) {
-      if (event.persisted) pause();
-      else stop();
-    }
+    const label = title.parentElement.getBoundingClientRect();
+    const centerX = (label.left + label.width / 2 - bounds.left) / bounds.width;
+    const centerY = 1 - (label.top + label.height / 2 - bounds.top) / bounds.height;
+    const unit = Math.min(bounds.width, bounds.height);
+    const radius = unit * .068;
+    const rotation = Math.random() * Math.PI * 2;
+    let frame, previous, elapsed = STEP, tick = 0, next = 0;
 
     function stop() {
-      pause();
-      window.removeEventListener('pointermove', queuePointer);
-      window.removeEventListener('pointerdown', queuePointer);
-      window.removeEventListener('pagehide', leave);
-      window.removeEventListener('pageshow', syncVisibility);
-      document.removeEventListener('visibilitychange', syncVisibility);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pagehide', stop);
       motion.removeEventListener('change', stop);
       canvas.removeEventListener('webglcontextlost', stop);
       canvas.remove();
@@ -74,67 +50,48 @@
 
     canvas.className = 'hero-ink';
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.opacity = .73;
+    canvas.style.opacity = 0;
     scene.appendChild(canvas);
     canvas.addEventListener('webglcontextlost', stop);
-    window.addEventListener('pointermove', queuePointer, { passive: true });
-    window.addEventListener('pointerdown', queuePointer, { passive: true });
-    window.addEventListener('pagehide', leave);
-    window.addEventListener('pageshow', syncVisibility);
-    document.addEventListener('visibilitychange', syncVisibility);
+    window.addEventListener('pagehide', stop);
     motion.addEventListener('change', stop);
 
-    function splat(x, y, dx, dy, strength) {
-      const style = getComputedStyle(scene);
-      const glow = channels(style.getPropertyValue('--landscape-glow'));
-      const mist = channels(style.getPropertyValue('--landscape-mist'));
-      if (!glow || !mist) return;
+    function jet() {
+      const angle = rotation + ((next * 3) % JETS + (Math.random() - .5) * .45) * Math.PI * 2 / JETS;
+      const x = Math.cos(angle), y = Math.sin(angle);
+      const speed = 560 + Math.random() * 350;
       const shade = Math.random();
-      const density = strength * (.34 + .66 * shade);
+      const density = .34 + .46 * shade;
       const [r, g, b] = glow.map((channel, i) => (mist[i] + (channel - mist[i]) * shade) * density);
-      fluid.splat(x, y, dx, dy, { r, g, b });
-    }
-
-    function drawPointer() {
-      const sample = pending;
-      pending = undefined;
-      const { left, top, width, height } = scene.getBoundingClientRect();
-      if (!width || !height) return;
-      const x = (sample.x - left) / width;
-      const y = 1 - (sample.y - top) / height;
-      if (x < 0 || x > 1 || y < 0 || y > 1) {
-        pointer = undefined;
-        return;
-      }
-      const continuous = !sample.fresh && pointer?.id === sample.id && sample.time - pointer.time < 180;
-      const clamp = v => Math.max(-470, Math.min(470, v));
-      const dx = continuous ? clamp((sample.x - pointer.x) * 7) : 90;
-      const dy = continuous ? clamp((pointer.y - sample.y) * 7) : 60;
-      pointer = sample;
-      splat(x, y, dx, dy, continuous ? .22 : .32);
+      fluid.splat(
+        centerX + x * radius / bounds.width,
+        centerY + y * radius / bounds.height,
+        x * speed * unit / bounds.width,
+        y * speed * unit / bounds.height,
+        { r, g, b },
+      );
+      next++;
     }
 
     function draw(now) {
-      if (document.hidden) return pause();
-      if (previous === undefined || now - previous >= 30) {
-        const elapsed = previous === undefined ? 1 / 60 : (now - previous) / 1000;
-        age += Math.min(.1, elapsed);
-        while (next < openingSplats.length && openingSplats[next][0] <= age) {
-          const [, x, y, dx, dy] = openingSplats[next++];
-          splat(x, y, dx, dy, .75);
+      elapsed += Math.min(STEP * 2, (now - (previous ?? now)) / 1000);
+      previous = now;
+      if (elapsed + 1e-7 >= STEP) {
+        while (elapsed + 1e-7 >= STEP) {
+          if (tick * STEP >= DURATION) return stop();
+          if (next < JETS && tick % 2 === 0) jet();
+          fluid.step(STEP);
+          tick++;
+          elapsed -= STEP;
         }
-        if (age >= ambientAt) {
-          const angle = Math.random() * Math.PI * 2;
-          splat(.07 + Math.random() * .86, .10 + Math.random() * .80, 170 * Math.cos(angle), 170 * Math.sin(angle), .46);
-          ambientAt = age + 2.8 + Math.random() * 1.7;
-        }
-        if (pending) drawPointer();
-        fluid.step(Math.min(.034, elapsed));
         fluid.render();
-        previous = now;
+        const age = tick * STEP;
+        const fade = Math.max(0, (age - 2.3) / (DURATION - 2.3));
+        canvas.style.opacity = .8 * Math.min(1, age / .16) * (1 - fade * fade * (3 - 2 * fade));
       }
       frame = requestAnimationFrame(draw);
     }
-    syncVisibility();
+
+    frame = requestAnimationFrame(draw);
   };
 })();

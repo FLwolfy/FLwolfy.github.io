@@ -29,7 +29,7 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
           binft(title, title.textContent, {
             delay: 37.5,
             onNearEnd: () => root.classList.add('home-intro-arriving'),
-            onComplete: () => window.playLandingInk?.(document.getElementById('imgs'))
+            onComplete: () => window.playLandingInk?.(document.getElementById('imgs'), title)
           });
           root.classList.add('home-intro-typing');
         }, 300);

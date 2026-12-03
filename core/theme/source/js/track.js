@@ -27,7 +27,7 @@
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
         asyncRenderInternal: 30,   // 触发下一个 slot 异步渲染的时间间隔（ms）
         contentFadeInMs: 220,      // 异步内容回填后的淡入时长（ms）
-        wheelStopSpeed: 0.55,      // 真实停止判定：速度阈值（offset/s）
+        wheelStopGap: 0.55 / 60,
         wheelStopStableMs: 120,    // 真实停止判定：持续低速时长（ms）
         detailPreviewMaxBlocks: 36,
         detailPreviewFillRatio: 1.08,
@@ -45,6 +45,7 @@
     let animationFrameId = null;
     let snapTimer = null;
     let detailTimer = null;
+    const offsetDecay = 1 - CONFIG.animateSpeed / 60;
     let lastTime = null;
 
     let isTouchDragging = false;
@@ -80,7 +81,7 @@
     let targetOffset = 0;
     let wheelInputActive = false;
     let wheelDecayElapsedMs = 0;
-    let wheelPrevSpeed = Infinity;
+    let wheelPrevGap = Infinity;
     let detailFlowToken = 0;
     let postCssReadyPromise = null;
     let detailReadyForBg = false;
@@ -298,7 +299,7 @@
     function resetWheelStopState() {
         wheelInputActive = false;
         wheelDecayElapsedMs = 0;
-        wheelPrevSpeed = Infinity;
+        wheelPrevGap = Infinity;
     }
 
     // ================================
@@ -956,17 +957,17 @@
     function markWheelInputActive() {
         wheelInputActive = true;
         wheelDecayElapsedMs = 0;
-        wheelPrevSpeed = Infinity;
+        wheelPrevGap = Infinity;
         clearSnapTimer();
     }
 
     function maybeSnapOnPhysicalStop(deltaSec) {
         if (!wheelInputActive || deltaSec <= 0) return;
-        const speed = Math.abs(targetOffset - offset) / deltaSec;
-        const isDecaying = speed <= wheelPrevSpeed + 0.0001;
-        wheelPrevSpeed = speed;
+        const gap = Math.abs(targetOffset - offset);
+        const isDecaying = gap <= wheelPrevGap + 0.0001 / 60;
+        wheelPrevGap = gap;
 
-        if (isDecaying && speed <= CONFIG.wheelStopSpeed) {
+        if (isDecaying && gap <= CONFIG.wheelStopGap) {
             wheelDecayElapsedMs += deltaSec * 1000;
         } else {
             wheelDecayElapsedMs = 0;
@@ -1583,13 +1584,13 @@
     // 动画循环
     // ================================
     function animate(timestamp) {
-        if (timestamp) {
+        if (timestamp !== undefined) {
             if (lastTime === null) lastTime = timestamp;
-            const delta = (timestamp - lastTime) / 1000;
+            const delta = Math.min(.05, (timestamp - lastTime) / 1000);
             lastTime = timestamp;
 
             if (delta > 0) {
-                offset += (targetOffset - offset) * delta * CONFIG.animateSpeed;
+                offset += (targetOffset - offset) * (1 - offsetDecay ** (delta * 60));
                 if (Math.abs(targetOffset - offset) <= CONFIG.settleThreshold) {
                     offset = targetOffset;
                 }

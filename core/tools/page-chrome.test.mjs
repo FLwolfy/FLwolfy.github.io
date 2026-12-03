@@ -21,7 +21,6 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only,\s*\.landing-only body\.loaded \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
-  assert.match(css, /\.landing-only #header:has\(\.hero-ink\) \{\s*touch-action: pinch-zoom;/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.landing-only\.home-intro:not\(\.home-intro-arriving\)[^{}]*\{\s*visibility: hidden;/);
   assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
@@ -78,61 +77,98 @@ test('landing ink keeps the plain mountain entrance when motion or WebGL is unav
   assert.equal(canvas.height, 540);
 });
 
-test('landing ink scatters varied dye, accepts viewport input, and pauses while hidden', () => {
+test('landing ink is a single radial burst with varied shades and frame-rate-independent cleanup', () => {
   const source = readFileSync(new URL('../theme/source/js/landing-ink.js', import.meta.url), 'utf8');
-  const callbacks = new Map();
-  const events = () => ({
-    addEventListener: (type, fn) => callbacks.set(type, fn),
-    removeEventListener: type => callbacks.delete(type),
-  });
-  let removed = false, disposed = false;
-  const canvas = { ...events(), style: {}, setAttribute() {}, remove: () => { removed = true; } };
-  const document = { ...events(), hidden: false, createElement: () => canvas };
-  const dye = [];
-  const fluid = {
-    splat: (...args) => dye.push(args), step() {}, render() {},
-    dispose: () => { disposed = true; },
-  };
-  const window = { ...events(), createAquaInk: () => fluid };
-  const motion = { ...events(), matches: true };
-  let draw, shade = 0;
-  runInNewContext(source, {
-    window, document, matchMedia: () => motion,
-    getComputedStyle: () => ({ getPropertyValue: () => '#d7a8f2' }),
-    Math: Object.assign(Object.create(Math), { random: () => (shade += .1) % 1 }),
-    requestAnimationFrame: fn => { draw = fn; return 1; },
-    cancelAnimationFrame: () => { draw = undefined; },
-  });
-  const scene = {
-    getBoundingClientRect: () => ({ left: 10, top: 20, width: 1000, height: 600 }),
-    appendChild: node => assert.equal(node, canvas),
-  };
-  window.playLandingInk(scene);
-  for (let now = 0; now <= 900; now += 34) draw(now);
-  assert.equal(dye.length, 7);
-  assert.ok(dye.some(([x, y]) => x < .2 && y > .6));
-  assert.ok(dye.some(([x, y]) => x > .8 && y < .3));
-  assert.equal(new Set(dye.map(([, , , , color]) => color.r)).size, 7);
+  function simulate(hz) {
+    const callbacks = new Map();
+    const events = () => ({
+      addEventListener: (type, fn) => callbacks.set(type, fn),
+      removeEventListener: type => callbacks.delete(type),
+    });
+    let removed = false, disposed = false, draw, shade = 0;
+    const canvas = { ...events(), style: {}, setAttribute() {}, remove: () => { removed = true; } };
+    const document = { createElement: () => canvas };
+    const dye = [], steps = [];
+    const fluid = {
+      splat: (x, y, dx, dy, color) => dye.push([x, y, dx, dy, { ...color }]),
+      step: dt => steps.push(dt), render() {},
+      dispose: () => { disposed = true; },
+    };
+    const window = { ...events(), createAquaInk: () => fluid };
+    const motion = { ...events(), matches: true };
+    runInNewContext(source, {
+      window, document, matchMedia: () => motion,
+      getComputedStyle: () => ({ getPropertyValue: () => '#d7a8f2' }),
+      Math: Object.assign(Object.create(Math), { random: () => (shade += .37) % 1 }),
+      requestAnimationFrame: fn => { draw = fn; return 1; },
+      cancelAnimationFrame: () => { draw = undefined; },
+    });
+    const scene = {
+      getBoundingClientRect: () => ({ left: 10, top: 20, width: 1000, height: 600 }),
+      appendChild: node => assert.equal(node, canvas),
+    };
+    const title = { parentElement: { getBoundingClientRect: () => ({ left: 300, top: 210, width: 220, height: 100 }) } };
+    window.playLandingInk(scene, title);
+    assert.deepEqual([...callbacks.keys()].sort(), ['change', 'pagehide', 'webglcontextlost']);
+    let frame = 0;
+    while (draw && frame <= 6 * hz) draw(frame++ * 1000 / hz);
+    assert.ok(Math.abs((frame - 1) / hz - 5) <= 1 / hz);
+    assert.ok(removed && disposed);
+    assert.equal(callbacks.size, 0);
+    return { dye, steps };
+  }
 
-  callbacks.get('pointermove')({ isPrimary: true, pointerId: 1, clientX: 960, clientY: 320, timeStamp: 940 });
-  draw(940);
-  assert.deepEqual(dye.at(-1).slice(0, 2), [.95, .5]);
-  callbacks.get('pointerdown')({ isPrimary: true, pointerId: 2, clientX: 60, clientY: 20, timeStamp: 980, type: 'pointerdown' });
-  draw(980);
-  assert.deepEqual(dye.at(-1).slice(0, 2), [.05, 1]);
-  for (let now = 1020; now <= 5000; now += 34) draw(now);
-  assert.ok(dye.length > 9);
-  assert.equal(removed, false);
+  const baseline = simulate(60);
+  assert.deepEqual(simulate(30), baseline);
+  assert.deepEqual(simulate(144), baseline);
+  assert.equal(baseline.steps.length, 150);
+  assert.equal(baseline.dye.length, 10);
+  assert.equal(new Set(baseline.dye.map(([, , , , color]) => color.r)).size, 10);
+  for (const [x, y, dx, dy] of baseline.dye) {
+    assert.ok(Math.abs(x - .4) < .07 && Math.abs(y - .6) < .07);
+    assert.ok((x - .4) * dx > 0 && (y - .6) * dy > 0);
+  }
+  assert.equal(new Set(baseline.dye.map(([, , dx, dy]) => `${Math.sign(dx)},${Math.sign(dy)}`)).size, 4);
+});
 
-  document.hidden = true;
-  callbacks.get('visibilitychange')();
-  assert.equal(draw, undefined);
-  document.hidden = false;
-  callbacks.get('visibilitychange')();
-  assert.equal(typeof draw, 'function');
-  callbacks.get('change')();
-  assert.ok(removed && disposed);
-  assert.equal(callbacks.size, 0);
+test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz', () => {
+  function simulate(name, hz, lastFrame = 2000, resume = false) {
+    const source = readFileSync(new URL(`../theme/source/js/${name}.js`, import.meta.url), 'utf8');
+    const draws = [];
+    const window = { innerWidth: 1000, innerHeight: 600, scrollY: 0 };
+    const container = { offsetWidth: 1000, offsetHeight: 140, appendChild() {} };
+    const context = new Proxy({
+      clearRect: () => { draws.length = 0; },
+      translate: (...position) => draws.push(position),
+      lineTo: (...position) => draws.push(position),
+    }, { get: (target, key) => target[key] ?? (() => {}) });
+    const canvas = { style: {}, getContext: () => context };
+    const document = {
+      currentScript: { dataset: { image: 'sakura.png' } },
+      createElement: () => canvas,
+      getElementById: () => container,
+      body: container,
+    };
+    const requestAnimationFrame = fn => { draw = fn; return 1; };
+    let draw, ready;
+    window.addEventListener = (name, fn) => { if (name === 'DOMContentLoaded') ready = fn; };
+    runInNewContext(source + (name === 'fish' ? '\nRENDERER.init();' : ''), {
+      window, document, requestAnimationFrame, Image: class {},
+      getComputedStyle: () => ({ getPropertyValue: () => '' }),
+      Math: Object.assign(Object.create(Math), { random: () => .5 }),
+    });
+    ready?.();
+    for (let i = 0; i <= hz * lastFrame / 1000; i++) draw(i * 1000 / hz);
+    if (resume) draw(lastFrame + 30000);
+    return { draws, opacity: canvas.style.opacity };
+  }
+
+  for (const name of ['fish', 'petals']) {
+    const baseline = simulate(name, 60);
+    assert.deepEqual(simulate(name, 30), baseline, name);
+    assert.deepEqual(simulate(name, 144), baseline, name);
+    assert.deepEqual(simulate(name, 60, 2000, true), simulate(name, 60, 2050), name);
+  }
 });
 
 test('host widgets are explicitly enabled through theme configuration', () => {

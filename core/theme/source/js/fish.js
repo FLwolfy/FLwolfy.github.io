@@ -4,13 +4,15 @@ var RENDERER = {
     MAX_INTERVAL_COUNT : 50,
     INIT_HEIGHT_RATE : 0.55,
     THRESHOLD : 50,
+    STEP_MS : 1000 / 60,
 
     init : function(){
         this.setParameters();
         this.reconstructMethods();
         this.setup();
         this.bindEvent();
-        this.render();
+        this.elapsed = this.STEP_MS;
+        requestAnimationFrame(this.render);
     },
 
     setParameters : function(){
@@ -157,9 +159,7 @@ var RENDERER = {
         }
     },
 
-    render : function(){
-        requestAnimationFrame(this.render);
-
+    step : function(){
         this.controlStatus();
 
         // 波浪偏移更新
@@ -167,6 +167,23 @@ var RENDERER = {
         for(var i = 0; i < this.points.length; i++){
             this.points[i].initHeight = this.height * this.INIT_HEIGHT_RATE
                 + Math.sin(this.points[i].x / this.width * Math.PI + this.baseWaveOffset) * 50; // 50 为振幅
+        }
+        for(var i = 0; i < this.fishes.length; i++){
+            this.fishes[i].controlStatus();
+        }
+        for(var i = 0; i < this.points.length; i++){
+            this.points[i].propagate();
+        }
+    },
+
+    render : function(now){
+        requestAnimationFrame(this.render);
+        this.elapsed += Math.min(50, now - (this.previousFrame ?? now));
+        this.previousFrame = now;
+        if(this.elapsed + 1e-7 < this.STEP_MS) return;
+        while(this.elapsed + 1e-7 >= this.STEP_MS){
+            this.step();
+            this.elapsed -= this.STEP_MS;
         }
 
         // 清除画布
@@ -244,7 +261,7 @@ SURFACE_POINT.prototype = {
         }
     },
 
-    render : function(context){
+    propagate : function(){
         if(this.previous){
             this.previous.height += this.force.previous;
             this.previous.fy += this.force.previous;
@@ -253,7 +270,11 @@ SURFACE_POINT.prototype = {
             this.next.height += this.force.next;
             this.next.fy += this.force.next;
         }
-        context.lineTo(this.x, this.renderer.height - this.height);
+        this.renderHeight = this.height;
+    },
+
+    render : function(context){
+        context.lineTo(this.x, this.renderer.height - this.renderHeight);
     }
 };
 
@@ -294,7 +315,7 @@ FISH.prototype = {
         this.ay *= -1;
     },
 
-    controlStatus : function(context){
+    controlStatus : function(){
         this.previousY = this.y;
         this.x += this.vx;
         this.y += this.vy;
@@ -381,6 +402,5 @@ FISH.prototype = {
         context.restore();
 
         context.restore();
-        this.controlStatus(context);
     }
 };

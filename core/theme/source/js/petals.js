@@ -7,13 +7,13 @@
     const FLOAT_COUNT = 10; // 漂浮物数量
     const FLOAT_SCROLL_THRESHOLD = 50; // 顶部缓冲区 px
     const FADE_SPEED = 0.05; // 每帧透明度变化
+    const STEP_MS = 1000 / 60;
     const OPACITY_THRESHOLD = 0.01; // 透明度阈值（低于该值时隐藏）
 
     // ======================================================
     // 全局变量区
     // ======================================================
 
-    var stop;
     var img = new Image();
     img.src = image;
 
@@ -157,12 +157,6 @@
     // ======================================================
 
     function startFloat() {
-        requestAnimationFrame =
-            window.requestAnimationFrame ||
-            window.mozRequestAnimationFrame ||
-            window.webkitRequestAnimationFrame ||
-            window.msRequestAnimationFrame;
-
         createCanvas();
         const cxt = canvas.getContext("2d");
         if (!floatList) {
@@ -184,19 +178,21 @@
           animationFrameId = null;
         }
 
-        function loop() {
+        let previousFrame, elapsed = STEP_MS;
+        function loop(now) {
+            animationFrameId = requestAnimationFrame(loop);
+            elapsed += Math.min(50, now - (previousFrame ?? now));
+            previousFrame = now;
+            if (elapsed + 1e-7 < STEP_MS) return;
+            while (elapsed + 1e-7 >= STEP_MS) {
+                floatList.update();
+                updateCanvasOpacity();
+                elapsed -= STEP_MS;
+            }
             cxt.clearRect(0, 0, canvas.width, canvas.height);
-            floatList.update();
             floatList.draw(cxt);
-
-            // 启动透明度动画
-            updateCanvasOpacity();
-
-            // 启动下一帧
-            stop = requestAnimationFrame(loop);
-            animationFrameId = stop;
         }
-        loop();
+        animationFrameId = requestAnimationFrame(loop);
     }
 
     // ======================================================
