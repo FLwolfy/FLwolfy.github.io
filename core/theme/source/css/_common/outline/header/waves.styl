@@ -67,7 +67,7 @@ use.stop-animation {
 
 /* 平滑往返关键帧 */
 @keyframes wave {
-  0%   { transform: translate3d(calc(-1 * var(--wave-travel, $space-90-px)), 0, 0); }
-  50%  { transform: translate3d(var(--wave-travel, $space-90-px), 0, 0); }
-  100% { transform: translate3d(calc(-1 * var(--wave-travel, $space-90-px)), 0, 0); }
+  0%   { transform: translate3d(($space-90-px * -1), 0, 0); }
+  50%  { transform: translate3d($space-90-px, 0, 0); }
+  100% { transform: translate3d(($space-90-px * -1), 0, 0); }
 }

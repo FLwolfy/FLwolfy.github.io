@@ -119,26 +119,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     margin: 0;
   }
 
-  &:not([data-theme="dark"]) .waves .parallax > use {
-    --wave-travel: $space-80-px;
-    animation-duration: 60s;
-
-    &:nth-child(1) {
-      animation-delay: -16.5s;
-      fill: unquote('color-mix(in srgb, var(--grey-5) 70%, transparent)');
-    }
-
-    &:nth-child(2) {
-      animation-delay: -16s;
-      fill: unquote('color-mix(in srgb, var(--grey-4) 50%, transparent)');
-    }
-
-    &:nth-child(3) {
-      animation-delay: -15.5s;
-      fill: unquote('color-mix(in srgb, var(--grey-2) 30%, transparent)');
-    }
-  }
-
   .hero-sky {
     position: absolute;
     inset: 0 0 auto;
