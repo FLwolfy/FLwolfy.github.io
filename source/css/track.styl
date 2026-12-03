@@ -9,6 +9,7 @@
    osu-container：整体容器
    ============================== */
 .osu-container {
+  --wheel-cover-opacity: $wheel-cover-opacity-light;
   position: fixed;
   top: 11.5%;
   left: 50%;
@@ -27,7 +28,7 @@
   display: none;
   opacity: 0;
 
-  border: $hairline solid var(--grey-3);
+  border: $wheel-frame-stroke solid var(--grey-3);
   border-radius: grid-units(2);
   box-shadow: 0 ($grid-half * 1) ($grid-half * 3) var(--box-bg-shadow);
 
@@ -90,6 +91,10 @@
   }
 }
 
+[data-theme="dark"] .osu-container {
+  --wheel-cover-opacity: $wheel-cover-opacity-dark;
+}
+
 .osu-container::before {
   content: '';
   position: absolute;
@@ -100,7 +105,7 @@
   background-repeat: no-repeat;
 
   opacity: 0;
-  filter: blur(grid-units(1)); /* 这里改为 filter */
+  filter: blur($wheel-cover-blur);
   transition: opacity 0.5s ease;
 
   +mobile() {
@@ -133,8 +138,7 @@
 }
 
 .osu-container.show-bg::before {
-  opacity: 0.3;      /* fade-in */
-  filter: blur(grid-units(1)); /* 模糊背景图 */
+  opacity: var(--wheel-cover-opacity);
 }
 
 /* ==============================
@@ -211,7 +215,7 @@
   z-index: 180;
   padding: ($grid-half * 1) grid-units(1);
   border-radius: ($grid-half * 3);
-  background: var(--grey-1-a6);
+  background: var(--grey-1-a5);
   backdrop-filter: blur(($grid-half * 1));
   -webkit-backdrop-filter: blur(($grid-half * 1));
   box-shadow: 0 ($grid-half * 1) grid-units(1) var(--box-bg-shadow);
@@ -399,8 +403,8 @@
   overflow: hidden;
 
   background-color: var(--grey-3-a6);
-  backdrop-filter: blur(grid-units(1))
-  -webkit-backdrop-filter: blur(grid-units(1))
+  backdrop-filter: blur($wheel-cover-blur)
+  -webkit-backdrop-filter: blur($wheel-cover-blur)
   border-radius: 0 grid-units(1) grid-units(1) 0
   box-shadow: 0 grid-units(1) grid-units(2) $ink-site-wheel-6;
   transition: box-shadow var(--track-detail-fade-ms, 180ms) var(--track-detail-fade-ease, cubic-bezier(.22, .61, .36, 1));
