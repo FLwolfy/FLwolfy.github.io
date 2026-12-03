@@ -268,6 +268,7 @@ $item {
     @extend $item;
 
     display: flex;
+    gap: var(--grid-gutter);
     border-radius: $space-10;
 
     width: 100%;
@@ -279,6 +280,7 @@ $item {
 
     +mobile() {
       flex-direction: column;
+      gap: 0;
       height: fit-content;
       max-height: fit-content;
     }
@@ -293,9 +295,8 @@ $item {
   }
 
   .cover {
-    width: grid-span(calc(var(--grid-main-columns) / 2));
+    width: unquote('calc((100% - var(--grid-gutter)) / 2)');
     flex: none;
-    margin-right: var(--grid-gutter);
     clip-path: polygon(0 0, 92% 0%, 100% 100%, 0% 100%);
     border-radius: $space-10 0 0 $space-10;
     overflow: hidden;
@@ -318,12 +319,14 @@ $item {
 
   .info {
     position: relative;
-    width: grid-span(calc(var(--grid-main-columns) / 2));
+    flex: 1;
+    min-width: 0;
     padding: $space-16 $space-24 $space-48 0;
     perspective: $space-1000;
 
     +mobile() {
       width: 100%;
+      flex: none;
       height: $space-224;
       padding: 0 $space-16 $space-48;
     }
@@ -369,8 +372,6 @@ $item {
     }
 
     .cover {
-      margin-right: auto;
-      margin-left: $space-24;
       clip-path: polygon(0 0%, 100% 0%, 100% 100%, 8% 100%);
       border-radius: 0 $space-10 $space-10 0;
 

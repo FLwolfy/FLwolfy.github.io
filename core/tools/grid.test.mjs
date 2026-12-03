@@ -17,4 +17,6 @@ test('grid tiers share base-unit geometry and fit at their lower thresholds', ()
     assert.ok(Number(container) + 2 * margin <= thresholds[i]);
   }
   assert.deepEqual([...css.matchAll(/@media \(min-width: (\d+)px\)/g)].map(match => Number(match[1])), thresholds.slice(1));
+  assert.match(css, /--grid-debug-row: 32px/);
+  assert.match(css, /\.debug-grid-overlay \{[^}]*inset: 0;[^}]*--debug-grid-start: calc\(\(100% - var\(--layout-width\)\) \/ 2\);/);
 });
