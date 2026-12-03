@@ -4,5 +4,6 @@ block hero
     svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
         each mountain in page.mountains
             path(d=mountain)
+    include _partials/landscape-tree.svg
 
 block belowHero

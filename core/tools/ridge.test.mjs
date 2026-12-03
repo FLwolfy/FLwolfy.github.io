@@ -17,11 +17,21 @@ test('ridge renders five smooth closed silhouettes from interleaved activity', (
   const snapshot = JSON.parse(readFileSync(new URL('../site/static/_data/ridge.json', import.meta.url), 'utf8'));
   const paths = ridgePaths(snapshot.rows);
   assert.equal(paths.length, 5);
-  for (const [i, path] of paths.entries()) {
-    assert.match(path, /^M 0\.0 [\d.]+ C .* V 1000 H 0 Z$/);
+  const crests = [];
+  for (const path of paths) {
+    assert.match(path, /^M 0\.000 [\d.]+ C .* V 1000 H 0 Z$/);
     assert.equal(path.match(/ C /g).length, 23);
     assert.doesNotMatch(path, /NaN|Infinity/);
+    const segments = [...path.matchAll(/C ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/g)]
+      .map(match => match.slice(1).map(Number));
+    for (let i = 1; i < segments.length; i++) {
+      const [, , , endControlY, , jointY] = segments[i - 1];
+      assert.ok(Math.abs(jointY - endControlY - (segments[i][1] - jointY)) < .003);
+    }
+    crests.push(Math.min(Number(path.split(' ')[2]), ...segments.map(segment => segment[5])));
   }
+  assert.ok(crests[0] < 175 && crests.at(-1) > 700);
+  assert.ok(crests.every((crest, i) => i === 0 || crest - crests[i - 1] > 90));
   const inactive = ridgePaths(snapshot.rows.map(row => row.map(() => 0)));
   assert.ok(paths.every((path, i) => path !== inactive[i]));
   const changed = snapshot.rows.map(row => [...row]);

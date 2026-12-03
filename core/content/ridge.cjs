@@ -16,13 +16,30 @@ function activityRows(timestamps, now) {
 }
 
 const LAYERS = [
-  [674, 136],
-  [731, 178],
-  [786, 202],
-  [841, 190],
-  [893, 160],
+  [416, 266],
+  [550, 249],
+  [681, 252],
+  [806, 242],
+  [935, 216],
 ];
-const SMOOTHING = [1, 4, 10, 16, 19, 16, 10, 4, 1];
+const SMOOTHING = [1, 4, 10, 19, 28, 32, 28, 19, 10, 4, 1];
+
+function silhouette(heights) {
+  const step = 1000 / (heights.length - 1);
+  const rises = heights.slice(1).map((y, i) => y - heights[i]);
+  const tangents = heights.map((_, i) => {
+    const before = rises[i - 1] ?? rises[i];
+    const after = rises[i] ?? before;
+    return before * after > 0 ? 2 * before * after / (before + after) : 0;
+  });
+  const point = (x, y) => `${x.toFixed(3)} ${y.toFixed(3)}`;
+  const segments = rises.map((_, i) => {
+    const start = point((i + 1 / 3) * step, heights[i] + tangents[i] / 3);
+    const end = point((i + 2 / 3) * step, heights[i + 1] - tangents[i + 1] / 3);
+    return `C ${start} ${end} ${point((i + 1) * step, heights[i + 1])}`;
+  });
+  return `M ${point(0, heights[0])} ${segments.join(' ')} V 1000 H 0 Z`;
+}
 
 function ridgePaths(rows) {
   const bands = LAYERS.map(() => Array(24).fill(0));
@@ -46,17 +63,7 @@ function ridgePaths(rows) {
   return curves.map((curve, layer) => {
     const [baseline, height] = LAYERS[layer];
     const peak = Math.max(...curve);
-    const points = curve.map((count, hour) => [
-      hour * 1000 / (curve.length - 1),
-      baseline - (peak ? height * Math.sqrt(count / peak) : 0),
-    ]);
-    const point = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-    const segments = points.slice(1).map((current, i) => {
-      const previous = points[i];
-      const mid = (previous[0] + current[0]) / 2;
-      return `C ${point([mid, previous[1]])} ${point([mid, current[1]])} ${point(current)}`;
-    });
-    return `M ${point(points[0])} ${segments.join(' ')} V 1000 H 0 Z`;
+    return silhouette(curve.map(count => baseline - (peak ? height * (count / peak) ** .8 : 0)));
   });
 }
 
