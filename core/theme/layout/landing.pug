@@ -15,9 +15,6 @@ block header
         span.home-title-text(aria-hidden="true")= homeName
 
 block hero
-    - var background = page.home.background
-    if background
-        .hero-backdrop(aria-hidden="true" style=`opacity: var(--hero-backdrop-opacity, 0); --hero-backdrop-light: url("${url_for('/home/' + background.light)}"); --hero-backdrop-dark: url("${url_for('/home/' + background.dark)}")`)
     if page.mountains.length
         svg.hero-landscape(viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false")
             each mountain in page.mountains

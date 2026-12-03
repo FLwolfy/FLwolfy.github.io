@@ -16,7 +16,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.doesNotMatch(landing, /\bsubtitle\b/);
   assert.match(landing, /^block belowHero\s*$/m);
   assert.match(landing, /data-activity=mountain\.activity/);
-  assert.match(landing, /hero-backdrop.*opacity: var\(--hero-backdrop-opacity, 0\).*--hero-backdrop-light.*--hero-backdrop-dark/);
+  assert.doesNotMatch(landing, /hero-backdrop/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
@@ -24,10 +24,12 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
-  assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-backdrop \{\s*background-image: var\(--hero-backdrop-dark\);/);
-  assert.match(css, /\.landing-only\.home-intro:not\(\.home-intro-complete\) \.hero-backdrop \{\s*--hero-backdrop-opacity: 0;/);
+  assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
-  assert.match(typing, /onComplete: \(\) => \{\s*root.classList.add\('home-intro-complete'\)/);
+  assert.doesNotMatch(typing, /onNearEnd:/);
+  assert.match(typing, /onComplete: \(\) => \{\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
+  const home = yaml.load(readFileSync(new URL('../../home/home.yml', import.meta.url), 'utf8'));
+  assert.equal(home.intro.typingDelay, 60);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.landing-only\.home-intro:not\(\.home-intro-arriving\)[^{}]*\{\s*visibility: hidden;/);
   assert.match(css, /\.landing-only\.home-intro-arriving #nav \{\s*animation: landing-nav-in /);
   assert.match(css, /\.landing-only\.home-intro-arriving #waves \{\s*animation: landing-water-in /);
@@ -69,17 +71,21 @@ test('landing ink keeps the plain mountain entrance when motion or WebGL is unav
   const window = {};
   const motion = { matches: false };
   let attempts = 0;
+  let arrivals = 0;
+  const arrive = () => { arrivals++; };
   const canvas = {};
   window.createAquaInk = () => (++attempts, null);
   const document = { createElement: () => canvas };
   const getComputedStyle = () => ({ getPropertyValue: token => token === '--landscape-glow' ? 'rgb(255, 219, 255)' : '#b394ab' });
   runInNewContext(source, { window, document, getComputedStyle, matchMedia: () => motion });
   const scene = { getBoundingClientRect: () => ({ width: 1500, height: 900 }) };
-  window.playLandingInk(scene);
+  window.playLandingInk(scene, undefined, arrive);
   assert.equal(attempts, 0);
+  assert.equal(arrivals, 1);
   motion.matches = true;
-  window.playLandingInk(scene);
+  window.playLandingInk(scene, undefined, arrive);
   assert.equal(attempts, 1);
+  assert.equal(arrivals, 2);
   assert.equal(canvas.width, 900);
   assert.equal(canvas.height, 540);
 });
@@ -95,10 +101,11 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
     let removed = false, disposed = false, draw, randomCalls = 0;
     const canvas = { ...events(), style: { setProperty: (key, val) => { canvas.style[key] = val; } }, setAttribute() {}, remove: () => { removed = true; } };
     const document = { createElement: () => canvas };
-    const dye = [], steps = [];
+    const dye = [], steps = [], arrivals = [];
+    let renders = 0;
     const fluid = {
       splat: (x, y, dx, dy, color) => dye.push([x, y, dx, dy, { ...color }]),
-      step: dt => steps.push(dt), render() {},
+      step: dt => steps.push(dt), render() { renders++; },
       dispose: () => { disposed = true; },
     };
     const window = { ...events(), createAquaInk: () => fluid };
@@ -118,17 +125,20 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
       dataset: { inkJets: String(jetCount), inkBrightness: '0.62' },
       getBoundingClientRect: () => ({ left: 300, top: 210, width: 220, height: 100 }),
     } };
-    window.playLandingInk(scene, title);
+    window.playLandingInk(scene, title, () => arrivals.push([dye.length, renders]));
+    assert.deepEqual(arrivals, []);
     assert.deepEqual([...callbacks.keys()].sort(), ['change', 'pagehide', 'webglcontextlost']);
     draw(0);
     assert.equal(dye.length, jetCount);
     assert.equal(canvas.style['--landing-ink-brightness'], '0.62');
     assert.equal(steps.length, 1);
+    assert.deepEqual(arrivals, [[jetCount, 1]]);
     let frame = 1;
     while (draw && frame <= 6 * hz) draw(frame++ * 1000 / hz);
     assert.ok(Math.abs((frame - 1) / hz - 5) <= 1 / hz);
     assert.ok(removed && disposed);
     assert.equal(callbacks.size, 0);
+    assert.deepEqual(arrivals, [[jetCount, 1]]);
     return { dye, steps };
   }
 

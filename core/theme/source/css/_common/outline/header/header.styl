@@ -114,33 +114,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     margin: 0;
   }
 
-  .hero-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: center / cover no-repeat var(--hero-backdrop-light);
-    --hero-backdrop-opacity: .62;
-
-    +mobile() {
-      background-size: contain;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: opacity $landing-rise-duration $landing-rise-easing;
-    }
-  }
-
-  &[data-theme="dark"] .hero-backdrop {
-    background-image: var(--hero-backdrop-dark);
-    --hero-backdrop-opacity: .72;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    &.home-intro:not(.home-intro-complete) .hero-backdrop {
-      --hero-backdrop-opacity: 0;
-    }
-  }
-
   .hero-ink {
     position: absolute;
     inset: 0;

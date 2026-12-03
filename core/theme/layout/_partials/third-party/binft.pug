@@ -28,10 +28,10 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
           }
           binft(title, title.textContent, {
             delay: Number(title.parentElement.dataset.typingDelay),
-            onNearEnd: () => root.classList.add('home-intro-arriving'),
             onComplete: () => {
-              root.classList.add('home-intro-complete');
-              window.playLandingInk?.(document.getElementById('imgs'), title);
+              const arrive = () => root.classList.add('home-intro-arriving');
+              if (window.playLandingInk) window.playLandingInk(document.getElementById('imgs'), title, arrive);
+              else arrive();
             }
           });
           root.classList.add('home-intro-typing');

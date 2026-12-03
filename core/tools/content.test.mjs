@@ -41,17 +41,15 @@ test('the authoring tree contains both migrated posts and drafts and valid works
   assert.equal(readRidge(root).rows.length, 26);
 });
 
-test('homepage settings validate assets, intro options and activity data', t => {
+test('homepage settings validate intro options and activity data', t => {
   const root = mkdtempSync(join(tmpdir(), 'home-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'home'));
   const write = (name, data) => writeFileSync(join(root, 'home', name), JSON.stringify(data));
-  const home = { title: 'Example', github: 'example', background: false, mountains: false, fish: false,
+  const home = { title: 'Example', github: 'example', mountains: false, fish: false,
     intro: { typingDelay: 0, ink: false } };
   write('home.yml', home);
   assert.deepEqual(readHome(root), home);
-  write('home.yml', { ...home, background: { light: 'assets/missing.svg', dark: 'assets/missing.svg' } });
-  assert.throws(() => readHome(root), /home\/home.yml: background.light does not exist/);
   write('home.yml', { ...home, intro: { typingDelay: 75, ink: { jets: 0, darkBrightness: .62 } } });
   assert.throws(() => readHome(root), /home\/home.yml: intro.ink.jets must be an integer/);
   write('ridge.json', { since: '2026-06-08', rows: [[-1]] });

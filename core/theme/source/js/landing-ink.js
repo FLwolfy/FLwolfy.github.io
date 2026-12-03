@@ -9,15 +9,15 @@
     return (hex || rgb)?.slice(1).map(channel => parseInt(channel, hex ? 16 : 10) / 255);
   }
 
-  window.playLandingInk = (scene, title) => {
+  window.playLandingInk = (scene, title, onBurst) => {
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    if (!motion.matches || !scene || !window.createAquaInk) return;
+    if (!motion.matches || !scene || !window.createAquaInk) return onBurst?.();
     const bounds = scene.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    if (!bounds.width || !bounds.height) return onBurst?.();
     const style = getComputedStyle(scene);
     const glow = channels(style.getPropertyValue('--landscape-glow'));
     const mist = channels(style.getPropertyValue('--landscape-mist'));
-    if (!glow || !mist) return;
+    if (!glow || !mist) return onBurst?.();
 
     const portrait = bounds.height > bounds.width;
     const canvas = document.createElement('canvas');
@@ -28,7 +28,7 @@
       simResolution: portrait ? 76 : 100,
       dyeResolution: portrait ? 256 : 384,
     });
-    if (!fluid) return;
+    if (!fluid) return onBurst?.();
 
     const label = title.parentElement.getBoundingClientRect();
     const jets = Number(title.parentElement.dataset?.inkJets ?? 10);
@@ -40,6 +40,11 @@
     const rotation = Math.random() * Math.PI * 2;
     let frame, previous, elapsed = STEP, tick = 0;
 
+    function signalBurst() {
+      onBurst?.();
+      onBurst = undefined;
+    }
+
     function stop() {
       cancelAnimationFrame(frame);
       window.removeEventListener('pagehide', stop);
@@ -47,6 +52,7 @@
       canvas.removeEventListener('webglcontextlost', stop);
       canvas.remove();
       fluid.dispose();
+      signalBurst();
     }
 
     canvas.className = 'hero-ink';
@@ -91,6 +97,7 @@
         const age = tick * STEP;
         const fade = Math.max(0, (age - 2.3) / (DURATION - 2.3));
         canvas.style.opacity = .8 * Math.min(1, age / .16) * (1 - fade * fade * (3 - 2 * fade));
+        signalBurst();
       }
       frame = requestAnimationFrame(draw);
     }

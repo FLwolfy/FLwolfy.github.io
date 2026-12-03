@@ -105,7 +105,7 @@ function readWorks(root) {
 
 function readHome(root) {
   const file = 'home/home.yml';
-  const { fail, text, asset } = validator(root, file);
+  const { fail, text } = validator(root, file);
   const home = readYaml(root, file);
   const boolean = (value, field) => {
     if (typeof value !== 'boolean') fail(field, 'must be true or false');
@@ -113,9 +113,6 @@ function readHome(root) {
   text(home?.title, 'title');
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(home.github ?? '')) {
     fail('github', 'must be a GitHub username');
-  }
-  if (home.background !== false) {
-    for (const mode of ['light', 'dark']) asset(home.background?.[mode], 'background.' + mode, 'svg|avif|webp|png|jpe?g');
   }
   boolean(home.mountains, 'mountains');
   boolean(home.fish, 'fish');
