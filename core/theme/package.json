@@ -9,15 +9,15 @@
         "hexo": "^7.3.0"
     },
     "dependencies": {
-        "esbuild": "^0.25.8",
+        "esbuild": "^0.28.2",
         "hexo-pagination": "^4.0.0",
         "hexo-renderer-aether": "^0.0.6",
         "hexo-renderer-pug": "^3.0.0",
         "hexo-renderer-stylus": "^3.0.1",
-        "hexo-util": "^3.3.0",
+        "hexo-util": "^4.0.0",
         "js-yaml": "^4.1.0",
-        "katex": "^0.16.22",
-        "mouse-firework": "^0.1.1",
+        "katex": "^0.19.1",
+        "mouse-firework": "^0.3.0",
         "shokax-uikit": "0.0.5",
         "theme-shokax-anime": "^0.0.8"
     },
