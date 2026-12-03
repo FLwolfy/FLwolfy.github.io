@@ -3,6 +3,9 @@ include _mixin/card.pug
 include _mixin/postmeta.pug
 include _mixin/segment.pug
 
+block heroCovers
+    - covers = _cover_index(page, true)
+
 block head
     != _css('page.css')
 
@@ -35,4 +38,3 @@ block content
             +indexPosts(page.posts, page.current === 1)
     block indexPagination
         include _partials/pagination.pug
-

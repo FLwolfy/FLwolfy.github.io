@@ -44,10 +44,10 @@
     transform-style: preserve-3d;
   }
 
-  // 动态设置每个 item 的延迟，确保顺序切换
+  // Start the first slide at the end of its 3s fade-in.
   for num in (1 .. 6) {
     .item:nth-child({num}) {
-      animation-delay: unit((num - 1) * 10, 's'); // 每张 10s
+      animation-delay: unit((num - 1) * 10 - 3, 's');
     }
   }
 

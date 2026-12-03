@@ -4,7 +4,7 @@ const randomBG = function(count = 1, image_list = []) {
     let i;
     if (count && count > 1) {
         let shuffled = image_list.slice(0);
-        while(shuffled.length <= 6){
+        while(shuffled.length < count){
             shuffled = shuffled.concat(image_list.slice(0));
         }
         i = shuffled.length;
@@ -65,14 +65,18 @@ hexo.extend.helper.register('_cover', function(item, num) {
         return randomBG(num || 1, image_list);
     }
 });
-hexo.extend.helper.register('_cover_index', function(item) {
+let indexPlaylist;
+hexo.extend.filter.register('before_generate', () => { indexPlaylist = undefined; });
+
+hexo.extend.helper.register('_cover_index', function(item, shared = false) {
     const { index_images, image_list } = hexo.theme.config;
     if (item.cover) {
         return this._image_url(item.cover, item.path);
     } else if (item.photos && item.photos.length > 0) {
         return this._image_url(item.photos[0], item.path);
     } else {
-        return randomBG(6, index_images.length === 0 ? image_list : index_images);
+        const images = index_images.length === 0 ? image_list : index_images;
+        return shared ? (indexPlaylist ??= randomBG(6, images)) : randomBG(6, images);
     }
 });
 hexo.extend.helper.register('_permapath', function(str) {

@@ -2,7 +2,9 @@ include ../_mixin/breadcrumb.pug
 include ../_mixin/sidebar.pug
 include ../_mixin/widgets.pug
 
-- var covers = _cover_index(page, 6)
+- var covers
+block heroCovers
+    - covers = _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
 - var enableCover = theme.homeConfig?.coverConfig?.enableCover
