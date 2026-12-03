@@ -30,9 +30,12 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
   assert.match(css, /\.landing-only \.hero-sky \{[^}]*height: var\(--hero-sky-height\);[^}]*background: center top\s*\/\s*cover no-repeat var\(--hero-sky-image\);[^}]*mask-image: linear-gradient\(var\(--grey-9\) var\(--hero-sky-fade-start\), transparent\);/);
   assert.match(css, /\.landing-only:not\(\[data-theme="dark"\]\) \.hero-sky \{\s*opacity: var\(--hero-sky-light-opacity, 1\);/);
-  for (const [layer, color, opacity] of [[1, 5, 70], [2, 4, 50], [3, 2, 30]]) {
-    assert.ok(css.includes(`.landing-only:not([data-theme="dark"]) .waves .parallax > use:nth-child(${layer}) {\n  fill: color-mix(in srgb, var(--grey-${color}) ${opacity}%, transparent);`));
+  const lightWaves = '.landing-only:not([data-theme="dark"]) .waves .parallax > use';
+  assert.ok(css.includes(`${lightWaves} {\n  --wave-travel: 80px;\n  animation-duration: 60s;`));
+  for (const [layer, delay, color, opacity] of [[1, -16.5, 5, 70], [2, -16, 4, 50], [3, -15.5, 2, 30]]) {
+    assert.ok(css.includes(`${lightWaves}:nth-child(${layer}) {\n  animation-delay: ${delay}s;\n  fill: color-mix(in srgb, var(--grey-${color}) ${opacity}%, transparent);`));
   }
+  assert.match(css, /\.parallax > use:nth-child\(4\) \{\s*animation-duration: 60s;\s*animation-delay: -15s;\s*fill: var\(--grey-1\);/);
   assert.match(css, /\.landing-only:has\(\.hero-sky\) #nav:not\(\.show\) \{\s*background: color-mix\(in srgb, var\(--landscape-sky\) 75%, transparent\);\s*backdrop-filter: blur\(20px\);/);
   assert.match(css, /\.landing-only \.hero-landscape \.mountain-layer:nth-child\(2\) \.mountain-body \{[^}]*filter: blur\(12px\);/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
