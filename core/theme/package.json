@@ -9,7 +9,7 @@
         "hexo": "^7.3.0"
     },
     "dependencies": {
-        "esbuild": "^0.25.8",
+        "esbuild": "^0.28.2",
         "hexo-pagination": "^4.0.0",
         "hexo-renderer-aether": "^0.0.6",
         "hexo-renderer-pug": "^3.0.0",
