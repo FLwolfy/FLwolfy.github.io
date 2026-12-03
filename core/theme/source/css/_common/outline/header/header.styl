@@ -158,6 +158,14 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     .mountain-layer:nth-child(5) .mountain-body { opacity: .66; }
   }
 
+  &:not([data-theme="dark"]) .hero-landscape {
+    .mountain-layer:nth-child(1) .mountain-body { fill: var(--grey-7); }
+    .mountain-layer:nth-child(2) .mountain-body { fill: unquote('color-mix(in srgb, var(--landscape-ink), var(--landscape-mist) 25%)'); }
+    .mountain-layer:nth-child(3) .mountain-body { fill: unquote('color-mix(in srgb, var(--landscape-ink), var(--landscape-mist) 55%)'); }
+    .mountain-layer:nth-child(4) .mountain-body { fill: var(--landscape-mist); }
+    .mountain-layer:nth-child(5) .mountain-body { fill: unquote('color-mix(in srgb, var(--landscape-mist), var(--grey-3) 45%)'); }
+  }
+
   .mountain-ridge {
     fill: none;
     stroke: var(--landscape-glow);
