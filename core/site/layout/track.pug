@@ -1,226 +1,227 @@
-//- layout/track.pug
+if page.shell !== 'focused'
+  //- layout/track.pug
 
-//- ==========================
-//- CSS / JS
-//- ==========================
-link(rel="stylesheet", href=url_for('/css/track.css'))
-link(rel="stylesheet", href=url_for('/css/post.css'))
-script(src=url_for('/js/track.js'))
+  //- ==========================
+  //- CSS / JS
+  //- ==========================
+  link(rel="stylesheet", href=url_for('/css/track.css'))
+  link(rel="stylesheet", href=url_for('/css/post.css'))
+  script(src=url_for('/js/track.js'))
 
-//- ==========================
-//- 所有 Mixin
-//- ==========================
-mixin PMRender(item, full)
-  - full ||= false
-  div(class="meta")
-    - var create_title = __('post.created') + __('symbol.colon') + full_date(item.date)
-    span(class="item" title=create_title)
-      span(class="icon")
-        i(class="ic i-calendar")
-      if full
-        span(class="text")
-          != __('post.posted')
-      time(itemprop="dateCreated datePublished" datetime=moment(item.date).format())
-        != date(item.date)
-    if theme.post.count
-      span(class="item" title=__('symbols_count_time.count'))
+  //- ==========================
+  //- 所有 Mixin
+  //- ==========================
+  mixin PMRender(item, full)
+    - full ||= false
+    div(class="meta")
+      - var create_title = __('post.created') + __('symbol.colon') + full_date(item.date)
+      span(class="item" title=create_title)
         span(class="icon")
-          i(class="ic i-pen")
+          i(class="ic i-calendar")
         if full
           span(class="text")
-            != __('symbols_count_time.count')
-        span= symbolsCount(item)
-        span(class="text")
-          != __('symbols_count_time.word')
-    span(class="item" title=__('symbols_count_time.time'))
-      span(class="icon")
-        i(class="ic i-clock")
-      if full
-        span(class="text")
-          != __('symbols_count_time.time')
-      span= symbolsTime(item, config.symbols_count_time.awl, config.symbols_count_time.wpm, __('symbols_count_time.time_minutes'))
+            != __('post.posted')
+        time(itemprop="dateCreated datePublished" datetime=moment(item.date).format())
+          != date(item.date)
+      if theme.post.count
+        span(class="item" title=__('symbols_count_time.count'))
+          span(class="icon")
+            i(class="ic i-pen")
+          if full
+            span(class="text")
+              != __('symbols_count_time.count')
+          span= symbolsCount(item)
+          span(class="text")
+            != __('symbols_count_time.word')
+      span(class="item" title=__('symbols_count_time.time'))
+        span(class="icon")
+          i(class="ic i-clock")
+        if full
+          span(class="text")
+            != __('symbols_count_time.time')
+        span= symbolsTime(item, config.symbols_count_time.awl, config.symbols_count_time.wpm, __('symbols_count_time.time_minutes'))
 
-mixin postTrack(post)
-  - var cover = _cover(post)
-  - var title = post.title || __('post.untitled')
-  - var linkPath = post.link || post.path
-  - var postText = post.title || post.link || __('post.untitled')
-  - var previewHtml = (function() {
-  -   var html = String(post.content || '');
-  -   if (!html) return '';
-  -   var blockRegex = /<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)[^>]*>[\s\S]*?<\/\1>/gi;
-  -   var stripTags = function(s) { return s.replace(/<[^>]*>/g, ''); };
-  -   var blocks = [];
-  -   var m = null;
-  -   while ((m = blockRegex.exec(html)) !== null) {
-  -     var block = m[0];
-  -     var textLen = stripTags(block).trim().length;
-  -     if (textLen === 0) continue;
-  -     blocks.push(block);
-  -   }
-  -   if (blocks.length) return blocks.join('');
-  -   var fallbackText = _truncate(escape_html(_striptags(html)), 600);
-  -   return fallbackText ? ('<p>' + fallbackText + '</p>') : '';
-  - })()
-  .track(
-    data-created=post.date.toISOString()
-    data-title=title
-    data-description=previewHtml
-    data-cover=url_for(cover)
-    data-link=url_for(linkPath)
-  )
-    .track-content(class=cover ? 'has-cover' : 'no-cover')
-      .track-meta-container
-        +PMRender(post, false)
-      .track-title
-        != _url(linkPath, postText, {itemprop: 'url', title: postText})
-      .track-description
-        if post.description
-          != post.description
-        else if post.excerpt
-          != post.excerpt
-        else
-          != _truncate(escape_html(_striptags(post.content)),300)
-      .track-cats-container
-        span
-          if post.categories.length > 0
-            - var lastcat = post.categories.last()
-            != _url(lastcat.path, '<i class="ic i-flag"></i>' + lastcat.name, {itemprop: 'url', title: lastcat.name})
-    .track-image
-      img(src=url_for(cover) decoding="async" alt=title)
-    .track-meta-html
-      +PMRender(post, true)
+  mixin postTrack(post)
+    - var cover = _cover(post)
+    - var title = post.title || __('post.untitled')
+    - var linkPath = post.link || post.path
+    - var postText = post.title || post.link || __('post.untitled')
+    - var previewHtml = (function() {
+    -   var html = String(post.content || '');
+    -   if (!html) return '';
+    -   var blockRegex = /<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)[^>]*>[\s\S]*?<\/\1>/gi;
+    -   var stripTags = function(s) { return s.replace(/<[^>]*>/g, ''); };
+    -   var blocks = [];
+    -   var m = null;
+    -   while ((m = blockRegex.exec(html)) !== null) {
+    -     var block = m[0];
+    -     var textLen = stripTags(block).trim().length;
+    -     if (textLen === 0) continue;
+    -     blocks.push(block);
+    -   }
+    -   if (blocks.length) return blocks.join('');
+    -   var fallbackText = _truncate(escape_html(_striptags(html)), 600);
+    -   return fallbackText ? ('<p>' + fallbackText + '</p>') : '';
+    - })()
+    .track(
+      data-created=post.date.toISOString()
+      data-title=title
+      data-description=previewHtml
+      data-cover=url_for(cover)
+      data-link=url_for(linkPath)
+    )
+      .track-content(class=cover ? 'has-cover' : 'no-cover')
+        .track-meta-container
+          +PMRender(post, false)
+        .track-title
+          != _url(linkPath, postText, {itemprop: 'url', title: postText})
+        .track-description
+          if post.description
+            != post.description
+          else if post.excerpt
+            != post.excerpt
+          else
+            != _truncate(escape_html(_striptags(post.content)),300)
+        .track-cats-container
+          span
+            if post.categories.length > 0
+              - var lastcat = post.categories.last()
+              != _url(lastcat.path, '<i class="ic i-flag"></i>' + lastcat.name, {itemprop: 'url', title: lastcat.name})
+      .track-image
+        img(src=url_for(cover) decoding="async" alt=title)
+      .track-meta-html
+        +PMRender(post, true)
 
-mixin postInfo()
-  .track-cover
-    img(src='' decoding="async" alt='Info Cover')
-    h3.track-info-title=__('post.untitled')
-  .track-card
-    .track-info-meta
-    .track-post-proxy.post.block
-      .track-info-description.track-md.md(inert)='123'
-    a.track-info-readmore(href='#') more...
+  mixin postInfo()
+    .track-cover
+      img(src='' decoding="async" alt='Info Cover')
+      h3.track-info-title=__('post.untitled')
+    .track-card
+      .track-info-meta
+      .track-post-proxy.post.block
+        .track-info-description.track-md.md(inert)='123'
+      a.track-info-readmore(href='#') more...
 
 
-//- ==========================
-//- osuContainer 直接渲染在 Pug
-//- ==========================
-div(class="osu-container" id="osuContainer")
-  div(class="osu-wheel")
-    each post in site.posts.toArray()
-      +postTrack(post)
-  div(class="osu-timeline")
-    span(class="label left") E
-    input(type="range" id="osu-timeline-slider" min="0" max="0" value="0" step="1" aria-label="Track timeline")
-    span(class="label right") L
-  .track-detail
-    +postInfo()
-  //- 提供给主题 post 脚本的安全锚点（隐藏，不参与 layout）
-  .post.block#track-post-sentinel(aria-hidden="true")
-  i(class="i-ri-close-line absolute top-4 right-4 cursor-pointer text-8" id="osu-close")
+  //- ==========================
+  //- osuContainer 直接渲染在 Pug
+  //- ==========================
+  div(class="osu-container" id="osuContainer")
+    div(class="osu-wheel")
+      each post in site.posts.toArray()
+        +postTrack(post)
+    div(class="osu-timeline")
+      span(class="label left") E
+      input(type="range" id="osu-timeline-slider" min="0" max="0" value="0" step="1" aria-label="Track timeline")
+      span(class="label right") L
+    .track-detail
+      +postInfo()
+    //- 提供给主题 post 脚本的安全锚点（隐藏，不参与 layout）
+    .post.block#track-post-sentinel(aria-hidden="true")
+    i(class="i-ri-close-line absolute top-4 right-4 cursor-pointer text-8" id="osu-close")
 
-script.
-  (function(){
-    document.addEventListener('DOMContentLoaded', function(){
-      // --------------------------
-      // 1. 导航栏按钮
-      // --------------------------
-      const rightNav = document.getElementById('rightNav');
-      if (rightNav) {
-        const searchItem = rightNav.querySelector('.item.search');
-        if (searchItem) {
-          const wheelItem = document.createElement('li');
-          wheelItem.className = 'item wheel';
-          const icon = document.createElement('i');
-          icon.className = 'ic i-list-alt';
-          wheelItem.appendChild(icon);
-          searchItem.insertAdjacentElement('afterend', wheelItem);
-        }
-      }
-
-      // --------------------------
-      // 2. 动画函数
-      // --------------------------
-      const osuContainer = document.getElementById('osuContainer');
-      const isPortrait = () => getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone';
-      const getHideTranslate = () => (isPortrait() ? 'translate3d(0, -19.5%, 0)' : 'translate3d(0, -17.5%, 0)');
-      let osuReady = false;
-
-      function ensureOsuReady() {
-        if (osuReady) return;
-        if (typeof window.initOsuWheel === 'function') {
-          window.initOsuWheel();
-        }
-        osuReady = true;
-      }
-
-      function toggleOsuContainer() {
-        if (!osuContainer) return;
-        if (osuContainer.style.display === 'block') {
-          hideOsuContainer();
-        } else {
-          osuContainer.classList.add('is-toggling');
-          osuContainer.style.transform = getHideTranslate();
-          // 首次显示前先完成布局初始化，避免首开抽搐
-          if (!osuReady) {
-            osuContainer.style.visibility = 'hidden';
-            osuContainer.style.display = 'block';
-            ensureOsuReady();
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                osuContainer.style.visibility = '';
-                void osuContainer.offsetWidth;
-                osuContainer.style.opacity = '1';
-                osuContainer.style.transform = 'translate3d(0, 0, 0)';
-                osuContainer.addEventListener('transitionend', () => {
-                  osuContainer.classList.remove('is-toggling');
-                }, { once: true });
-                requestAnimationFrame(() => window.forceOsuTitleTruncation?.());
-              });
-            });
-            return;
+  script.
+    (function(){
+      document.addEventListener('DOMContentLoaded', function(){
+        // --------------------------
+        // 1. 导航栏按钮
+        // --------------------------
+        const rightNav = document.getElementById('rightNav');
+        if (rightNav) {
+          const searchItem = rightNav.querySelector('.item.search');
+          if (searchItem) {
+            const wheelItem = document.createElement('li');
+            wheelItem.className = 'item wheel';
+            const icon = document.createElement('i');
+            icon.className = 'ic i-list-alt';
+            wheelItem.appendChild(icon);
+            searchItem.insertAdjacentElement('afterend', wheelItem);
           }
-          osuContainer.style.display = 'block';
-          void osuContainer.offsetWidth;
-          osuContainer.style.opacity = '1';
-          osuContainer.style.transform = 'translate3d(0, 0, 0)';
+        }
+
+        // --------------------------
+        // 2. 动画函数
+        // --------------------------
+        const osuContainer = document.getElementById('osuContainer');
+        const isPortrait = () => getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone';
+        const getHideTranslate = () => (isPortrait() ? 'translate3d(0, -19.5%, 0)' : 'translate3d(0, -17.5%, 0)');
+        let osuReady = false;
+
+        function ensureOsuReady() {
+          if (osuReady) return;
+          if (typeof window.initOsuWheel === 'function') {
+            window.initOsuWheel();
+          }
+          osuReady = true;
+        }
+
+        function toggleOsuContainer() {
+          if (!osuContainer) return;
+          if (osuContainer.style.display === 'block') {
+            hideOsuContainer();
+          } else {
+            osuContainer.classList.add('is-toggling');
+            osuContainer.style.transform = getHideTranslate();
+            // 首次显示前先完成布局初始化，避免首开抽搐
+            if (!osuReady) {
+              osuContainer.style.visibility = 'hidden';
+              osuContainer.style.display = 'block';
+              ensureOsuReady();
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  osuContainer.style.visibility = '';
+                  void osuContainer.offsetWidth;
+                  osuContainer.style.opacity = '1';
+                  osuContainer.style.transform = 'translate3d(0, 0, 0)';
+                  osuContainer.addEventListener('transitionend', () => {
+                    osuContainer.classList.remove('is-toggling');
+                  }, { once: true });
+                  requestAnimationFrame(() => window.forceOsuTitleTruncation?.());
+                });
+              });
+              return;
+            }
+            osuContainer.style.display = 'block';
+            void osuContainer.offsetWidth;
+            osuContainer.style.opacity = '1';
+            osuContainer.style.transform = 'translate3d(0, 0, 0)';
+            osuContainer.addEventListener('transitionend', () => {
+              osuContainer.classList.remove('is-toggling');
+            }, { once: true });
+            requestAnimationFrame(() => window.forceOsuTitleTruncation?.());
+          }
+        }
+
+        function hideOsuContainer() {
+          if (!osuContainer) return;
+          osuContainer.classList.add('is-toggling');
+          osuContainer.style.opacity = '0';
+          osuContainer.style.transform = getHideTranslate();
           osuContainer.addEventListener('transitionend', () => {
+            osuContainer.style.display = 'none';
             osuContainer.classList.remove('is-toggling');
           }, { once: true });
-          requestAnimationFrame(() => window.forceOsuTitleTruncation?.());
         }
-      }
 
-      function hideOsuContainer() {
-        if (!osuContainer) return;
-        osuContainer.classList.add('is-toggling');
-        osuContainer.style.opacity = '0';
-        osuContainer.style.transform = getHideTranslate();
-        osuContainer.addEventListener('transitionend', () => {
-          osuContainer.style.display = 'none';
-          osuContainer.classList.remove('is-toggling');
-        }, { once: true });
-      }
+        // --------------------------
+        // 3. 绑定事件
+        // --------------------------
+        document.querySelector('li.item.wheel > i')?.addEventListener('click', toggleOsuContainer);
+        document.getElementById('osu-close')?.addEventListener('click', hideOsuContainer);
+        window.addEventListener('click', (event) => {
+          if (!osuContainer || osuContainer.style.display !== 'block') return;
+          const target = event.target;
+          const wheelTrigger = document.querySelector('li.item.wheel');
+          if (osuContainer.contains(target)) return;
+          if (wheelTrigger && wheelTrigger.contains(target)) return;
+          hideOsuContainer();
+        });
 
-      // --------------------------
-      // 3. 绑定事件
-      // --------------------------
-      document.querySelector('li.item.wheel > i')?.addEventListener('click', toggleOsuContainer);
-      document.getElementById('osu-close')?.addEventListener('click', hideOsuContainer);
-      window.addEventListener('click', (event) => {
-        if (!osuContainer || osuContainer.style.display !== 'block') return;
-        const target = event.target;
-        const wheelTrigger = document.querySelector('li.item.wheel');
-        if (osuContainer.contains(target)) return;
-        if (wheelTrigger && wheelTrigger.contains(target)) return;
-        hideOsuContainer();
+        // --------------------------
+        // 4. 初始化函数
+        // --------------------------
+        // 延迟到首次打开再初始化，避免 display:none 时测量错误导致首开重排
+        // initOsuWheel();
+
       });
-
-      // --------------------------
-      // 4. 初始化函数
-      // --------------------------
-      // 延迟到首次打开再初始化，避免 display:none 时测量错误导致首开重排
-      // initOsuWheel();
-
-    });
-  })();
+    })();

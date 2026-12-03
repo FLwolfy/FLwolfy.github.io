@@ -29,9 +29,9 @@ mixin item(name, path, parent, sublist)
             != _url(itemURL, menuIcon + menuText, {rel: 'section'})
 
 each value, name in theme.menu
-    if value.toString() === '[object Object]'
+    if value && typeof value === 'object'
         each subvalue, subname in value
             if subname === 'default'
                 +item(name, subvalue, true, value)
-    else
+    else if value
         +item(name, value)

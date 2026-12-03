@@ -1,0 +1,19 @@
+extends _partials/focused.pug
+include _mixin/personal.pug
+
+block content
+    - const works = site.data.works
+    - const tags = [...new Set(works.flatMap(work => work.tags))].sort()
+    .personal-page.works-page(data-pagefind-body)
+        +personalTitle('Portfolio', 'Works', page.description)
+        if tags.length
+            fieldset.work-filters(data-work-filters hidden)
+                legend Filter by tag
+                button.personal-action(type="button" aria-pressed="true" data-all) All
+                each tag in tags
+                    button.personal-action(type="button" aria-pressed="false" data-work-filter=tag)= tag
+            p.work-result-count(role="status" data-work-count hidden)
+        section.work-grid(aria-label="Projects")
+            each work in works
+                +workCard(work)
+        script(src=url_for('/js/personal.js') defer)

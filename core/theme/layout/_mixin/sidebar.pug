@@ -27,7 +27,7 @@ mixin sidebarRender(display_toc)
                         ul
                             != related
                 div(class="overview panel" data-title=__('sidebar.overview'))
-                    != partial('_partials/sidebar/overview.pug', {}, {cache: true})
+                    != partial('_partials/sidebar/overview.pug')
         ul(id="quick")
             li(class="prev pjax")
                 if prevlink

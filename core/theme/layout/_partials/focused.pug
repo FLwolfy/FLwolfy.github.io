@@ -1,0 +1,11 @@
+extends layout.pug
+
+block head
+    != _css('personal.css')
+
+block title
+    = page.title
+    if alternate && alternate !== page.title
+        = ' · ' + alternate
+
+block header

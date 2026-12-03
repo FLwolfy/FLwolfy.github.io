@@ -2,10 +2,11 @@ include ../_mixin/breadcrumb.pug
 include ../_mixin/sidebar.pug
 include ../_mixin/widgets.pug
 
-- var covers = _cover_index(page, 6)
+- var focused = page.shell === 'focused'
+- var covers = focused ? null : _cover_index(page, 6)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = !focused && theme.homeConfig?.coverConfig?.enableCover
 
 doctype html
 html(lang=page.language?page.language:config.language)
@@ -26,7 +27,7 @@ html(lang=page.language?page.language:config.language)
         title
             block title
                 != `${alternate ? alternate : title ? title : config.title}`
-    body(itemscope itemtype="http://schema.org/WebPage")
+    body(class=focused ? 'focused-shell' : null itemscope itemtype="http://schema.org/WebPage")
         != partial('_partials/loading.pug', {}, {cache: true})
         div(id="pagefind_mount")
         div(id="container")
@@ -35,7 +36,7 @@ html(lang=page.language?page.language:config.language)
                     div(id="brand")
                         div(class="pjax")
                             block header
-                                a(href=url_for(config.index_generator.path || '/') class="logo" rel="start")
+                                a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
                                     if alternate
                                         p(class="artboard")
                                             != alternate
@@ -45,7 +46,7 @@ html(lang=page.language?page.language:config.language)
                                     p(class="meta" itemprop="description")
                                         != `= ${subtitle} =`
 
-                    != partial('_partials/header.pug', {}, {cache: true})
+                    != partial('_partials/header.pug')
                 div(id="imgs" class="pjax")
                     if enableCover && (enableFixedCover || covers)
                         if theme.homeConfig.gradient || enableFixedCover

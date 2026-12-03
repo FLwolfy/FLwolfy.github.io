@@ -1,0 +1,50 @@
+extends _partials/focused.pug
+include _mixin/personal.pug
+
+block content
+    - const work = page.work
+    article.personal-page.work-page(data-pagefind-body lang="en" class=['accent-' + work.accent, 'layout-' + work.layout])
+        a.personal-back(href=url_for('/works/')) ← All works
+        +personalTitle(work.role, work.title, work.summary)
+        +workTags(work.tags)
+        each block in work.blocks
+            section.work-block(class=['block-' + block.type, block.variant || ''])
+                case block.type
+                    when 'hero'
+                        if block.title
+                            h2= block.title
+                        if block.src
+                            +workFigure(block)
+                        else
+                            figure.work-figure
+                                +workArt(work)
+                                figcaption= block.caption
+                    when 'split'
+                        .work-split-copy
+                            h2= block.title
+                            p= block.text
+                        +workFigure(block.media)
+                    when 'gallery'
+                    when 'compare'
+                        if block.title
+                            h2= block.title
+                        .work-gallery
+                            each image in block.items
+                                +workFigure(image)
+                    when 'video'
+                        h2= block.title
+                        video(controls preload="metadata" poster=block.poster aria-label=block.title)
+                            source(src=block.src)
+                            if block.captions
+                                track(kind="captions" src=block.captions srclang="en" label="English")
+                    when 'text'
+                        if block.title
+                            h2= block.title
+                        if block.html != null
+                            .work-notes!= block.html
+                        else
+                            p= block.text
+                    when 'links'
+                        if block.title
+                            h2= block.title
+                        +personalLinks(block.items)

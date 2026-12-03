@@ -21,6 +21,12 @@ function stage(root) {
   for (const post of posts) stagePost(post, stageSource, config);
   fs.writeFileSync(path.join(stageSource, '_data/cv.json'), JSON.stringify(cv));
   fs.writeFileSync(path.join(stageSource, '_data/works.json'), JSON.stringify(works));
+  for (const folder of ['cv', ...works.map(work => `works/${work.slug}`)]) {
+    const assets = path.join(root, folder, 'assets');
+    if (fs.existsSync(assets)) {
+      fs.cpSync(assets, path.join(stageSource, folder, 'assets'), { recursive: true, preserveTimestamps: true });
+    }
+  }
   fs.rmSync(source, { recursive: true, force: true });
   fs.renameSync(stageSource, source);
   fs.writeFileSync(path.join(generated, 'site.yml'), yaml.dump(config, { lineWidth: -1 }));

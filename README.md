@@ -11,7 +11,7 @@ or separate theme build are required.
 | `core/content/` | Content loading, validation and staging for Hexo |
 | `core/tools/` | Build, preview, lint, tests and other tooling |
 | `blog/` | One Markdown post and its own assets per folder |
-| `works/`, `cv/` | Portfolio and CV data; public layouts are not enabled yet |
+| `works/`, `cv/` | Portfolio entries and structured CV data |
 
 ## Build and preview
 
@@ -49,17 +49,23 @@ Existing mappings in that same file preserve tag slugs. There is no separate
 taxonomy update command.
 
 The blog index, pagination, archives, categories and tags are all under
-`/blog/`. Legacy blog pages redirect to the new URLs; `/` also redirects
-there until the personal landing page is ready. Link to canonical URLs
+`/blog/`. Legacy blog pages redirect to the new URLs. Link to canonical URLs
 directly: the build rejects internal HTML links to redirects or missing
 files. Feeds are published at `/blog/rss.xml`, `/blog/atom.xml` and
 `/blog/feed.json`; the root feed URLs serve exact copies for subscribers.
 
-Create `works/<slug>/work.yml` with a non-empty `title` and a non-empty list
-of `blocks`. Each block has a `type`: `hero`, `split`, `gallery`, `video`,
-`text`, or `links`. Keep its media in `works/<slug>/assets/`. CV data is
-stored in `cv/cv.yml` and requires a non-empty `name`; its media can live in
-`cv/assets/`. Neither collection has public pages yet.
+The English landing page (`/`) uses the short profile in `cv/cv.yml`,
+up to three featured works, and recent blog posts. Create a project at
+`works/<slug>/work.yml` to publish it at `/works/<slug>/`. Set `featured: true`
+for the landing page and add tags to make it filterable at `/works/`.
+See [the work schema](works/README.md) for blocks, media and layouts.
+
+Edit `cv/cv.yml` for `/cv/`: `name`, `headline` and `intro` are required;
+`links`, `skills`, `education`, `experience`, `selectedWorks` and `photo` are
+optional. Experience/education entries take `title`, `organization`, an
+optional `period` and a list of `highlights`. Selected works are existing
+folder slugs. Use **Print / Save PDF** for a clean A4 version. Empty
+sections stay hidden; only add information intended for public release.
 
 ## Change workflow
 

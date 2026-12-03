@@ -1,0 +1,19 @@
+title: TriggerFlow
+summary: Reusable trigger logic for Unity, composed from constraint and action blocks.
+role: Unity package development
+motif: Event → Action
+featured: true
+layout: editorial
+accent: aqua
+tags: [Game development, C#]
+blocks:
+  - type: hero
+    variant: full-bleed
+    caption: Concept diagram · evaluate constraints before running actions
+  - type: text
+    title: Compose trigger behavior
+    text: TriggerFlow uses ScriptableObject assets to separate trigger events, conditions, and actions. When a collider event occurs, actions run only if all of the configured constraints pass.
+  - type: links
+    title: Explore the package
+    items:
+      - {label: Source and Unity setup guide, href: "https://github.com/FLwolfy/TriggerFlow"}

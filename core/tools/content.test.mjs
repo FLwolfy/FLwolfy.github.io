@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishedAssetPath, readPosts } from '../content/posts.js';
 import { createTaxonomy, autoTagSlug } from '../content/taxonomy.js';
@@ -34,4 +37,27 @@ test('the authoring tree contains both migrated posts and drafts and has valid p
   assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'blog/infinite-wheel');
   assert.ok(posts.some(post => post.draft));
   assert.ok(readPersonal(root).cv.name);
+});
+
+test('personal content validates references, block variants and media before publishing', t => {
+  const root = mkdtempSync(join(tmpdir(), 'personal-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'cv'));
+  mkdirSync(join(root, 'works/sample/assets'), { recursive: true });
+  const write = (file, data) => writeFileSync(join(root, file), JSON.stringify(data));
+  const cv = { name: 'Name', headline: 'Headline', intro: 'Intro', selectedWorks: ['sample'] };
+  const work = { title: 'Title', summary: 'Summary', role: 'Role', motif: 'Motif', tags: ['Graphics'], layout: 'exhibit', accent: 'rose',
+    blocks: [{ type: 'hero', src: 'assets/cover.webp', alt: 'A cover' }] };
+  write('cv/cv.yml', cv);
+  write('works/sample/work.yml', work);
+  assert.throws(() => readPersonal(root), /works\/sample\/work.yml: blocks\[0\].src does not exist/);
+  write('works/sample/assets/cover.webp', 'fixture');
+  assert.equal(readPersonal(root).works[0].slug, 'sample');
+  work.blocks[0].variant = 'wrong';
+  write('works/sample/work.yml', work);
+  assert.throws(() => readPersonal(root), /blocks\[0\].variant is unsupported/);
+  work.blocks[0].variant = 'framed';
+  write('works/sample/work.yml', work);
+  write('cv/cv.yml', { ...cv, selectedWorks: ['missing'] });
+  assert.throws(() => readPersonal(root), /cv\/cv.yml: selectedWorks\[0\] must reference an existing work/);
 });
