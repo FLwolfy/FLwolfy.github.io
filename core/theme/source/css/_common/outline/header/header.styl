@@ -44,6 +44,10 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     flex: 1 1 auto;
     height: auto;
     min-height: 0;
+
+    &:has(.hero-ink) {
+      touch-action: pinch-zoom;
+    }
   }
 
   #brand {
