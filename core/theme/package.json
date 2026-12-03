@@ -15,7 +15,7 @@
         "hexo-renderer-pug": "^3.0.0",
         "hexo-renderer-stylus": "^3.0.1",
         "hexo-util": "^3.3.0",
-        "js-yaml": "^4.1.0",
+        "js-yaml": "^5.5.0",
         "katex": "^0.16.22",
         "mouse-firework": "^0.1.1",
         "shokax-uikit": "0.0.5",
