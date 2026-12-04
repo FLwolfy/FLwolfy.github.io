@@ -138,9 +138,9 @@ test('the card window tracks the offset without scaling with the number of posts
   assert.equal(window.cardWindow(2999, 900, 92, 84, 3000)[1], 2999);
 });
 
-test('reaching a card during motion does not move its selection glow until the summary commits', () => {
+test('leaving the active position hides the old glow and the new glow waits for the summary', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  const window = {};
+  const window = { matchMedia: () => ({ matches: false }) };
   const getComputedStyle = () => ({ getPropertyValue: () => 'desktop' });
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
     window.run = (posts, elements, summary) => {
@@ -172,21 +172,59 @@ test('reaching a card during motion does not move its selection glow until the s
         hidden: true, style: { setProperty() {} }, setAttribute() {}
       },
       excerpt: { hidden: true },
-      image: {}
+      image: {},
+      glow: { style: { opacity: 0 } }
     };
   });
   const render = window.run(posts, elements, summary);
   const selected = () => elements.map(element => element.classes.has('is-selected'));
+  const glow = () => elements.map(element => element.glow.style.opacity);
   render(0, 0, false);
   assert.equal(summary.current, posts[0]);
   assert.deepEqual(selected(), [true, false]);
+  assert.deepEqual(glow(), [1, 0]);
   render(1, 1, true);
   assert.ok(elements[1].classes.has('active'));
   assert.equal(summary.current, posts[0]);
   assert.deepEqual(selected(), [true, false]);
+  assert.deepEqual(glow(), [0, 0]);
   render(1, 1, false);
   assert.equal(summary.current, posts[1]);
   assert.deepEqual(selected(), [false, true]);
+  assert.deepEqual(glow(), [0, 1]);
+});
+
+test('the selection glow reverses from its painted opacity and recycling clears it', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = { matchMedia: () => ({ matches: true }) };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'Object.assign(window, { setCardGlow, recycleSlot }); })();'), {
+    window, document: {}, getComputedStyle: glow => ({ opacity: glow.opacity })
+  });
+  const attrs = { removeAttribute() {} };
+  const slot = {
+    track: { ...attrs }, image: { ...attrs }, loader: {},
+    glow: {
+      opacity: 0, style: {},
+      animate(frames, options) {
+        return { frames, options, cancel() { this.canceled = true; } };
+      }
+    }
+  };
+  window.setCardGlow(slot, true);
+  const incoming = slot.glowAnimation;
+  assert.equal(incoming.frames[1].opacity, 1);
+  assert.equal(incoming.options.duration, 200);
+  slot.glow.opacity = .46;
+  window.setCardGlow(slot, false);
+  const outgoing = slot.glowAnimation;
+  assert.equal(incoming.canceled, true);
+  assert.equal(outgoing.frames[0].opacity, .46);
+  assert.equal(outgoing.frames[1].opacity, 0);
+  window.recycleSlot(0, slot);
+  assert.equal(outgoing.canceled, true);
+  assert.equal(slot.glowAnimation, null);
+  assert.equal(slot.glow.style.opacity, 0);
+  assert.equal(slot.track.hidden, true);
 });
 
 test('preview opacity retargets from the painted value and skips motion when reduced', () => {

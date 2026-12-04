@@ -32,16 +32,18 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
   assert.doesNotMatch(css, /\.wheel-card \{[^}]*clip-path:/);
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
-  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: color-mix\(in srgb, var\(--grey-1\) 25%, transparent\);[^}]*--wheel-card-scrim: color-mix\(in srgb, var\(--grey-1\) 87%, transparent\);[^}]*--wheel-card-veil: var\(--wheel-card-base\);[^}]*--wheel-card-cover-filter: none;/);
-  assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-cover-filter: brightness\(0\.77\);/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: color-mix\(in srgb, var\(--grey-1\) 5%, transparent\);[^}]*--wheel-card-cover-base: color-mix\(in srgb, var\(--grey-1\) 25%, transparent\);[^}]*--wheel-card-scrim: color-mix\(in srgb, var\(--grey-1\) 87%, transparent\);[^}]*--wheel-card-veil: var\(--wheel-card-cover-base\);[^}]*--wheel-card-cover-filter: none;/);
+  assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-cover-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-cover-filter: brightness\(0\.77\);/);
+  assert.doesNotMatch(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-base:/);
   assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);/);
-  assert.match(css, /\.wheel-card::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
+  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: var\(--wheel-card-cover-base\);/);
+  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\)::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
   assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow\);/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
   const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
   assert.match(tab, /font-size: 2em;/);
-  assert.match(css, /\.track\.is-selected \.wheel-card::before \{[^}]*box-shadow: inset[^}]*var\(--landscape-glow\)/);
+  assert.match(css, /\.wheel-card-glow \{[^}]*opacity: 0;[^}]*box-shadow: inset 0 0 0 2px var\(--landscape-glow\)/);
   assert.doesNotMatch(css, /\.track\.active \.wheel-card::before/);
   assert.match(tab, /border-radius: 0 16px 16px 0;/);
   for (const property of ['color', 'background-image']) {

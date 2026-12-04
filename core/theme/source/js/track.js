@@ -644,6 +644,19 @@
         else scrollToSelection(index);
     }
 
+    function setCardGlow(slot, visible, immediate = false) {
+        if (!immediate && Boolean(slot.glowing) === visible) return;
+        slot.glowing = visible;
+        const { glow } = slot;
+        const target = Number(visible);
+        const animate = !immediate && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+        const opacity = animate ? Number(getComputedStyle(glow).opacity) : target;
+        slot.glowAnimation?.cancel();
+        glow.style.opacity = target;
+        slot.glowAnimation = opacity === target ? null :
+            glow.animate([{ opacity }, { opacity: target }], { duration: 200, easing: 'ease-out' });
+    }
+
     function getSlot(index, post) {
         const existing = slots.get(index);
         if (existing) return existing;
@@ -656,6 +669,7 @@
                 stats: track.querySelectorAll('.wheel-card-meta > span > span'),
                 excerpt: track.querySelector('.wheel-card-excerpt'),
                 image: track.querySelector('.wheel-card-cover'),
+                glow: track.querySelector('.wheel-card-glow'),
                 loader: track.querySelector('.wheel-card-loader')
             };
             const settleCover = () => {
@@ -686,6 +700,7 @@
     function recycleSlot(index, slot) {
         slots.delete(index);
         slot.track.hidden = true;
+        setCardGlow(slot, false, true);
         slot.track.removeAttribute('id');
         slot.image.removeAttribute('src');
         slot.image.hidden = true;
@@ -830,7 +845,10 @@
             }
 
             const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, active ? 0 : cardIndent);
-            if (track.hidden === visible) track.hidden = !visible;
+            if (track.hidden === visible) {
+                track.hidden = !visible;
+                if (!visible) setCardGlow(slot, false, true);
+            }
             if (!visible) continue;
             const excerpt = visibleExcerpt(post);
             if (slot.excerptText !== excerpt || slot.excerpt.hidden === Boolean(excerpt)) {
@@ -839,7 +857,6 @@
             }
             if (coverBudget && post.cover && !image.hasAttribute('src')) {
                 image.src = post.cover;
-                image.hidden = false;
                 coverBudget--;
             }
 
@@ -860,6 +877,7 @@
                 track.setAttribute('aria-selected', selected);
                 slot.selected = selected;
             }
+            setCardGlow(slot, active && selected);
             const zIndex = CONFIG.activeZIndex - Math.round(Math.abs(distance));
             if (visual.zIndex !== zIndex) {
                 track.style.zIndex = String(zIndex);
