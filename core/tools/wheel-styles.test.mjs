@@ -63,7 +63,7 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
-  assert.match(css, /\.wheel-post-summary,\s*\.wheel-controls \{[^}]*top: -56px;/);
+  assert.match(css, /\.wheel-preview-column,\s*\.wheel-controls \{[^}]*top: -56px;/);
   assert.match(css, /--wheel-panel-slant: skewX\(-11deg\)/);
   assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: var\(--wheel-panel-slant\)/);
   assert.match(css, /\.wheel-post-summary::before \{[^}]*transform-origin: top right;/);
@@ -73,7 +73,9 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
-  assert.match(css, /\.wheel-post-summary \{\s*display: none;\s*\}/);
+  assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
+  assert.match(css, /\.track-detail \{[^}]*width: 80%;/);
+  assert.match(css, /\.osu-timeline \{[^}]*bottom: calc\(var\(--wheel-timeline-bottom/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });

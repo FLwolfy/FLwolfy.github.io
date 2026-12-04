@@ -96,9 +96,12 @@ function initShikiCodeFold(retry = 0) {
 export const postBeauty = async () => {
   if (!document.querySelector('.md')) { return }
 
+  const post = document.querySelector<HTMLElement>('.post.block')
+  if (!post) { return }
+
   postImageViewer('.post.block');
 
-  (document.querySelector('.post.block') as HTMLTextAreaElement).oncopy = (event) => {
+  post.oncopy = (event) => {
     showtip(LOCAL.copyright)
 
     if (LOCAL.nocopy) {

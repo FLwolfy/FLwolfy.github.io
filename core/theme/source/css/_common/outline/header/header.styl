@@ -25,6 +25,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 @import 'page-transition';
 
 #canvas_float {
+  z-index: $zindex-5 + 2;
   filter: brightness(var(--petal-brightness));
 
   @media (prefers-reduced-motion: no-preference) {

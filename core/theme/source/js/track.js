@@ -16,7 +16,10 @@
         animateSpeed: 5,           // 动画速度（数值越大越快）
         touchMoveFactor: 0.05,     // 触屏/拖拽灵敏度
         transformFollowMs: 200,    // JS 模拟 transform 0.2s 的追随时长
-        selectionScrollMs: 240,
+        selectionScrollMs: 340,
+        selectionScrollMsPerCard: 24,
+        selectionScrollMaxMs: 460,
+        selectionHeightRatio: .46,
         snapDelay: 70,             // 自动吸附延迟（ms）
         gapThreshold: 0.01,        // 位置差异阈值（小于该值时认为已到达目标位置）
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
@@ -57,7 +60,7 @@
     let wheelDecayElapsedMs = 0;
     let wheelPrevGap = Infinity;
     let selectionScroll = null;
-    let heroCovers, heroSummary;
+    let heroCovers, heroSummary, heroPreview;
     let selectedPost;
     let selectionRevision = 0;
     let coverLayer = 0;
@@ -113,6 +116,10 @@
             const bottom = container.getBoundingClientRect().bottom - main.getBoundingClientRect().top;
             container.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
         }
+        const header = container.offsetParent;
+        const fish = header.querySelector('#jsi-flying-fish-container');
+        const timelineEnd = fish?.getClientRects().length ? Math.min(header.clientHeight, fish.offsetTop) : header.clientHeight;
+        container.style.setProperty('--wheel-timeline-bottom', (container.offsetTop + container.clientHeight - timelineEnd) + 'px');
         const controls = container.querySelector('.wheel-controls');
         if (isPortraitMode()) {
             const top = controls.getBoundingClientRect().bottom - container.getBoundingClientRect().top;
@@ -157,7 +164,9 @@
             offset = index;
             render();
         } else {
-            selectionScroll = { offset, start: performance.now() };
+            const duration = Math.min(CONFIG.selectionScrollMaxMs,
+                CONFIG.selectionScrollMs + Math.abs(index - offset) * CONFIG.selectionScrollMsPerCard);
+            selectionScroll = { offset, start: performance.now(), duration };
             render();
         }
     }
@@ -208,7 +217,8 @@
             date: track.dataset.date,
             groups: JSON.parse(track.dataset.groups),
             tags: JSON.parse(track.dataset.tags),
-            summary: track.querySelector('.wheel-post-template').content
+            summary: track.querySelector('.wheel-post-template').content,
+            preview: track.querySelector('.wheel-preview-template').content
         };
     }
 
@@ -226,9 +236,11 @@
         if (post === selectedPost) return;
         selectedPost = post;
         const revision = ++selectionRevision;
-        const { summary, cover } = post || {};
+        const { summary, cover, preview } = post || {};
         if (summary) heroSummary.replaceChildren(summary.cloneNode(true));
         else heroSummary.replaceChildren();
+        heroPreview.replaceChildren(...(preview ? [preview.cloneNode(true)] : []));
+        heroPreview.hidden = !preview;
         const current = heroCovers[coverLayer];
         if (cover && current.getAttribute('src') === cover) {
             current.classList.add('is-current');
@@ -495,6 +507,7 @@
         if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
+        container.offsetParent.addEventListener('fish-ready', handleResize, { once: true });
     }
 
     // ================================
@@ -610,7 +623,7 @@
     // ================================
     // 渲染函数
     // ================================
-    function render(deltaSec = 0) {
+    function render(deltaSec = 0, scrollingToSelection = Boolean(selectionScroll)) {
         if (!getTrackCount()) return;
 
         const activeIndex = clampOffset(Math.round(offset));
@@ -628,9 +641,11 @@
         sourceTracks.forEach(({ element: track, link }, index) => {
             const distance = index - offset;
             const x = Math.abs(distance) * stagger;
-            const y = (wheelHeight - cardHeight) / 2 + distance * spacing;
+            const y = wheelHeight * CONFIG.selectionHeightRatio - cardHeight / 2 + distance * spacing;
             const active = index === activeIndex;
-            const scale = active ? 1 : .97;
+            const scale = scrollingToSelection
+                ? 1 - .03 * Math.min(1, Math.abs(distance))
+                : active ? 1 : .97;
             let visual = trackVisualStates.get(track);
             if (!visual) {
                 visual = { x, y, scale };
@@ -763,7 +778,7 @@
 
             const scrollingToSelection = Boolean(selectionScroll);
             if (selectionScroll) {
-                const progress = (timestamp - selectionScroll.start) / CONFIG.selectionScrollMs;
+                const progress = (timestamp - selectionScroll.start) / selectionScroll.duration;
                 offset = selectionOffsetAt(selectionScroll.offset, targetOffset, progress);
                 if (progress >= 1) selectionScroll = null;
             } else if (delta > 0) {
@@ -774,7 +789,7 @@
                 maybeSnapOnPhysicalStop(delta);
             }
 
-            render(scrollingToSelection ? 0 : delta);
+            render(scrollingToSelection ? 0 : delta, scrollingToSelection);
         }
         animationFrameId = requestAnimationFrame(animate);
     }
@@ -789,6 +804,7 @@
         osuWheel = document.querySelector('.osu-wheel');
         heroCovers = document.querySelectorAll('.wheel-hero-cover');
         heroSummary = container?.querySelector('.wheel-post-summary');
+        heroPreview = container?.querySelector('.track-detail');
         const timeline = document.querySelector('.osu-timeline');
         timelineSlider = document.getElementById('osu-timeline-slider');
         if (!container || !osuWheel) return;
