@@ -84,6 +84,8 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
   assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-bottom: 0;[^}]*border-radius: 0 8px 0 0;/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
+  assert.match(css, /\.track-detail \{[^}]*background: var\(--grey-0-a7\);/);
+  assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
   assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
