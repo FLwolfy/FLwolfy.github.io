@@ -1,5 +1,6 @@
 name: English
 loading: Loading...
+skip_to_content: Scroll to content
 wheel:
   search: Search posts
   placeholder: Search…

@@ -13,6 +13,51 @@
   }
 }
 
+.hero-scroll-down {
+  position: absolute;
+  z-index: $zindex-3;
+  left: 50%;
+  bottom: $space-16;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: grid-units(6);
+  height: grid-units(6);
+  border: 0;
+  border-radius: $space-8;
+  color: var(--header-text-color);
+  background: unquote('color-mix(in srgb, var(--landscape-ink) 64%, transparent)');
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--landscape-glow);
+    background: var(--landscape-ink);
+  }
+
+  svg {
+    width: $space-24;
+    height: $space-24;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-scroll-breathe 1.6s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes hero-scroll-breathe {
+  from { transform: translateY(-($grid-half)); }
+  to { transform: translateY($grid-half); }
+}
+
 @import 'image';
 @import 'nav';
 @import 'brand';

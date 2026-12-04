@@ -3,6 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { stage } = require('../content/stage');
 const { finishBlogOutput } = require('./blog-output.cjs');
+const { writeWheelSearchMap } = require('./pagefind-wheel.cjs');
 const legacyRoutes = require('../config/legacy-blog-routes.json');
 
 const root = path.resolve(__dirname, '../..');
@@ -24,6 +25,7 @@ if (mode === 'clean') {
   run(npmBin('hexo'), ['clean', ...args]);
   run(npmBin('hexo'), ['generate', ...args]);
   run(npmBin('pagefind'), ['--site', `${generated}/public`]);
+  writeWheelSearchMap(path.join(root, generated, 'public'));
   finishBlogOutput(path.join(root, generated, 'public'), config, legacyRoutes);
   if (mode === 'server') run(npmBin('hexo'), ['server', ...args, '--static', '--port', '4321', ...rest]);
 } else {

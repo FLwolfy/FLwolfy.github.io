@@ -82,6 +82,23 @@ test('post selection combines text, category and tag filters before sorting by r
   const indexedPost = { ...post, searchPath: 'https://example.test/one/' };
   const indexedMatches = new Map([[indexedPost.searchPath, 'body-only <mark>keyword</mark>']]);
   assert.deepEqual(Array.from(window.filterTracks([indexedPost, second], { ...controls, query: 'keyword', indexedMatches })), [indexedPost]);
+  const described = { ...second, description: 'A KEYWORD in the description' };
+  assert.deepEqual(Array.from(window.filterTracks([indexedPost, described], { ...controls, query: 'keyword', indexedMatches })), [described, indexedPost]);
+});
+
+test('Pagefind hits use the generated URL map without loading result fragments', async () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  const document = { baseURI: 'https://example.test/blog/' };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.searchIndex = searchIndex; })();'), { window, document, URL });
+  const hit = { id: 'zh-cn_abcd', data() { assert.fail('Fragments must not load during matching'); } };
+  const index = { async debouncedSearch(query, options, delay) {
+    assert.equal(query, 'keyword');
+    assert.ok(delay < 300);
+    return { results: [hit] };
+  } };
+  const matches = await window.searchIndex(index, 'keyword', { [hit.id]: '/blog/post/' });
+  assert.equal(matches.get('https://example.test/blog/post/').result, hit);
 });
 
 test('card culling follows the scaled card edges and current viewport dimensions', () => {
@@ -152,7 +169,7 @@ test('reaching a card during motion does not move its selection glow until the s
       classes,
       track: {
         classList: { toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name) },
-        hidden: true, style: {}, setAttribute() {}
+        hidden: true, style: { setProperty() {} }, setAttribute() {}
       },
       excerpt: { hidden: true },
       image: {}

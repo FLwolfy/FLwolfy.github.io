@@ -370,11 +370,37 @@
         return parsed.origin + parsed.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
     }
 
-    async function searchIndex(index, query) {
-        const response = await index.debouncedSearch(query);
+    function prepareTracks(tracks) {
+        for (const post of tracks) {
+            post.title ||= container.dataset.untitled;
+            post.searchPath = searchPath(post.href);
+            post.searchText = [post.title, post.description, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
+        }
+        return tracks;
+    }
+
+    async function searchIndex(index, query, urls) {
+        const response = await index.debouncedSearch(query, undefined, 90);
         if (!response) return null;
+        if (urls) {
+            const matches = new Map();
+            for (const result of response.results) {
+                if (Object.hasOwn(urls, result.id)) matches.set(searchPath(urls[result.id]), { result });
+            }
+            return matches;
+        }
         const results = await Promise.all(response.results.map(result => result.data()));
-        return new Map(results.map(result => [searchPath(result.meta?.url || result.url), result.excerpt]));
+        return new Map(results.map(result => [searchPath(result.meta?.url || result.url), { excerpt: result.excerpt }]));
+    }
+
+    function visibleExcerpt(post) {
+        const hit = indexedMatches?.get(post.searchPath);
+        if (hit?.result) {
+            const result = hit.result;
+            hit.result = null;
+            result.data().then(data => { hit.excerpt = data.excerpt; }).catch(() => {});
+        }
+        return hit?.excerpt;
     }
 
     function renderExcerpt(element, excerpt) {
@@ -396,8 +422,8 @@
     function filterTracks(tracks, { query, groups, tags, sort, indexedMatches }) {
         const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         return tracks.filter(post => {
-            const searchable = [post.title, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
-            const matches = indexedMatches ? indexedMatches.has(post.searchPath) : terms.every(term => searchable.includes(term));
+            const searchable = post.searchText ?? [post.title, post.description, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
+            const matches = indexedMatches?.has(post.searchPath) || terms.every(term => searchable.includes(term));
             return matches &&
                 (!groups.length || groups.some(group => post.groups.includes(group))) &&
                 (!tags.length || tags.some(tag => post.tags.includes(tag)));
@@ -470,7 +496,18 @@
         const selectedValues = name => Array.from(form.querySelectorAll(`input[name="${name}"]:checked`), input => input.value);
         const search = control('search');
         const indexUrl = form.dataset.pagefind;
-        let index;
+        let engine, urls;
+        function warmSearch() {
+            if (!indexUrl) return;
+            if (!engine) {
+                engine = import(indexUrl).then(async index => {
+                    await index.init();
+                    return index;
+                }).catch(() => null);
+                urls = fetch(new URL('wheel-urls.json', new URL(indexUrl, document.baseURI)))
+                    .then(response => response.ok ? response.json() : null).catch(() => null);
+            }
+        }
         let query = '';
         let revision = 0;
         async function updateQuery() {
@@ -478,23 +515,24 @@
             if (next === query) return;
             query = next;
             const request = ++revision;
+            indexedMatches = undefined;
+            applyFilters();
             if (next && indexUrl) {
                 try {
-                    index ||= import(indexUrl);
-                    const matches = await searchIndex(await index, next);
+                    warmSearch();
+                    const [index, lookup] = await Promise.all([engine, urls]);
+                    if (request !== revision || !index) return;
+                    const matches = await searchIndex(index, next, lookup);
                     if (request !== revision || !matches) return;
                     indexedMatches = matches;
+                    applyFilters();
                 } catch {
-                    if (request !== revision) return;
-                    indexedMatches = undefined;
                 }
-            } else {
-                indexedMatches = undefined;
             }
-            applyFilters();
         }
-        function applyFilters() {
-            const current = sourceTracks[clampOffset(Math.round(targetOffset))];
+        function applyFilters(expanding = false) {
+            const previousIndex = clampOffset(Math.round(targetOffset));
+            const current = sourceTracks[previousIndex];
             const matchingTracks = filterTracks(allTracks, {
                 query,
                 indexedMatches,
@@ -516,6 +554,12 @@
             for (const [index, slot] of slots) recycleSlot(index, slot);
             lastTimelineValue = NaN;
             if (sourceTracks.length) {
+                if (expanding && same >= 0) {
+                    offset = clampOffset(offset + same - previousIndex);
+                    targetOffset = same;
+                    render();
+                    return;
+                }
                 offset = clampOffset(offset);
                 if (Math.abs(offset - next) < 1) {
                     offset = clampOffset(next + (next < getMaxOffset() ? 1 : -1));
@@ -531,6 +575,12 @@
             }
         }
         bindDropdowns(form);
+        search.addEventListener('focus', warmSearch, { once: true });
+        search.addEventListener('pointerenter', warmSearch, { once: true, passive: true });
+        if (!navigator.connection?.saveData) {
+            if (window.requestIdleCallback) window.requestIdleCallback(warmSearch, { timeout: 1800 });
+            else setTimeout(warmSearch, 900);
+        }
         form.addEventListener('input', event => {
             if (event.target === search) updateQuery();
             else applyFilters();
@@ -539,7 +589,7 @@
             event.preventDefault();
             updateQuery();
         });
-        return () => search.value.trim() === query ? applyFilters() : updateQuery();
+        return () => search.value.trim() === query ? applyFilters(true) : updateQuery();
     }
 
     function openPost(post) {
@@ -569,8 +619,16 @@
                 title: track.querySelector('.wheel-card-title'),
                 stats: track.querySelectorAll('.wheel-card-meta > span > span'),
                 excerpt: track.querySelector('.wheel-card-excerpt'),
-                image: track.querySelector('.wheel-card-cover')
+                image: track.querySelector('.wheel-card-cover'),
+                loader: track.querySelector('.wheel-card-loader')
             };
+            const settleCover = () => {
+                if (!slot.image.hasAttribute('src') || !slot.image.complete) return;
+                slot.image.hidden = !slot.image.naturalWidth;
+                slot.loader.hidden = true;
+            };
+            slot.image.addEventListener('load', settleCover);
+            slot.image.addEventListener('error', settleCover);
             osuWheel.append(track);
         }
         slot.track.dataset.trackIndex = index;
@@ -580,6 +638,7 @@
         slot.stats[0].textContent = time;
         slot.stats[1].textContent = date;
         slot.stats[2].textContent = symbols;
+        slot.loader.hidden = !post.cover;
         slot.excerptText = undefined;
         slot.active = undefined;
         slot.selected = undefined;
@@ -594,6 +653,7 @@
         slot.track.removeAttribute('id');
         slot.image.removeAttribute('src');
         slot.image.hidden = true;
+        slot.loader.hidden = true;
         spareSlots.push(slot);
     }
 
@@ -723,11 +783,6 @@
             const post = sourceTracks[index];
             const slot = getSlot(index, post);
             const { track, image } = slot;
-            const excerpt = indexedMatches?.get(post.searchPath);
-            if (slot.excerptText !== excerpt || slot.excerpt.hidden === Boolean(excerpt)) {
-                renderExcerpt(slot.excerpt, excerpt);
-                slot.excerptText = excerpt;
-            }
             let visual = slot.visual;
             if (!visual) {
                 visual = { x, y, scale };
@@ -741,6 +796,11 @@
             const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, active ? 0 : cardIndent);
             if (track.hidden === visible) track.hidden = !visible;
             if (!visible) continue;
+            const excerpt = visibleExcerpt(post);
+            if (slot.excerptText !== excerpt || slot.excerpt.hidden === Boolean(excerpt)) {
+                renderExcerpt(slot.excerpt, excerpt);
+                slot.excerptText = excerpt;
+            }
             if (coverBudget && post.cover && !image.hasAttribute('src')) {
                 image.src = post.cover;
                 image.hidden = false;
@@ -749,6 +809,7 @@
 
             if (visual.appliedX !== visual.x || visual.appliedY !== visual.y || visual.appliedScale !== visual.scale) {
                 track.style.transform = `translate3d(${visual.x}px, ${visual.y}px, 0) scale(${visual.scale})`;
+                track.style.setProperty('--cover-loader-inset', visual.x / visual.scale + 'px');
                 visual.appliedX = visual.x;
                 visual.appliedY = visual.y;
                 visual.appliedScale = visual.scale;
@@ -891,10 +952,16 @@
     // ================================
     // 主初始化函数
     // ================================
-    async function initOsuWheel() {
+    const wheel = document.querySelector?.('.osu-container');
+    const indexRequest = wheel && fetch(wheel.dataset.wheelIndex).then(response => {
+        if (!response.ok) throw new Error('Wheel index unavailable');
+        return response.json();
+    }).catch(() => null);
+
+    function initOsuWheel() {
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         resetWheelRuntimeState();
-        container = document.querySelector('.osu-container');
+        container = wheel;
         osuWheel = document.querySelector('.osu-wheel');
         scrollSurface = container?.querySelector('.wheel-scroll-surface');
         heroCovers = document.querySelectorAll('.wheel-hero-cover');
@@ -914,24 +981,8 @@
         openPostLink = osuWheel.querySelector('.wheel-open-post');
         const indexLoader = scrollSurface.querySelector('.wheel-index-loader');
         const activateFilters = bindFilters();
-        try {
-            const response = await fetch(container.dataset.wheelIndex);
-            if (!response.ok) throw new Error('Wheel index unavailable');
-            allTracks = sourceTracks = await response.json();
-            for (const post of allTracks) {
-                post.title ||= container.dataset.untitled;
-                post.searchPath = searchPath(post.href);
-            }
-        } catch {
-            showPreviewLayer(null);
-            return;
-        } finally {
-            indexLoader.hidden = true;
-        }
-        if (!getTrackCount()) {
-            showPreviewLayer(null);
-            return;
-        }
+        allTracks = sourceTracks = prepareTracks(JSON.parse(container.querySelector('.wheel-seed').textContent));
+        indexLoader.hidden = true;
         osuWheel.classList.add('is-wheel-ready');
         timeline.hidden = false;
         updateWheelMetrics();
@@ -1003,6 +1054,12 @@
         animate();
         render();
         activateFilters();
+        indexRequest.then(tracks => {
+            if (!tracks) return;
+            const seed = new Map(allTracks.map(post => [post.searchPath, post]));
+            allTracks = prepareTracks(tracks).map(post => seed.get(post.searchPath) || post);
+            activateFilters();
+        });
     }
 
     if (document.documentElement?.classList.contains('page-transition-pending')) {

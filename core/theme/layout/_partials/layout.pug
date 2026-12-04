@@ -63,6 +63,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if theme.widgets.titleTyping
             != partial('_partials/third-party/binft.pug')
         if theme.widgets.osuWheel && hasHeroWheel
+            link(rel="preload" as="fetch" href=url_for('/wheel/index.json?v=' + _wheel_version()) crossorigin="anonymous")
             script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
         block head
         title
@@ -118,6 +119,10 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                             if enableCover && (enableFixedCover || covers)
                                 img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
                 block heroContent
+                if !page.landingOnly
+                    button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
+                        svg(viewBox="0 0 24 24" aria-hidden="true" focusable="false")
+                            path(d="m4 8 8 8 8-8")
             div(id="waves")
                 svg(class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto")
                     defs
@@ -176,6 +181,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
 
         != _js('siteInit.js')
         script(src=url_for(theme.statics + theme.js + '/scrollbar.js') defer)
+        if !page.landingOnly
+            script(src=url_for(theme.statics + theme.js + '/hero-scroll.js?v=' + _wheel_version()) defer)
 
         if theme.widgets.fish && (!page.landingOnly || page.home.fish)
             != partial('_partials/third-party/fish.pug')

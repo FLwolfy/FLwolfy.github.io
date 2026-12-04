@@ -8,6 +8,34 @@ hexo.extend.filter.register('before_generate', () => {
 });
 hexo.extend.helper.register('_wheel_version', () => version);
 
+function metadata(post) {
+    const context = { config: hexo.config, page: {} };
+    const helpers = hexo.extend.helper;
+    const { awl, wpm } = hexo.config.symbols_count_time;
+    const key = createHash('sha256').update(post.path).digest('hex').slice(0, 20);
+    const cover = post.cover || post.photos?.[0];
+    return {
+        href: url_for.call(context, post.link || post.path),
+        preview: url_for.call(context, 'wheel/previews/' + key + '.json'),
+        cover: cover ? helpers.get('_image_url').call(context, cover, post.path) : '',
+        title: post.title,
+        description: (stripHTML(String(post.description || '')).trim() ||
+            stripHTML(String(post.excerpt || '')).trim()).slice(0, 420),
+        author: post.author || hexo.config.author,
+        groups: post.categories.toArray().map(item => item.name),
+        tags: post.tags.toArray().map(item => item.name),
+        date: post.date.toISOString(),
+        dateLabel: helpers.get('date').call(context, post.date),
+        minutes: Math.max(1, Math.round((post.length || 0) / (awl * wpm))),
+        symbols: helpers.get('symbolsCount')(post)
+    };
+}
+
+hexo.extend.helper.register('_wheel_seed', posts => {
+    const middle = Math.floor(posts.length / 2);
+    return JSON.stringify(posts.slice(Math.max(0, middle - 16), middle + 17).map(metadata)).replace(/</g, '\\u003c');
+});
+
 function previewBlocks(content) {
     const blocks = [];
     let remaining = 4200;
@@ -29,30 +57,11 @@ function previewBlocks(content) {
 
 hexo.extend.generator.register('wheel', ({ posts }) => {
     if (!hexo.theme.config.widgets?.osuWheel) return [];
-    const context = { config: hexo.config, page: {} };
-    const helpers = hexo.extend.helper;
     const routes = [];
-    const { awl, wpm } = hexo.config.symbols_count_time;
     const index = posts.sort('-date').map(post => {
-        const key = createHash('sha256').update(post.path).digest('hex').slice(0, 20);
-        const preview = 'wheel/previews/' + key + '.json';
-        routes.push({ path: preview, data: JSON.stringify(previewBlocks(String(post.content || ''))) });
-        const cover = post.cover || post.photos?.[0];
-        return {
-            href: url_for.call(context, post.link || post.path),
-            preview: url_for.call(context, preview),
-            cover: cover ? helpers.get('_image_url').call(context, cover, post.path) : '',
-            title: post.title,
-            description: (stripHTML(String(post.description || '')).trim() ||
-                stripHTML(String(post.excerpt || '')).trim()).slice(0, 420),
-            author: post.author || hexo.config.author,
-            groups: post.categories.toArray().map(item => item.name),
-            tags: post.tags.toArray().map(item => item.name),
-            date: post.date.toISOString(),
-            dateLabel: helpers.get('date').call(context, post.date),
-            minutes: Math.max(1, Math.round((post.length || 0) / (awl * wpm))),
-            symbols: helpers.get('symbolsCount')(post)
-        };
+        const entry = metadata(post);
+        routes.push({ path: 'wheel/previews/' + entry.preview.split('/').pop(), data: JSON.stringify(previewBlocks(String(post.content || ''))) });
+        return entry;
     });
     routes.push({ path: 'wheel/index.json', data: JSON.stringify(index) });
     return routes;

@@ -319,7 +319,7 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   const layout = theme('layout/_partials/layout.pug');
   const index = theme('layout/index.pug');
   assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasHeroWheel\n\s+block wheelCover/);
-  assert.match(layout, /block heroContent\n\s+div\(id="waves"\)/);
+  assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?div\(id="waves"\)/);
   assert.match(index, /block heroContent\n\s+if hasHeroWheel\n\s+!= partial\('_partials\/third-party\/track\.pug'/);
   assert.equal((index.match(/img\.wheel-hero-cover/g) || []).length, 2);
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
@@ -348,7 +348,9 @@ test('wheel renders a single anchor-free card template and fetches independent d
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
   assert.match(track, /data-wheel-index=url_for\('\/wheel\/index\.json\?v=' \+ _wheel_version\(\)\)/);
-  assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)\n    \.osu-wheel/);
+  assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)\n    \+braidSprite\('wheel-cover-braid', 'wheel-cover-fade'\)\n    \.osu-wheel/);
+  assert.match(track, /\+loadingBraid\(null, null, null, 'wheel-cover-braid'\)\.wheel-card-loader\(hidden\)/);
+  assert.match(track, /script\.wheel-seed\(type="application\/json"\)!= _wheel_seed\(posts\)/);
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
@@ -591,7 +593,7 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(loader, /#page-transition\(aria-hidden="true"\)/);
   assert.match(loader, /\+loadingBraid\('page-braid-fade'\)/);
   const braid = readFileSync(new URL('../theme/layout/_mixin/braid.pug', import.meta.url), 'utf8');
-  assert.match(braid, /mixin loadingBraid\(fadeId, label, size\)[\s\S]*loading-braid--compact[\s\S]*if label\n\s+span\.loading-braid-label\(role="status"\)= label/);
+  assert.match(braid, /mixin loadingBraid\(fadeId, label, size, spriteId\)[\s\S]*loading-braid--compact[\s\S]*if label\n\s+span\.loading-braid-label\(role="status"\)= label/);
   assert.match(braid, /\.braid-strip\(style=[^\n]*--braid-steps: [^\n]*\n\s+svg\(viewBox=[\s\S]*each base, strand in \[10, 17, 24\][\s\S]*path\(d=curve stroke=`url\(#\$\{fadeId\}\)`\)/);
   assert.match(braid, /linearGradient\(id=fadeId gradientUnits="userSpaceOnUse" x1="0" x2="180"\)\n\s+stop\(offset="20%" stop-color="currentColor" stop-opacity="0"\)\n\s+stop\(offset="36%" stop-color="currentColor"\)\n\s+stop\(offset="64%" stop-color="currentColor"\)\n\s+stop\(offset="80%" stop-color="currentColor" stop-opacity="0"\)/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
