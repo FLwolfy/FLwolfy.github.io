@@ -32,10 +32,11 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
   assert.doesNotMatch(css, /\.wheel-card \{[^}]*clip-path:/);
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
-  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: var\(--grey-1-a7\);[^}]*--wheel-card-scrim: linear-gradient\(90deg, var\(--grey-1\), var\(--wheel-card-base\)\);[^}]*--wheel-card-cover-filter: none;/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: color-mix\(in srgb, var\(--grey-1\) 25%, transparent\);[^}]*--wheel-card-scrim: color-mix\(in srgb, var\(--grey-1\) 87%, transparent\);[^}]*--wheel-card-veil: var\(--wheel-card-base\);[^}]*--wheel-card-cover-filter: none;/);
   assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-cover-filter: brightness\(0\.77\);/);
   assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);/);
-  assert.match(css, /\.wheel-card::after \{[^}]*background: var\(--wheel-card-scrim\);/);
+  assert.match(css, /\.wheel-card::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
+  assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow\);/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
   const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
