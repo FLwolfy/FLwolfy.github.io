@@ -165,15 +165,8 @@ export default function domInit () {
         document.querySelectorAll('.parallax>use').forEach(i => {
           i.classList.remove('stop-animation')
         })
-        document.querySelectorAll('#imgs .item').forEach(i => {
-          i.classList.remove('stop-animation')
-        })
       } else {
         document.querySelectorAll('.parallax>use').forEach(i => {
-          i.classList.add('stop-animation')
-        })
-        // waves不可见时imgs也应该不可见了
-        document.querySelectorAll('#imgs .item').forEach(i => {
           i.classList.add('stop-animation')
         })
       }

@@ -62,10 +62,7 @@ hexo.extend.helper.register('_cover', function(item, num) {
         return randomBG(num || 1, image_list);
     }
 });
-let indexPlaylist;
-hexo.extend.filter.register('before_generate', () => { indexPlaylist = undefined; });
-
-hexo.extend.helper.register('_cover_index', function(item, shared = false) {
+hexo.extend.helper.register('_cover_index', function(item) {
     const { index_images, image_list } = hexo.theme.config;
     if (item.cover) {
         return this._image_url(item.cover, item.path);
@@ -73,7 +70,7 @@ hexo.extend.helper.register('_cover_index', function(item, shared = false) {
         return this._image_url(item.photos[0], item.path);
     } else {
         const images = index_images.length === 0 ? image_list : index_images;
-        return shared ? (indexPlaylist ??= randomBG(6, images)) : randomBG(6, images);
+        return randomBG(1, images);
     }
 });
 hexo.extend.helper.register('_permapath', function(str) {

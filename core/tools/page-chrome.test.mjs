@@ -273,6 +273,18 @@ test('the navigation uses the brand instead of a separate home item', () => {
   assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
 });
 
+test('the index hero owns the only post wheel and does not render a slideshow', () => {
+  const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
+  const layout = theme('layout/_partials/layout.pug');
+  const index = theme('layout/index.pug');
+  assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasHeroWheel\n\s+block wheelCover/);
+  assert.match(layout, /block heroContent\n\s+div\(id="waves"\)/);
+  assert.match(index, /block heroContent\n\s+if hasHeroWheel\n\s+!= partial\('_partials\/third-party\/track\.pug'/);
+  assert.equal((index.match(/img\.wheel-hero-cover/g) || []).length, 2);
+  assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
+  assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
+});
+
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
   const workflow = yaml.load(readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8'));
   assert.ok(workflow.on.push.branches.includes('main'));

@@ -2,9 +2,16 @@ extends _partials/layout.pug
 include _mixin/postmeta.pug
 include _mixin/segment.pug
 
-block heroCovers
-    - covers = page.coverPosts ? [...new Set(page.coverPosts.toArray().filter(post => post.cover).map(post => _image_url(post.cover, post.path)))] : _cover_index(page, true)
-    - if (Array.isArray(covers) && covers.length === 0) covers = _cover_index(page, true)
+block wheelCover
+    - var initialPost = wheelPosts[wheelPosts.length - 1]
+    - var cover = initialPost.cover || initialPost.photos?.[0]
+    .wheel-covers(aria-hidden="true")
+        img.wheel-hero-cover(class=cover ? 'is-current' : null src=cover ? _image_url(cover, initialPost.path) : null alt="" decoding="async" fetchpriority="high")
+        img.wheel-hero-cover(alt="" decoding="async")
+
+block heroContent
+    if hasHeroWheel
+        != partial('_partials/third-party/track.pug', { posts: wheelPosts })
 
 block head
     != _css('page.css')

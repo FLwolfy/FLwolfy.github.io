@@ -12,7 +12,7 @@ hexo.extend.generator.register('index', ({ posts }) => {
     const sticky = all.find({ sticky: true });
     const regular = all.find({ sticky: { $in: [false, undefined] } });
     const path = config.path || '';
-    const data = { __index: true, sticky, coverPosts: all, sidebar: false };
+    const data = { __index: true, sticky, wheelPosts: posts.sort('-date'), sidebar: false };
     if (!regular.length) return [{ path, layout: 'index', data: { ...data, current: 1 } }];
     return pagination(path, regular, {
         perPage: config.per_page,

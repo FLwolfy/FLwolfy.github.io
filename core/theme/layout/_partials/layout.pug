@@ -1,22 +1,21 @@
 include ../_mixin/sidebar.pug
 
 - var covers
-block heroCovers
-    - covers = page.landingOnly ? null : _cover_index(page)
+- var wheelPosts = theme.widgets.osuWheel && page.wheelPosts && page.wheelPosts.toArray()
+- var hasHeroWheel = Boolean(wheelPosts && wheelPosts.length)
+- covers = page.landingOnly || hasHeroWheel ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = !page.landingOnly && theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = !page.landingOnly && !hasHeroWheel && theme.homeConfig?.coverConfig?.enableCover
 - var tocMarkup = is_post() && page.toc !== false && page.sidebar !== false ? toc((page.content || '').replace(/<h1[^>]*>.*?<\/h1>/gi, '')) : ''
 
 doctype html
-html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly})
+html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly, 'blog-wheel-hero': hasHeroWheel})
     head
         != partial('_partials/head/head.pug', {}, {cache: true})
         if enablePreload && enableCover && (enableFixedCover || covers)
             if enableFixedCover
                 link(rel="preload" href=theme.homeConfig.fixedCover as="image" fetchpriority="high")
-            else if Array.isArray(covers)
-                link(rel="preload" href=covers[0] as="image" fetchpriority="high")
             else
                 link(rel="preload" href!=covers as="image" fetchpriority="high")
 
@@ -60,6 +59,9 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
         if theme.widgets.titleTyping
             != partial('_partials/third-party/binft.pug')
+        if theme.widgets.osuWheel && hasHeroWheel
+            != _css('track.css')
+            script(src=url_for(theme.statics + theme.js + '/track.js') defer)
         block head
         title
             block title
@@ -86,17 +88,13 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
 
                     != partial('_partials/header.pug')
                 div(id="imgs" class="pjax")
-                    block hero
-                        if enableCover && (enableFixedCover || covers)
-                            if !enableFixedCover && Array.isArray(covers) && covers.length > 1 && !theme.homeConfig.gradient
-                                - var cycle = covers.length * 10
-                                - var ease = `linear(0, 1 ${300 / cycle}%, 1 ${1000 / cycle}%, 0 ${1300 / cycle}%, 0)`
-                                ul
-                                    each image, index in covers
-                                        li(class="item" style=`background-image:url("${image}");animation-duration:${cycle}s;animation-delay:${index * 10 - 3}s;animation-timing-function:${ease}`)
-                            else
-                                - var coverImage = theme.homeConfig?.fixedCover || (Array.isArray(covers) ? covers[0] : covers)
-                                img(src=coverImage loading="eager" decoding="async" fetchpriority="high" alt=title)
+                    if hasHeroWheel
+                        block wheelCover
+                    else
+                        block hero
+                            if enableCover && (enableFixedCover || covers)
+                                img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
+                block heroContent
             div(id="waves")
                 svg(class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto")
                     defs
@@ -155,7 +153,5 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             != partial('_partials/third-party/fish.pug')
         if theme.widgets.petalsImage
             script(src=url_for(theme.statics + theme.js + '/petals.js') data-image=url_for(theme.widgets.petalsImage))
-        if theme.widgets.osuWheel
-            != partial('_partials/third-party/track.pug')
         if theme.widgets.postCalendar
             != partial('_partials/third-party/site-data.pug')

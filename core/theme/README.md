@@ -9,14 +9,15 @@ theme's declared renderers and libraries without listing them again at the host.
 On sites initialized with another Markdown renderer, remove that renderer to
 use Aether exclusively.
 
-Override theme defaults in the host's `_config.shokaX.yml`. Carousel images
+Override theme defaults in the host's `_config.shokaX.yml`. Default cover images
 come from `source/_data/images.yml` and optionally `images_index.yml`; list
 local image URLs. Pagefind search is opt-in: enable it only on sites that run
 the Pagefind CLI against the generated output.
 
 The layout renders optional widgets directly. Enable `widgets.titleTyping`,
 `widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's
-theme config. The wheel trigger uses the Pagefind toolbar. Set
+theme config. The osu wheel appears in the post index hero and shows the
+selected post's cover (or a theme gradient if none is available). Set
 `widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
 These widgets are disabled by default.
 
