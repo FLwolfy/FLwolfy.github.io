@@ -452,7 +452,6 @@ $wheel-hero-inset = grid-units(7);
   border: $hairline solid var(--wheel-line);
   box-shadow: 0 $grid-half grid-units(2) var(--box-bg-shadow);
   overflow: auto;
-  overscroll-behavior: none;
 }
 
 .wheel-dropdown-option {
@@ -503,13 +502,11 @@ $wheel-hero-inset = grid-units(7);
     display: grid;
     align-content: start;
     overflow-y: auto;
-    overscroll-behavior: none;
     pointer-events: auto;
   }
 }
 
 .wheel-scroll-surface {
-  overscroll-behavior: none;
   position: absolute;
   top: var(--wheel-controls-bottom, var(--wheel-viewport-top));
   bottom: var(--wheel-viewport-bottom, 0);

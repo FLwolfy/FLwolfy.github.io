@@ -26,6 +26,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{\s*overflow: clip;/);
+  assert.match(css, /\.landing-only,\s*\.landing-only body \{[^}]*overscroll-behavior: none;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
@@ -405,13 +406,20 @@ test('page content is available without a startup mask or loader state', () => {
   assert.doesNotMatch(styles, /#loading\b|loading-cat|body\.loaded|slideDownIn/);
 });
 
-test('the blog index root allows native vertical scrolling without changing the site default', () => {
-  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
-  const css = stylus("@import '_variables'\n@import '_common/scaffolding/base'").include(cssDir).render();
-  assert.match(css, /html,\s*body \{[^}]*overscroll-behavior: none;/);
-  assert.match(css, /html\.blog-wheel-hero \{\s*overscroll-behavior-y: auto;/);
+test('non-landing pages and their inner scrolling regions use native overscroll defaults', () => {
+  for (const relative of [
+    '_common/scaffolding/base.styl',
+    '_common/scaffolding/tables.styl',
+    '_common/outline/sidebar/sidebar.styl',
+    '_common/components/tags/tabs.styl',
+    '_common/components/post/expand.styl',
+    'track.styl'
+  ]) {
+    const source = readFileSync(new URL(`../theme/source/css/${relative}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /overscroll-behavior/, relative);
+  }
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /html\(.*'blog-wheel-hero': hasHeroWheel/);
+  assert.match(layout, /html\(.*'landing-only': page\.landingOnly/);
 });
 
 test('the hero cue eases into main content, can be interrupted, and honors reduced motion', () => {
