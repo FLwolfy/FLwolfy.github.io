@@ -14,6 +14,8 @@ nav(id="nav")
             li(class="item theme")
                 button(type="button" aria-label=__('accessibility.theme_toggle') aria-pressed="false")
                     i(class="ic i-sun" aria-hidden="true")
-            if theme.pagefind.enable
-                li(class="item search")
-                    i(class="ic i-search")
+            - var github = site.data.home?.github
+            if github
+                li(class="item github")
+                    a(href='https://github.com/' + encodeURIComponent(github) target="_blank" rel="noopener" aria-label="GitHub")
+                        i(class="ic i-github" aria-hidden="true")

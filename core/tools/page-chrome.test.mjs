@@ -273,6 +273,17 @@ test('the navigation uses the brand instead of a separate home item', () => {
   assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
 });
 
+test('the shared header links to the configured GitHub profile and site search lives in the footer', () => {
+  const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
+  const header = theme('layout/_partials/header.pug');
+  assert.match(header, /var github = site\.data\.home\?\.github\n\s*if github/);
+  assert.match(header, /href='https:\/\/github\.com\/' \+ encodeURIComponent\(github\) target="_blank" rel="noopener" aria-label="GitHub"/);
+  assert.match(header, /i-github/);
+  assert.doesNotMatch(header, /i-search|pagefind/);
+  assert.match(theme('layout/_partials/footer.pug'), /if theme\.pagefind\.enable\n\s+button\.site-search\(type="button"\)/);
+  assert.match(theme('client/pjax/siteInit.ts'), /initializePagefindSearch\('button\.site-search'\)/);
+});
+
 test('the index hero owns the only post wheel and does not render a slideshow', () => {
   const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
   const layout = theme('layout/_partials/layout.pug');

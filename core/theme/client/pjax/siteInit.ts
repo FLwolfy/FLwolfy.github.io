@@ -13,9 +13,10 @@ const siteInit = async () => {
   }
   initThemeColor()
 
-  if (__shokax_pagefind_search__) {
+  const searchTrigger = document.querySelector<HTMLButtonElement>('button.site-search')
+  if (__shokax_pagefind_search__ && searchTrigger) {
     const { initializePagefindSearch } = await import('shokax-uikit/components/pagefind/init')
-    initializePagefindSearch('li.item.search')
+    initializePagefindSearch('button.site-search')
     if (!(window as any).__shokaxPagefindOutsideBound) {
       (window as any).__shokaxPagefindOutsideBound = true
       window.addEventListener('click', (event) => {
@@ -23,9 +24,8 @@ const siteInit = async () => {
         if (!panel) return
         if (getComputedStyle(panel).display === 'none') return
         const target = event.target as Node
-        const trigger = document.querySelector('li.item.search')
         if (panel.contains(target)) return
-        if (trigger && trigger.contains(target)) return
+        if (searchTrigger.contains(target)) return
         const closeBtn = panel.querySelector('.i-ri-close-line') as HTMLElement | null
         // Close search without bubbling a second global click, to avoid affecting other widgets (e.g. track pad).
         setTimeout(() => {

@@ -19,7 +19,7 @@ test('post selection leaves the shared header height alone and keeps its crossfa
   assert.match(css, /\.wheel-post-summary \{[^}]*border-radius: 8px;[^}]*clip-path: polygon[^}]*backdrop-filter: blur/);
 });
 
-test('diagonal cards use the article card radius and keep their cover treatment and selection strip', () => {
+test('straight-edged cards use the article card radius and keep their cover treatment and selection strip', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /--wheel-card-height: 92px/);
@@ -31,10 +31,18 @@ test('diagonal cards use the article card radius and keep their cover treatment 
     .render();
   const article = pageCss.match(/\.segments > \.item \{\s*display: flex;[^}]+\}/)[0];
   const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
-  assert.match(css, /\.wheel-card \{[^}]*clip-path: polygon\(var\(--wheel-cut\) 0/);
+  assert.doesNotMatch(css, /\.wheel-card \{[^}]*clip-path:/);
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
   assert.match(css, /\.wheel-card::after \{[^}]*linear-gradient\(90deg/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
   assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*content: '›';[^}]*background: var\(--wheel-marker\)/);
   assert.doesNotMatch(css, /lazer|difficulty/);
+});
+
+test('the hero search shares one surface flush with the right edge', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.wheel-controls \{[^}]*right: 0;/);
+  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-row label \{[^}]*background: var\(--wheel-surface\)/);
+  assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
 });
