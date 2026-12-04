@@ -6,6 +6,10 @@ widgets:
   osuWheel: true
   postCalendar: true
 
+font:
+  logo:
+    preload: https://fonts.gstatic.com/s/frederickathegreat/v23/9Bt33CxNwt7aOctW2xjbCstzwVKsIBVV--Sjxbc.woff2
+
 open_graph:
   type: website
   title: FLwolfy's Blog

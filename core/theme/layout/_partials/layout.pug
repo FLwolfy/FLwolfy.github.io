@@ -24,6 +24,15 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         - var transitionEnabled = theme.widgets.pageTransition
         - var transitionHome = page.home || site.data.home
         - var transitionInk = transitionHome && transitionHome.intro && transitionHome.intro.ink
+        - var transitionFont = transitionEnabled && theme.font.enable && theme.font.logo && theme.font.logo.preload
+        if transitionFont
+            link(rel="preload" as="font" type="font/woff2" href=url_for(transitionFont) crossorigin="anonymous")
+            style.
+                @font-face {
+                    font-family: 'Page Transition Logo';
+                    font-display: block;
+                    src: url("#{url_for(transitionFont)}") format('woff2');
+                }
         if transitionEnabled
             script(data-dark=String(theme.darkmode)).
                 (() => {
@@ -57,7 +66,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 != `${alternate ? alternate : title ? title : config.title}`
     body(itemscope itemtype="http://schema.org/WebPage")
         if transitionEnabled
-            != partial('_partials/page-transition.pug', { ink: transitionInk, label: (transitionHome && transitionHome.title) || theme.alternate || config.title })
+            != partial('_partials/page-transition.pug', { ink: transitionInk, awaitFont: Boolean(transitionFont), label: (transitionHome && transitionHome.title) || theme.alternate || config.title })
         div(id="pagefind_mount")
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")

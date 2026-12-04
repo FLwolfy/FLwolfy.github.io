@@ -62,6 +62,14 @@
     const loader = overlay?.querySelector('.page-transition-loader');
     if (!title || !motion.matches || !root.classList.contains(pending)) return reset();
 
+    if (title.parentElement.dataset.awaitFont === 'true') {
+      document.fonts?.load('16px "Page Transition Logo"', title.textContent).then(faces => {
+        if (faces.some(face => face.status === 'loaded') && root.classList.contains(pending)) {
+          root.classList.add('page-transition-font-ready');
+        }
+      }, () => {});
+    }
+
     const home = root.classList.contains('landing-only');
     const reveal = () => {
       if (!root.classList.contains(pending)) return;

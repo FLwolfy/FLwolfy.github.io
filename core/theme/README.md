@@ -24,6 +24,8 @@ Enable `widgets.pageTransition` for animated same-origin navigation. It is off
 by default and respects reduced-motion preferences. The loader and ink use
 `source/_data/home`'s title and intro ink configuration when provided; without
 home data the loader uses the configured site brand and skips ink.
+Set `font.logo.preload` to a WOFF2 URL matching the logo font to preload it
+and keep the loader title hidden until the face is available.
 
 ## 公告
 **[ShokaX Astro 已初步达到生产稳定](https://github.com/theme-shoka-x/astro-blog-shokax/discussions/11)**
