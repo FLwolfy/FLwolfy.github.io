@@ -1,8 +1,8 @@
 != _css('fish.css')
-script(src=url_for(theme.statics + theme.js + '/fish.js'))
+script(src=url_for(theme.statics + theme.js + '/fish.js') defer)
 script.
   (function(){
-    document.addEventListener('DOMContentLoaded', function(){
+    function startFish(){
       // 获取全局 waves 容器
       var waves = document.getElementById(
         document.documentElement.classList.contains('landing-only') ? 'waves' : 'imgs'
@@ -31,6 +31,14 @@ script.
       }
       window.addEventListener('scroll', checkTop);
       checkTop();
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+      if(document.documentElement.classList.contains('page-transition-pending')){
+        document.addEventListener('page-transition-reveal', () => requestAnimationFrame(startFish), { once: true });
+      } else {
+        startFish();
+      }
     });
 
   })();

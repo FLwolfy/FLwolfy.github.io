@@ -329,6 +329,7 @@ test('page transitions only delay eligible links and clear the leave state on bf
         style: { setProperty() {} },
       },
       querySelector: () => null,
+      getElementById: () => null,
       addEventListener: (name, handler) => { listeners[name] = handler; },
     },
     sessionStorage: { getItem: key => values.get(key) ?? null, removeItem: key => values.delete(key),
@@ -370,6 +371,13 @@ test('the animated loader is opt-in and initial visibility requires transition s
   const loader = readFileSync(new URL('../theme/layout/_partials/page-transition.pug', import.meta.url), 'utf8');
   assert.match(loader, /#page-transition\(aria-hidden="true"\)/);
   assert.equal([...loader.matchAll(/path\(d="M 0 (\d+) H 180"\)/g)].length, 3);
+  assert.match(loader, /svg\.braid-strip\(viewBox="0 0 240 34"\)[\s\S]*each level, index in levels[\s\S]*path\(d=curve\)/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /root\.classList\.add\('page-transition-pending'\)[\s\S]*script\(src=.*\/page-transition\.js'\) defer onerror="[^"]*classList\.remove\('page-transition-pending'\)/);
+  const client = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(client, /setAttribute\('d'|animateBraid/);
+  const analytics = readFileSync(new URL('../theme/layout/_partials/third-party/google-analytics.pug', import.meta.url), 'utf8');
+  assert.match(analytics, /classList\.contains\('page-transition-pending'\)\) \{\s*document\.addEventListener\('page-transition-reveal', load, \{ once: true \}\);/);
   const defaults = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
   assert.equal(defaults.widgets.pageTransition, false);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
@@ -378,6 +386,8 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition/);
   assert.match(css, /#page-transition \.page-transition-title \{\s*animation: landing-fade-in 0\.4s .* both;/);
   assert.match(css, /#page-transition \.page-transition-braid \{\s*animation: landing-fade-in 0\.4s .* 0\.1s both;/);
+  assert.match(css, /\.page-transition-pending #page-transition \.braid-strip,[\s\S]*?animation: braid-travel .*;\s*will-change: transform;/);
+  assert.match(css, /@keyframes braid-travel \{\s*to \{\s*transform: translate3d\(-25%, 0, 0\);/);
   assert.match(css, /\.page-transition-pending body \*,[\s\S]*?\.home-intro:not\(\.home-intro-arriving\) body \* \{\s*pointer-events: none !important;/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.match(typing, /if \(!motion.matches \|\| root.classList.contains\('page-transition-pending'\)\) return;/);

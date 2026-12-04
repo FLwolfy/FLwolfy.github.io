@@ -1,6 +1,5 @@
 - var googleId = theme.visitor.googleAnalytics 
 if googleId
-    script(async, src=`https://www.googletagmanager.com/gtag/js?id=${ googleId }`)
     script.
         window.dataLayer = window.dataLayer || [];
         function gtag() {
@@ -8,3 +7,15 @@ if googleId
         }
         gtag('js', new Date());
         gtag('config', '#{googleId}');
+        (() => {
+            const load = () => {
+                const script = document.createElement('script');
+                script.src = 'https://www.googletagmanager.com/gtag/js?id=#{googleId}';
+                document.head.append(script);
+            };
+            if (document.documentElement.classList.contains('page-transition-pending')) {
+                document.addEventListener('page-transition-reveal', load, { once: true });
+            } else {
+                load();
+            }
+        })();

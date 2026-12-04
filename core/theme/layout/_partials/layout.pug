@@ -24,10 +24,28 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         - var transitionEnabled = theme.widgets.pageTransition
         - var transitionHome = page.home || site.data.home
         - var transitionInk = transitionHome && transitionHome.intro && transitionHome.intro.ink
+        if transitionEnabled
+            script(data-dark=String(theme.darkmode)).
+                (() => {
+                    const root = document.documentElement;
+                    try {
+                        const mark = JSON.parse(sessionStorage.getItem('page-transition'));
+                        sessionStorage.removeItem('page-transition');
+                        const url = new URL(location.href);
+                        url.hash = '';
+                        if (mark?.url !== url.href || Date.now() - mark.time >= 60000 ||
+                            !matchMedia('(prefers-reduced-motion: no-preference)').matches ||
+                            performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+                        root.classList.add('page-transition-pending');
+                        const theme = localStorage.getItem('theme');
+                        if (theme === 'dark' || (!theme && document.currentScript.dataset.dark === 'true')) {
+                            root.setAttribute('data-theme', 'dark');
+                        }
+                    } catch {}
+                })();
+            script(src=url_for(theme.statics + theme.js + '/page-transition.js') defer onerror="document.documentElement.classList.remove('page-transition-pending'); document.dispatchEvent(new Event('page-transition-reveal'));")
         if transitionEnabled || (page.landingOnly && theme.widgets.titleTyping)
             script(src=url_for(theme.statics + theme.js + '/intro-input.js'))
-        if transitionEnabled
-            script(src=url_for(theme.statics + theme.js + '/page-transition.js') data-dark=String(theme.darkmode))
         if transitionInk && (transitionEnabled || (page.landingOnly && theme.widgets.titleTyping))
             script(src=url_for(theme.statics + theme.js + '/vendor/aquainkgl/renderer.js') defer)
             script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)

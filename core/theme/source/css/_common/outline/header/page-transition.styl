@@ -43,11 +43,47 @@
     top: 100%;
     left: 6%;
     width: 88%;
-    overflow: visible;
+    aspect-ratio: 180 / 34;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.6;
     stroke-linecap: round;
+  }
+
+  .page-transition-braid > svg,
+  .braid-center,
+  .braid-rest,
+  .braid-knot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .braid-edges {
+    mask-image: linear-gradient(to right, var(--grey-9) 19%, transparent 33% 67%, var(--grey-9) 81%);
+  }
+
+  .braid-center {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent 19%, var(--grey-9) 33% 67%, transparent 81%);
+  }
+
+  .braid-rest {
+    --braid-parallel: 1;
+    --braid-woven: 0;
+  }
+
+  .braid-knot {
+    --braid-parallel: 0;
+    --braid-woven: 1;
+    opacity: 0;
+  }
+
+  .braid-strip {
+    display: block;
+    width: 133.333333%;
+    height: 100%;
   }
 }
 
@@ -103,6 +139,20 @@
     }
   }
 
+  .page-transition-pending #page-transition,
+  #page-transition.page-transition-revealed {
+    .braid-rest,
+    .braid-knot {
+      animation: braid-weave 1.9s ease-in-out infinite;
+      will-change: opacity;
+    }
+
+    .braid-strip {
+      animation: braid-travel 1.75s linear infinite;
+      will-change: transform;
+    }
+  }
+
   .page-transition-arriving:not(.landing-only) {
     #nav {
       animation: landing-nav-in $landing-rise-duration $landing-rise-easing;
@@ -120,4 +170,13 @@
       animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
     }
   }
+}
+
+@keyframes braid-weave {
+  0%, 8%, 90%, 100% { opacity: var(--braid-parallel); }
+  33%, 65% { opacity: var(--braid-woven); }
+}
+
+@keyframes braid-travel {
+  to { transform: translate3d(-25%, 0, 0); }
 }

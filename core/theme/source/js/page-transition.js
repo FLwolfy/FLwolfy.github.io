@@ -7,13 +7,8 @@
   const pending = 'page-transition-pending';
   const leaving = 'page-transition-leaving';
   const arriving = 'page-transition-arriving';
-  let frame, leaveTimer, safetyTimer, overlay;
-  let mark;
-
-  try {
-    mark = JSON.parse(sessionStorage.getItem(storageKey));
-    sessionStorage.removeItem(storageKey);
-  } catch {}
+  let leaveTimer, safetyTimer;
+  const overlay = document.getElementById('page-transition');
 
   const address = href => {
     const url = new URL(href);
@@ -21,24 +16,13 @@
     return url.href;
   };
 
-  const navigation = performance.getEntriesByType('navigation')[0];
-  if (motion.matches && navigation?.type === 'navigate' &&
-      mark?.url === address(location.href) && Date.now() - mark.time < 60000) {
-    root.classList.add(pending);
-    try {
-      const theme = localStorage.getItem('theme');
-      if (theme === 'dark' || (!theme && document.currentScript.dataset.dark === 'true')) {
-        root.setAttribute('data-theme', 'dark');
-      }
-    } catch {}
-  }
-
   function reset() {
-    cancelAnimationFrame(frame);
     clearTimeout(leaveTimer);
     clearTimeout(safetyTimer);
+    const wasPending = root.classList.contains(pending);
     root.classList.remove(leaving, pending, arriving);
     overlay?.classList.remove('page-transition-revealed');
+    if (wasPending) document.dispatchEvent(new Event('page-transition-reveal'));
   }
 
   window.addEventListener('pageshow', event => {
@@ -70,48 +54,18 @@
     leaveTimer = setTimeout(() => location.assign(url.href), fade);
   });
 
-  function animateBraid(paths) {
-    const start = performance.now();
-    function draw(now) {
-      const cycle = (now - start) / 1800 * 2 * Math.PI;
-      for (const [line, path] of paths.entries()) {
-        const height = t => {
-          const envelope = Math.sin(Math.PI * t) ** 4;
-          const angle = envelope * (1 - Math.cos(cycle)) * Math.PI * (.3 + t * .4);
-          const phase = line * Math.PI * 2 / 3;
-          return 17 + (line - 1) * 7 +
-            envelope * 10 * (Math.sin(phase + angle) - Math.sin(phase));
-        };
-        const sections = 20;
-        const step = 1 / sections;
-        let curve = `M0 ${height(0)}`;
-        for (let i = 0; i < sections; i++) {
-          const t = i * step;
-          const next = t + step;
-          const start = height(t) + (height(t + step) - height(t - step)) / 6;
-          const end = height(next) - (height(next + step) - height(next - step)) / 6;
-          curve += `C${(t + step / 3) * 180} ${start.toFixed(2)} ${(next - step / 3) * 180} ${end.toFixed(2)} ${next * 180} ${height(next).toFixed(2)}`;
-        }
-        path.setAttribute('d', curve);
-      }
-      frame = requestAnimationFrame(draw);
-    }
-    frame = requestAnimationFrame(draw);
-  }
-
   if (!root.classList.contains(pending)) return;
-  document.addEventListener('readystatechange', () => {
-    overlay = document.getElementById('page-transition');
+  startArrival();
+
+  function startArrival() {
     const title = overlay?.querySelector('.page-transition-title span');
     const loader = overlay?.querySelector('.page-transition-loader');
     if (!title || !motion.matches || !root.classList.contains(pending)) return reset();
-    animateBraid(overlay.querySelectorAll('.page-transition-braid path'));
 
     const home = root.classList.contains('landing-only');
     const reveal = () => {
       if (!root.classList.contains(pending)) return;
       clearTimeout(safetyTimer);
-      cancelAnimationFrame(frame);
       if (home) root.classList.add('home-intro', 'home-intro-typing', 'home-intro-typed', 'home-intro-arriving');
       loader.addEventListener('transitionend', event => {
         if (event.target !== loader || event.propertyName !== 'opacity') return;
@@ -120,6 +74,7 @@
       });
       overlay.classList.add('page-transition-revealed');
       root.classList.replace(pending, arriving);
+      document.dispatchEvent(new Event('page-transition-reveal'));
     };
 
     let bursting = false;
@@ -140,8 +95,8 @@
       if (!motion.matches && (root.classList.contains(pending) || root.classList.contains(arriving))) reset();
     });
     document.addEventListener('DOMContentLoaded', () => {
-      Promise.resolve(document.fonts?.ready).then(burst, burst);
+      Promise.resolve(document.fonts?.ready).then(() => requestAnimationFrame(burst), burst);
     }, { once: true });
     safetyTimer = setTimeout(burst, maximum);
-  }, { once: true });
+  }
 })();

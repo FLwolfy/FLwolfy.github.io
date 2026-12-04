@@ -1,9 +1,28 @@
+mixin transitionLines
+    path(d="M 0 10 H 180")
+    path(d="M 0 17 H 180")
+    path(d="M 0 24 H 180")
+
 div#page-transition(aria-hidden="true")
     .page-transition-loader
         .page-transition-heading
             .page-transition-title(data-ink-jets=ink && ink.jets data-ink-brightness=ink && ink.darkBrightness)
                 span= label
-            svg.page-transition-braid(viewBox="0 0 180 34")
-                path(d="M 0 10 H 180")
-                path(d="M 0 17 H 180")
-                path(d="M 0 24 H 180")
+            .page-transition-braid
+                svg.braid-edges(viewBox="0 0 180 34")
+                    +transitionLines
+                .braid-center
+                    svg.braid-rest(viewBox="0 0 180 34")
+                        +transitionLines
+                    .braid-knot
+                        svg.braid-strip(viewBox="0 0 240 34")
+                            - var levels = [10, 17, 24]
+                            each level, index in levels
+                                - var curve = 'M 0 ' + level
+                                - var shifts = [0, 1, 2, 1]
+                                each step in Array.from({ length: 16 }, (_, i) => i)
+                                    - var x = step * 15
+                                    - var start = levels[(index + shifts[step % 4]) % 3]
+                                    - var end = levels[(index + shifts[(step + 1) % 4]) % 3]
+                                    - curve += ' C ' + (x + 5) + ' ' + start + ' ' + (x + 10) + ' ' + end + ' ' + (x + 15) + ' ' + end
+                                path(d=curve)
