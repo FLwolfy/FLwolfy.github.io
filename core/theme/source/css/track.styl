@@ -88,6 +88,11 @@ $wheel-hero-inset = grid-units(7);
   --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
   --wheel-line: var(--color-purple);
   --wheel-muted: var(--grey-5);
+  --wheel-card-ink: var(--text-color);
+  --wheel-card-base: var(--grey-1-a7);
+  --wheel-card-shadow: var(--grey-6-a2);
+  --wheel-card-scrim: linear-gradient(90deg, var(--grey-1), var(--wheel-card-base));
+  --wheel-card-cover-filter: none;
 }
 
 @supports (height: $dynamic-viewport-height-100) {
@@ -101,6 +106,11 @@ $wheel-hero-inset = grid-units(7);
   color: var(--grey-7);
   --wheel-surface: var(--landscape-ink);
   --wheel-muted: var(--grey-7);
+  --wheel-card-ink: $ink-wheel-cover-text;
+  --wheel-card-base: $ink-wheel-cover-base;
+  --wheel-card-shadow: $ink-wheel-cover-veil;
+  --wheel-card-scrim: linear-gradient(90deg, $ink-wheel-cover-base, $ink-wheel-cover-veil 62%, transparent);
+  --wheel-card-cover-filter: brightness(.77);
 }
 
 .wheel-preview-column, .wheel-controls {
@@ -500,7 +510,8 @@ $wheel-hero-inset = grid-units(7);
   top: var(--wheel-controls-bottom, var(--wheel-viewport-top));
   bottom: var(--wheel-viewport-bottom, 0);
   inset-inline: 58% 0;
-  clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%, 0 45%);
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%,
+    .076% 45.3%, .044% 45.15%, .032% 45%, .034% 44.85%, .053% 44.7%);
   background: unquote('color-mix(in srgb, var(--grey-0) 24%, transparent)');
   backdrop-filter: blur($grid-half);
   pointer-events: auto;
@@ -552,21 +563,21 @@ $wheel-hero-inset = grid-units(7);
   cursor: default;
   isolation: isolate;
   overflow: hidden;
-  color: $ink-wheel-cover-text;
+  color: var(--wheel-card-ink);
   height: var(--wheel-card-height);
   display: flex;
   align-items: center;
   margin-left: var(--wheel-card-indent);
   border-radius: $space-8;
-  background: $ink-wheel-cover-base;
-  box-shadow: 0 $grid-half grid-units(1.75) $ink-wheel-cover-veil;
+  background: var(--wheel-card-base);
+  box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
 
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, $ink-wheel-cover-base, $ink-wheel-cover-veil 62%, transparent);
+    background: var(--wheel-card-scrim);
   }
 }
 
@@ -577,7 +588,7 @@ $wheel-hero-inset = grid-units(7);
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(.77);
+  filter: var(--wheel-card-cover-filter);
 }
 
 .wheel-card-loader {
@@ -600,7 +611,7 @@ $wheel-hero-inset = grid-units(7);
 }
 
 #wheel-cover-braid {
-  color: $ink-wheel-cover-text;
+  color: var(--wheel-card-ink);
 }
 
 .wheel-card-arrow {
@@ -628,7 +639,6 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-card-meta {
   margin-top: $grid-half;
-  color: $ink-wheel-cover-text;
 }
 
 .wheel-card-excerpt {

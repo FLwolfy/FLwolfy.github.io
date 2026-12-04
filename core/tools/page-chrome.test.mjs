@@ -405,6 +405,64 @@ test('page content is available without a startup mask or loader state', () => {
   assert.doesNotMatch(styles, /#loading\b|loading-cat|body\.loaded|slideDownIn/);
 });
 
+test('the blog index root allows native vertical scrolling without changing the site default', () => {
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const css = stylus("@import '_variables'\n@import '_common/scaffolding/base'").include(cssDir).render();
+  assert.match(css, /html,\s*body \{[^}]*overscroll-behavior: none;/);
+  assert.match(css, /html\.blog-wheel-hero \{\s*overscroll-behavior-y: auto;/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /html\(.*'blog-wheel-hero': hasHeroWheel/);
+});
+
+test('the hero cue eases into main content, can be interrupted, and honors reduced motion', () => {
+  const script = readFileSync(new URL('../theme/source/js/hero-scroll.js', import.meta.url), 'utf8');
+  const page = { scrollTop: 0, scrollHeight: 2000, clientHeight: 900 };
+  const button = { addEventListener: (_, callback) => { button.click = callback; } };
+  const main = { getBoundingClientRect: () => ({ top: 800 - page.scrollTop }), focus() {} };
+  const listeners = new Map();
+  const frames = new Map();
+  let id = 0;
+  let now = 0;
+  let reduced = false;
+  function tick(next) {
+    now = next;
+    for (const [id, callback] of [...frames]) {
+      if (frames.delete(id)) callback(now);
+    }
+  }
+  runInNewContext(script, {
+    document: { querySelector: selector => selector === 'main' ? main : button,
+      scrollingElement: page, documentElement: {}, getElementById: () => ({}) },
+    window: { addEventListener: (type, callback) => listeners.set(type, callback),
+      scrollTo: ({ top }) => { page.scrollTop = top; } },
+    ResizeObserver: class { observe() {} },
+    matchMedia: () => ({ matches: reduced }),
+    performance: { now: () => now },
+    requestAnimationFrame: callback => { frames.set(++id, callback); return id; },
+    cancelAnimationFrame: id => frames.delete(id)
+  });
+  button.click();
+  assert.equal(page.scrollTop, 0);
+  tick(200);
+  assert.equal(page.scrollTop, 50);
+  tick(400);
+  assert.equal(page.scrollTop, 400);
+  tick(800);
+  assert.equal(page.scrollTop, 800);
+  for (const event of ['wheel', 'touchstart']) {
+    page.scrollTop = 0;
+    button.click();
+    tick(now + 200);
+    listeners.get(event)();
+    tick(now + 800);
+    assert.equal(page.scrollTop, 50);
+  }
+  reduced = true;
+  button.click();
+  assert.equal(page.scrollTop, 800);
+  assert.equal(frames.size, 0);
+});
+
 test('overlay scrollbar maps percentages to thumb travel and handles short or overscrolled areas', () => {
   const source = readFileSync(new URL('../theme/source/js/scrollbar.js', import.meta.url), 'utf8');
   const window = {};

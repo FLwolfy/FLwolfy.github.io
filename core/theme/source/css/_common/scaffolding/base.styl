@@ -14,6 +14,11 @@ html, body {
   overscroll-behavior: none;
 }
 
+// WebKit can suppress normal wheel scrolling on the blog index when the root blocks vertical overscroll.
+html.blog-wheel-hero {
+  overscroll-behavior-y: auto;
+}
+
 body {
   background: linear-gradient(to top, var(--body-bg-shadow) 0, var(--grey-1) 20%) no-repeat bottom;
   color: var(--text-color);

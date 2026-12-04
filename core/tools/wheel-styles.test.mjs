@@ -32,7 +32,10 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
   assert.doesNotMatch(css, /\.wheel-card \{[^}]*clip-path:/);
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
-  assert.match(css, /\.wheel-card::after \{[^}]*linear-gradient\(90deg/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: var\(--grey-1-a7\);[^}]*--wheel-card-scrim: linear-gradient\(90deg, var\(--grey-1\), var\(--wheel-card-base\)\);[^}]*--wheel-card-cover-filter: none;/);
+  assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-cover-filter: brightness\(0\.77\);/);
+  assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);/);
+  assert.match(css, /\.wheel-card::after \{[^}]*background: var\(--wheel-card-scrim\);/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
   const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
@@ -96,7 +99,7 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
 test('the slanted frosted wheel surface owns pointer scrolling without clipping cards', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
-  assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
+  assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^;]*0?\.076% 45\.3%, 0?\.044% 45\.15%, 0?\.032% 45%, 0?\.034% 44\.85%, 0?\.053% 44\.7%\);[^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
   assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--grey-0\) 24%, transparent\);/);
   assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
   assert.match(css, /\.osu-container:not\(\.is-wheel-revealed\) \.wheel-scroll-surface \{\s*opacity: 0;/);
