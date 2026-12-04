@@ -69,7 +69,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
     body(itemscope itemtype="http://schema.org/WebPage")
         if transitionEnabled
             != partial('_partials/page-transition.pug', { ink: transitionInk, awaitFont: Boolean(transitionFont), label: (transitionHome && transitionHome.title) || theme.alternate || config.title })
-        div(id="pagefind_mount")
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")
                 div(class="inner")

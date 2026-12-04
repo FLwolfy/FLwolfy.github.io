@@ -273,15 +273,19 @@ test('the navigation uses the brand instead of a separate home item', () => {
   assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
 });
 
-test('the shared header links to the configured GitHub profile and site search lives in the footer', () => {
+test('the shared header links to the configured GitHub profile and the wheel owns the search UI', () => {
   const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
   const header = theme('layout/_partials/header.pug');
   assert.match(header, /var github = site\.data\.home\?\.github\n\s*if github/);
   assert.match(header, /href='https:\/\/github\.com\/' \+ encodeURIComponent\(github\) target="_blank" rel="noopener" aria-label="GitHub"/);
   assert.match(header, /i-github/);
   assert.doesNotMatch(header, /i-search|pagefind/);
-  assert.match(theme('layout/_partials/footer.pug'), /if theme\.pagefind\.enable\n\s+button\.site-search\(type="button"\)/);
-  assert.match(theme('client/pjax/siteInit.ts'), /initializePagefindSearch\('button\.site-search'\)/);
+  assert.doesNotMatch(theme('layout/_partials/footer.pug'), /site-search|pagefind/);
+  assert.doesNotMatch(theme('layout/_partials/layout.pug'), /pagefind_mount/);
+  assert.doesNotMatch(theme('client/pjax/siteInit.ts'), /initializePagefindSearch|site-search/);
+  const wheel = theme('layout/_partials/third-party/track.pug');
+  assert.match(wheel, /var searchIndex = theme\.pagefind[^\n]*\/pagefind\/pagefind\.js/);
+  assert.match(wheel, /data-pagefind=searchIndex/);
 });
 
 test('the index hero owns the only post wheel and does not render a slideshow', () => {

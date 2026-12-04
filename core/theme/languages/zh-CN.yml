@@ -1,5 +1,21 @@
 ---
 name: 简体中文
+wheel:
+  search: 搜索文章
+  placeholder: 搜索…
+  matches: '%s 篇匹配'
+  sort: 排序
+  newest: 最新发布
+  title: 标题
+  reading_time: 阅读时长
+  category: 分类
+  tag: 标签
+  all: 全部
+  selected: '已选 %s 项'
+  clear: 清除选择
+  empty: 没有匹配的文章
+  selection: 选择文章
+  timeline: 文章进度
 ridge:
   hour: '%s:00–%s:59 UTC · %s 次提交'
   total: '这一层共 %s 次提交'

@@ -1,4 +1,20 @@
 name: English
+wheel:
+  search: Search posts
+  placeholder: Search…
+  matches: '%s matches'
+  sort: Sort
+  newest: Newest
+  title: Title
+  reading_time: Reading time
+  category: Category
+  tag: Tag
+  all: All
+  selected: '%s selected'
+  clear: Clear selection
+  empty: No matching posts
+  selection: Post selection
+  timeline: Post timeline
 ridge:
   hour: '%s:00–%s:59 UTC · Commits: %s'
   total: 'Commits in this layer: %s'

@@ -16,6 +16,7 @@
         animateSpeed: 5,           // 动画速度（数值越大越快）
         touchMoveFactor: 0.05,     // 触屏/拖拽灵敏度
         transformFollowMs: 200,    // JS 模拟 transform 0.2s 的追随时长
+        selectionScrollMs: 240,
         snapDelay: 70,             // 自动吸附延迟（ms）
         gapThreshold: 0.01,        // 位置差异阈值（小于该值时认为已到达目标位置）
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
@@ -55,10 +56,9 @@
     let wheelInputActive = false;
     let wheelDecayElapsedMs = 0;
     let wheelPrevGap = Infinity;
-    let forcedActiveIndex = -1;
-    let forceSelectionVisualUntil = 0;
+    let selectionScroll = null;
     let heroCovers, heroSummary;
-    let selectedIndex = -1;
+    let selectedPost;
     let selectionRevision = 0;
     let coverLayer = 0;
     const coverLoads = new Map();
@@ -66,7 +66,6 @@
     let wheelHeight = 0;
     let cardHeight = 0;
     let cardIndent = 0;
-    let cachedWheelCenterY = 0;
     let lastTimelineValue = NaN;
     let lastWheelMovingState = false;
     let trackVisualStates = new WeakMap();
@@ -123,8 +122,6 @@
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
         cardIndent = parseFloat(style.getPropertyValue('--wheel-card-indent')) / 100;
-        const selectionHeight = container.clientHeight - osuWheel.offsetTop;
-        cachedWheelCenterY = selectionHeight * (isPortraitMode() ? .48 : .4);
     }
 
     function cardIntersectsViewport({ x, y, scale }, width, height, cardHeight, indent) {
@@ -147,10 +144,22 @@
         return 1 - Math.pow(0.001, Math.min(1, deltaSec / (CONFIG.transformFollowMs / 1000)));
     }
 
-    function setForcedActiveIndex(index) {
-        const valid = isValidSourceIndex(index);
-        forcedActiveIndex = valid ? index : -1;
-        forceSelectionVisualUntil = valid ? performance.now() + 140 : 0;
+    function selectionOffsetAt(start, end, progress) {
+        return end - (end - start) * (1 - clamp(progress, 0, 1)) ** 3;
+    }
+
+    function scrollToSelection(index) {
+        clearSnapTimer();
+        resetWheelStopState();
+        targetOffset = index;
+        if (offset === index || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            selectionScroll = null;
+            offset = index;
+            render();
+        } else {
+            selectionScroll = { offset, start: performance.now() };
+            render();
+        }
     }
 
     function isWheelMoving() {
@@ -192,6 +201,7 @@
             cover: track.dataset.cover || '',
             element: track,
             link: track.querySelector('.wheel-card-title'),
+            excerpt: track.querySelector('.wheel-card-excerpt'),
             title: track.dataset.title,
             author: track.dataset.author,
             minutes: Number(track.dataset.minutes),
@@ -212,10 +222,11 @@
     }
 
     function syncHeroSelection(index) {
-        if (index === selectedIndex) return;
-        selectedIndex = index;
+        const post = sourceTracks[index] || null;
+        if (post === selectedPost) return;
+        selectedPost = post;
         const revision = ++selectionRevision;
-        const { summary, cover } = sourceTracks[index] || {};
+        const { summary, cover } = post || {};
         if (summary) heroSummary.replaceChildren(summary.cloneNode(true));
         else heroSummary.replaceChildren();
         const current = heroCovers[coverLayer];
@@ -244,11 +255,40 @@
         }
     }
 
-    function filterTracks(tracks, { query, groups, tags, sort }) {
+    function searchPath(url) {
+        const parsed = new URL(url, document.baseURI);
+        return parsed.origin + parsed.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+    }
+
+    async function searchIndex(index, query) {
+        const response = await index.debouncedSearch(query);
+        if (!response) return null;
+        const results = await Promise.all(response.results.map(result => result.data()));
+        return new Map(results.map(result => [searchPath(result.meta?.url || result.url), result.excerpt]));
+    }
+
+    function renderExcerpt(element, excerpt) {
+        element.hidden = !excerpt;
+        if (!excerpt) {
+            element.replaceChildren();
+            return;
+        }
+        const { body } = new DOMParser().parseFromString(excerpt, 'text/html');
+        const nodes = Array.from(body.childNodes, node => {
+            if (node.nodeName !== 'MARK') return document.createTextNode(node.textContent);
+            const mark = document.createElement('mark');
+            mark.textContent = node.textContent;
+            return mark;
+        });
+        element.replaceChildren(...nodes);
+    }
+
+    function filterTracks(tracks, { query, groups, tags, sort, indexedMatches }) {
         const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         return tracks.filter(post => {
             const searchable = [post.title, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
-            return terms.every(term => searchable.includes(term)) &&
+            const matches = indexedMatches ? indexedMatches.has(post.searchPath) : terms.every(term => searchable.includes(term));
+            return matches &&
                 (!groups.length || groups.some(group => post.groups.includes(group))) &&
                 (!tags.length || tags.some(tag => post.tags.includes(tag)));
         }).sort((a, b) => {
@@ -281,9 +321,9 @@
             }
             function updateSummary() {
                 const checked = menu.querySelectorAll('input:checked');
-                value.textContent = checked.length === 0 ? 'All' :
+                value.textContent = checked.length === 0 ? form.dataset.all :
                     checked.length === 1 ? checked[0].nextElementSibling.textContent :
-                    checked.length + ' selected';
+                    form.dataset.selected.replace('%s', checked.length);
             }
             trigger.addEventListener('click', () => {
                 if (expanded?.trigger === trigger) close();
@@ -322,49 +362,88 @@
         const empty = container.querySelector('.wheel-empty');
         const timeline = timelineSlider.closest('.osu-timeline');
         const selectedValues = name => Array.from(form.querySelectorAll(`input[name="${name}"]:checked`), input => input.value);
+        const search = control('search');
+        const indexUrl = form.dataset.pagefind;
+        let index;
+        let query = '';
+        let indexedMatches;
+        let revision = 0;
+        async function updateQuery() {
+            const next = search.value.trim();
+            if (next === query) return;
+            query = next;
+            const request = ++revision;
+            if (next && indexUrl) {
+                try {
+                    index ||= import(indexUrl);
+                    const matches = await searchIndex(await index, next);
+                    if (request !== revision || !matches) return;
+                    indexedMatches = matches;
+                } catch {
+                    if (request !== revision) return;
+                    indexedMatches = undefined;
+                }
+            } else {
+                indexedMatches = undefined;
+            }
+            for (const post of allTracks) renderExcerpt(post.excerpt, indexedMatches?.get(post.searchPath));
+            applyFilters();
+        }
         function applyFilters() {
             const current = sourceTracks[clampOffset(Math.round(targetOffset))];
-            sourceTracks = filterTracks(allTracks, {
-                query: control('search').value,
+            const matchingTracks = filterTracks(allTracks, {
+                query,
+                indexedMatches,
                 groups: selectedValues('group'),
                 tags: selectedValues('collection'),
                 sort: selectedValues('sort')[0]
             });
-            control('matches').value = sourceTracks.length + ' matches';
+            if (matchingTracks.length === sourceTracks.length && matchingTracks.every((post, index) => post === sourceTracks[index])) return;
+            sourceTracks = matchingTracks;
+            control('matches').value = form.dataset.matches.replace('%s', sourceTracks.length);
             empty.hidden = Boolean(sourceTracks.length);
             timeline.hidden = !sourceTracks.length;
             timelineSlider.max = String(getMaxOffset());
             clearSnapTimer();
             resetWheelStopState();
-            setForcedActiveIndex(-1);
+            selectionScroll = null;
             const same = sourceTracks.indexOf(current);
-            offset = targetOffset = same >= 0 ? same : Math.floor(sourceTracks.length / 2);
-            selectedIndex = -2;
+            const next = same >= 0 ? same : Math.floor(sourceTracks.length / 2);
             const matching = new Set(sourceTracks);
             for (const post of allTracks) {
+                post.element.classList.remove('active');
                 if (!matching.has(post)) {
                     post.element.hidden = true;
-                    post.element.classList.remove('active');
                 }
             }
             indexTracks();
             trackVisualStates = new WeakMap();
             lastTimelineValue = NaN;
-            if (sourceTracks.length) render();
-            else {
+            if (sourceTracks.length) {
+                offset = clampOffset(offset);
+                if (Math.abs(offset - next) < 1) {
+                    offset = next + (next < getMaxOffset() ? 1 : -1);
+                }
+                scrollToSelection(next);
+            } else {
+                offset = targetOffset = 0;
                 syncHeroSelection(-1);
             }
         }
         bindDropdowns(form, applyFilters);
-        form.addEventListener('input', applyFilters);
+        form.addEventListener('input', event => {
+            if (event.target === search) updateQuery();
+            else applyFilters();
+        });
         form.addEventListener('submit', event => {
             event.preventDefault();
-            applyFilters();
+            updateQuery();
         });
     }
 
     function initTracks() {
         allTracks = sourceTracks = Array.from(osuWheel.querySelectorAll('.track'), captureTrackData);
+        for (const post of allTracks) post.searchPath = searchPath(post.link.href);
         indexTracks();
     }
 
@@ -389,8 +468,7 @@
                 if (event && isNavigableAnchorTarget(event.target)) return;
                 const resolvedIdx = Number(track.dataset.trackIndex);
                 if (isValidSourceIndex(resolvedIdx)) {
-                    setForcedActiveIndex(resolvedIdx);
-                    setWheelTargetOffset(resolvedIdx);
+                    scrollToSelection(resolvedIdx);
                 }
             };
 
@@ -458,6 +536,7 @@
 
     function setWheelTargetOffset(nextOffset, { markInput = false } = {}) {
         if (!Number.isFinite(nextOffset) || nextOffset === targetOffset) return false;
+        selectionScroll = null;
         targetOffset = nextOffset;
         if (markInput) markWheelInputActive();
         return true;
@@ -534,9 +613,7 @@
     function render(deltaSec = 0) {
         if (!getTrackCount()) return;
 
-        const frameNow = performance.now();
-        const activeIndex = isValidSourceIndex(forcedActiveIndex) ? forcedActiveIndex : clampOffset(Math.round(offset));
-        const shouldSnapSelectionVisual = frameNow < forceSelectionVisualUntil;
+        const activeIndex = clampOffset(Math.round(offset));
         const portrait = isPortraitMode();
         const spacing = portrait ? CONFIG.mobileSpacing : CONFIG.spacing;
         const stagger = portrait ? CONFIG.mobileStagger : CONFIG.stagger;
@@ -551,15 +628,13 @@
         sourceTracks.forEach(({ element: track, link }, index) => {
             const distance = index - offset;
             const x = Math.abs(distance) * stagger;
-            const y = cachedWheelCenterY - cardHeight / 2 + distance * spacing;
+            const y = (wheelHeight - cardHeight) / 2 + distance * spacing;
             const active = index === activeIndex;
             const scale = active ? 1 : .97;
             let visual = trackVisualStates.get(track);
             if (!visual) {
                 visual = { x, y, scale };
                 trackVisualStates.set(track, visual);
-            } else if (shouldSnapSelectionVisual) {
-                Object.assign(visual, { x, y, scale });
             } else {
                 visual.x += (x - visual.x) * followFactor;
                 visual.y += (y - visual.y) * followFactor;
@@ -599,9 +674,6 @@
             }
         });
 
-        if (isValidSourceIndex(forcedActiveIndex) && Math.abs(offset - targetOffset) <= CONFIG.gapThreshold) {
-            setForcedActiveIndex(-1);
-        }
         syncHeroSelection(clampOffset(Math.round(targetOffset)));
 
         if (timelineSlider) {
@@ -623,7 +695,6 @@
         const deltaOffset = (e.deltaY / CONFIG.scrollUnit) * CONFIG.scrollDirection;
         const nextOffset = clampOffset(targetOffset + deltaOffset);
         if (!setWheelTargetOffset(nextOffset, { markInput: true })) return;
-        setForcedActiveIndex(-1);
         startSnapTimer();
     }
 
@@ -647,7 +718,6 @@
         e.preventDefault();
         clearSnapTimer();
         resetWheelStopState();
-        setForcedActiveIndex(-1);
         setWheelTargetOffset(clampOffset(next));
     }
 
@@ -657,7 +727,6 @@
     function handleTouchStart(e) {
         if (e.touches.length !== 1) return;
         e.stopPropagation();
-        setForcedActiveIndex(-1);
 
         isTouchDragging = true;
         startY = e.touches[0].clientY;
@@ -692,7 +761,12 @@
             const delta = Math.min(.05, (timestamp - lastTime) / 1000);
             lastTime = timestamp;
 
-            if (delta > 0) {
+            const scrollingToSelection = Boolean(selectionScroll);
+            if (selectionScroll) {
+                const progress = (timestamp - selectionScroll.start) / CONFIG.selectionScrollMs;
+                offset = selectionOffsetAt(selectionScroll.offset, targetOffset, progress);
+                if (progress >= 1) selectionScroll = null;
+            } else if (delta > 0) {
                 offset += (targetOffset - offset) * (1 - offsetDecay ** (delta * 60));
                 if (Math.abs(targetOffset - offset) <= CONFIG.settleThreshold) {
                     offset = targetOffset;
@@ -700,7 +774,7 @@
                 maybeSnapOnPhysicalStop(delta);
             }
 
-            render(delta);
+            render(scrollingToSelection ? 0 : delta);
         }
         animationFrameId = requestAnimationFrame(animate);
     }
@@ -738,7 +812,6 @@
 
             if (!timelineSlider.dataset.trackSliderBound) {
                 timelineSlider.addEventListener('input', () => {
-                    setForcedActiveIndex(-1);
                     const nextOffset = clampOffset(sliderToOffset(timelineSlider.value));
                     setWheelTargetOffset(nextOffset, { markInput: true });
                 });
@@ -746,7 +819,6 @@
                 timelineSlider.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
                     isSliderDragging = true;
-                    setForcedActiveIndex(-1);
                     sliderPointerId = e.pointerId;
                     timelineSlider.setPointerCapture?.(e.pointerId);
                     const nextOffset = setSliderTargetFromPointer(e.clientX, e.clientY);

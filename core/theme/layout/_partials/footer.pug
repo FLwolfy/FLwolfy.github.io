@@ -1,6 +1,4 @@
 div(class="status")
-    if theme.pagefind.enable
-        button.site-search(type="button")= __('menu.search')
     div(class="copyright")
         - var copyright_year = date(null, 'YYYY')
         if theme.footer.since && theme.footer.since !== copyright_year

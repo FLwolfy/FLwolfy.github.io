@@ -13,29 +13,6 @@ const siteInit = async () => {
   }
   initThemeColor()
 
-  const searchTrigger = document.querySelector<HTMLButtonElement>('button.site-search')
-  if (__shokax_pagefind_search__ && searchTrigger) {
-    const { initializePagefindSearch } = await import('shokax-uikit/components/pagefind/init')
-    initializePagefindSearch('button.site-search')
-    if (!(window as any).__shokaxPagefindOutsideBound) {
-      (window as any).__shokaxPagefindOutsideBound = true
-      window.addEventListener('click', (event) => {
-        const panel = document.querySelector('.pagefind') as HTMLElement | null
-        if (!panel) return
-        if (getComputedStyle(panel).display === 'none') return
-        const target = event.target as Node
-        if (panel.contains(target)) return
-        if (searchTrigger.contains(target)) return
-        const closeBtn = panel.querySelector('.i-ri-close-line') as HTMLElement | null
-        // Close search without bubbling a second global click, to avoid affecting other widgets (e.g. track pad).
-        setTimeout(() => {
-          if (!closeBtn) return
-          closeBtn.dispatchEvent(new MouseEvent('click', { bubbles: false, cancelable: true }))
-        }, 0)
-      })
-    }
-  }
-
   if (__shokax_fireworks__) {
     import('mouse-firework').then((firework) => {
       firework.default(CONFIG.fireworks)

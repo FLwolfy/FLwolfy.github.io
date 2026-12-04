@@ -77,6 +77,7 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-indent: 15%;
   --wheel-viewport-top: grid-units(10);
   --wheel-timeline-inset: grid-units(2);
+  --wheel-panel-slant: skewX(-11deg);
   --wheel-surface: var(--grey-1);
   --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
   --wheel-line: var(--color-purple);
@@ -101,7 +102,7 @@ $wheel-hero-inset = grid-units(7);
   border-radius: $space-8;
   background: var(--wheel-preview);
   backdrop-filter: blur(grid-units(2));
-  transform: skewX(-11deg);
+  transform: var(--wheel-panel-slant);
   pointer-events: none;
 }
 
@@ -204,7 +205,24 @@ $wheel-hero-inset = grid-units(7);
   gap: $grid-half;
 }
 
-.wheel-search-row, .wheel-dropdown-trigger, .wheel-dropdown-menu {
+.wheel-search-row, .wheel-dropdown-trigger, .wheel-dropdown-name {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: $space-8;
+    background: var(--wheel-surface);
+    transform: var(--wheel-panel-slant);
+    pointer-events: none;
+  }
+}
+
+.wheel-dropdown-menu {
   background: var(--wheel-surface);
   border-radius: $space-8;
 }
@@ -259,6 +277,12 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-dropdown-name {
   color: var(--wheel-muted);
+  padding: $grid-half grid-units(1);
+
+  &::before {
+    background: var(--wheel-preview);
+    background: unquote('color-mix(in srgb, var(--wheel-line) 14%, var(--wheel-surface))');
+  }
 }
 
 .wheel-dropdown-value {
@@ -426,6 +450,14 @@ $wheel-hero-inset = grid-units(7);
   color: $ink-wheel-cover-text;
 }
 
+.wheel-card-excerpt {
+  margin: $grid-half 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: $type-wheel-84;
+}
+
 .track.active .wheel-card {
   margin-left: 0;
   box-shadow: inset 0 0 0 $hairline var(--wheel-line);
@@ -437,7 +469,7 @@ $wheel-hero-inset = grid-units(7);
     align-self: stretch;
     flex: 0 0 grid-units(4);
     article-more-face(true);
-    border-bottom-left-radius: 0;
+    border-radius: 0 $space-16 $space-16 0;
     font-size: $type-2;
     line-height: 1;
     font-weight: 800;
@@ -501,6 +533,7 @@ $wheel-hero-inset = grid-units(7);
     bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
     --wheel-viewport-top: var(--wheel-mobile-top, grid-units(15));
+    --wheel-panel-slant: none;
   }
 
   .wheel-post-summary {

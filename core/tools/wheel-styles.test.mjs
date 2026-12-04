@@ -37,8 +37,8 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const tab = css.match(/\.track\.active \.wheel-card::before \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
   assert.match(tab, /content: '›';[^}]*font-size: 2em;/);
-  assert.match(tab, /border-bottom-left-radius: 0;/);
-  for (const property of ['color', 'border-radius', 'background-image']) {
+  assert.match(tab, /border-radius: 0 16px 16px 0;/);
+  for (const property of ['color', 'background-image']) {
     const declaration = new RegExp(`\\n  ${property}: ([^;]+);`);
     assert.equal(tab.match(declaration)[1], more.match(declaration)[1]);
   }
@@ -64,11 +64,14 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
   assert.match(css, /\.wheel-post-summary,\s*\.wheel-controls \{[^}]*top: -56px;/);
-  assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: skewX\(-11deg\)/);
+  assert.match(css, /--wheel-panel-slant: skewX\(-11deg\)/);
+  assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: var\(--wheel-panel-slant\)/);
   assert.match(css, /\.wheel-post-summary::before \{[^}]*transform-origin: top right;/);
   assert.match(css, /\.wheel-controls \{[^}]*right: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{[^}]*transform-origin: top left;/);
-  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-trigger,\s*\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
+  assert.match(css, /\.wheel-search-row::before,\s*\.wheel-dropdown-trigger::before,\s*\.wheel-dropdown-name::before \{[^}]*border-radius: 8px;[^}]*transform: var\(--wheel-panel-slant\)/);
+  assert.match(css, /\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
+  assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
   assert.match(css, /\.wheel-post-summary \{\s*display: none;\s*\}/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);

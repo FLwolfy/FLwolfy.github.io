@@ -11,8 +11,9 @@ use Aether exclusively.
 
 Override theme defaults in the host's `_config.shokaX.yml`. Default cover images
 come from `source/_data/images.yml` and optionally `images_index.yml`; list
-local image URLs. Pagefind search is opt-in: enable it only on sites that run
-the Pagefind CLI against the generated output.
+local image URLs. Set `pagefind.enable` to add full-text search and highlighted
+excerpts to the post wheel on sites that run the Pagefind CLI against the generated
+output. Without the index, the wheel searches post metadata.
 
 The layout renders optional widgets directly. Enable `widgets.titleTyping`,
 `widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's

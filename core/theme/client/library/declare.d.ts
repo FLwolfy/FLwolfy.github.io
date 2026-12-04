@@ -73,7 +73,6 @@ interface configType {
 }
 // esbuild 静态常量
 declare const __shokax_fireworks__:boolean
-declare const __shokax_pagefind_search__:boolean
 declare const __shokax_VL__:boolean
 declare const __shokax_outime__:boolean
 declare const __shokax_tabs__: boolean

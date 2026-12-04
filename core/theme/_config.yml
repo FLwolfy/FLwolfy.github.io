@@ -148,7 +148,7 @@ menu: {}
   # friends: /friends/ || heart
 
 pagefind: # pagefind 本地搜索 https://pagefind.app/
-  enable: false # Enable when the site builds a Pagefind index
+  enable: false # Use the generated Pagefind index in the post wheel
 
 sidebar:
   # Sidebar Position.

@@ -81,6 +81,9 @@ test('post selection combines text, category and tag filters before sorting by r
   const combined = { ...controls, groups: ['Photography', 'Travel'], tags: ['stars', 'city'] };
   assert.equal(window.filterTracks(tracks, combined).length, 5);
   assert.equal(window.filterTracks(tracks, { ...controls, query: 'missing' }).length, 0);
+  const indexedPost = { ...post, searchPath: 'https://example.test/one/' };
+  const indexedMatches = new Map([[indexedPost.searchPath, 'body-only <mark>keyword</mark>']]);
+  assert.deepEqual(Array.from(window.filterTracks([indexedPost, second], { ...controls, query: 'keyword', indexedMatches })), [indexedPost]);
 });
 
 test('card culling follows the scaled card edges and current viewport dimensions', () => {
@@ -95,4 +98,15 @@ test('card culling follows the scaled card edges and current viewport dimensions
   assert.ok(!visible(100, -79));
   assert.ok(!visible(100, 30, 400, 120));
   assert.ok(visible(100, 30, 400, 130));
+});
+
+test('selection scroll interpolates from the current position and settles exactly at its destination', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.ease = selectionOffsetAt; })();'), { window, document: {} });
+  assert.equal(window.ease(1, 5, 0), 1);
+  assert.equal(window.ease(1, 5, .5), 4.5);
+  assert.equal(window.ease(5, 1, .5), 1.5);
+  assert.equal(window.ease(1, 5, 1), 5);
+  assert.equal(window.ease(1, 5, 1.1), 5);
 });
