@@ -4,17 +4,17 @@ script.
   (function(){
     function startFish(){
       // 获取全局 waves 容器
-      var waves = document.getElementById(
-        document.documentElement.classList.contains('landing-only') ? 'waves' : 'imgs'
+      var page = document.documentElement.classList;
+      var layer = document.getElementById(
+        page.contains('landing-only') ? 'waves' : page.contains('blog-wheel-hero') ? 'header' : 'imgs'
       );
-      if(!waves) return;
+      if(!layer) return;
 
       // 创建 fish 容器
       var fishContainer = document.createElement('div');
       fishContainer.id = 'jsi-flying-fish-container';
 
-      // 放入 waves
-      waves.appendChild(fishContainer);
+      layer.appendChild(fishContainer);
 
       // 初始化 fish
       if(typeof RENDERER !== 'undefined' && RENDERER.init){

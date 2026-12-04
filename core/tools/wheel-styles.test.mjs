@@ -34,8 +34,28 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
   assert.match(css, /\.wheel-card::after \{[^}]*linear-gradient\(90deg/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
-  assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*content: '›';[^}]*background: var\(--wheel-marker\)/);
+  const tab = css.match(/\.track\.active \.wheel-card::before \{([^}]+)\}/)[1];
+  const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
+  assert.match(tab, /content: '›';[^}]*font-size: 2em;/);
+  for (const property of ['color', 'border-radius', 'background-image']) {
+    const declaration = new RegExp(`\\n  ${property}: ([^;]+);`);
+    assert.equal(tab.match(declaration)[1], more.match(declaration)[1]);
+  }
   assert.doesNotMatch(css, /lazer|difficulty/);
+});
+
+test('the wheel extends independently to the main edge below the fish and waves', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.osu-wheel \{[^}]*bottom: var\(--wheel-viewport-bottom, 0\);/);
+  assert.match(css, /\.blog-wheel-hero #waves \{[^}]*z-index: 1;[^}]*pointer-events: none;/);
+  const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  assert.match(script, /document\.querySelector\('#waves \+ main'\)/);
+  assert.match(script, /container\.getBoundingClientRect\(\)\.bottom - main\.getBoundingClientRect\(\)\.top/);
+  const fish = readFileSync(new URL('../theme/layout/_partials/third-party/fish.pug', import.meta.url), 'utf8');
+  assert.match(fish, /page\.contains\('blog-wheel-hero'\) \? 'header'/);
+  const fishCss = stylus("@import 'fish'").include(cssFolder).render();
+  assert.match(fishCss, /\.blog-wheel-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
 });
 
 test('the hero panels use mirrored frosted wedges behind the nav and matching 8px corners', () => {

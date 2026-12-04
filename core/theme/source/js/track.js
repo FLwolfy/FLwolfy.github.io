@@ -132,7 +132,13 @@
     }
 
     function updateWheelMetrics() {
-        cachedWheelCenterY = osuWheel ? osuWheel.clientHeight * (isPortraitMode() ? .48 : .4) : 0;
+        const main = document.querySelector('#waves + main');
+        if (main) {
+            const bottom = container.getBoundingClientRect().bottom - main.getBoundingClientRect().top;
+            osuWheel.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
+        }
+        const selectionHeight = container.clientHeight - osuWheel.offsetTop;
+        cachedWheelCenterY = selectionHeight * (isPortraitMode() ? .48 : .4);
     }
 
     function handleResize() {
@@ -575,14 +581,20 @@
     // 监听 track 高度变化
     // ================================
     function observeTrackHeights() {
+        const waves = document.getElementById('waves');
         resizeObserver = new ResizeObserver(entries => {
             for (const entry of entries) {
+                if (entry.target === waves) {
+                    handleResize();
+                    continue;
+                }
                 const h = entry.target.offsetHeight;
                 entry.target.dataset.height = h;
                 const idx = trackPool.indexOf(entry.target);
                 if (idx >= 0) slotHeights[idx] = h;
             }
         });
+        if (waves) resizeObserver.observe(waves);
         trackPool.forEach(track => resizeObserver.observe(track));
     }
 

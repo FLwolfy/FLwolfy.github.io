@@ -137,3 +137,15 @@ $color-btn {
   background-image: linear-gradient(to right,var(--color-pink) 0,var(--color-orange) 100%);
   box-shadow: 0 0 $space-12 var(--color-pink-a3);
 }
+
+article-more-face(mirrored = false) {
+  color: var(--grey-0);
+
+  if mirrored {
+    border-radius: 0 $space-16;
+    background-image: linear-gradient(to right, var(--color-orange) 0, var(--color-pink) 100%);
+  } else {
+    border-radius: $space-16 0;
+    background-image: linear-gradient(to right, var(--color-pink) 0, var(--color-orange) 100%);
+  }
+}

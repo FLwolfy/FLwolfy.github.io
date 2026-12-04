@@ -30,9 +30,7 @@ $item {
     transform: translateZ($space-32);
     backface-visibility: hidden;
     padding: $space-4-8 $space-16;
-    border-radius: $space-16 0;
-    color: var(--grey-0);
-    background-image: linear-gradient(to right, var(--color-pink) 0, var(--color-orange) 100%);
+    article-more-face();
 
     &::before {
       position: absolute;
@@ -398,8 +396,7 @@ $item {
     .btn {
       left: 0;
       right: auto;
-      border-radius: 0 $space-16;
-      background-image: linear-gradient(to right, var(--color-orange) 0, var(--color-pink) 100%);
+      article-more-face(true);
     }
 
     .meta.footer {
