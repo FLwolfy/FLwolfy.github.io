@@ -1,5 +1,6 @@
 widgets:
   titleTyping: true
+  pageTransition: true
   fish: true
   petalsImage: /assets/core/sakura.png
   osuWheel: true

@@ -4,9 +4,6 @@ block head
     != _css('post.css')
     if page.mountains.some(mountain => mountain.activity)
         script(src=url_for(theme.statics + theme.js + '/landing-ridge.js') defer)
-    if theme.widgets.titleTyping && page.home.intro.ink
-        script(src=url_for(theme.statics + theme.js + '/vendor/aquainkgl/renderer.js') defer)
-        script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
 
 block header
     - var homeName = page.home.title

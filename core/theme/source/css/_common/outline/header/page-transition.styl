@@ -1,0 +1,103 @@
+#page-transition {
+  display: none;
+  position: fixed;
+  z-index: $zindex-5;
+  inset: 0;
+
+  .hero-ink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .page-transition-loader {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
+    color: var(--header-text-color);
+  }
+
+  .page-transition-heading {
+    position: relative;
+    z-index: $zindex-1;
+    text-align: center;
+  }
+
+  .page-transition-title {
+    font-family: $font-family-logo;
+    font-size: $font-size-logo * 1.35;
+    line-height: 1.2;
+
+    +mobile() {
+      font-size: clamp($font-size-title * 1.25, $viewport-width-100 * .12, $font-size-logo * 1.35);
+    }
+  }
+
+  .page-transition-braid {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 6%;
+    width: 88%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+}
+
+[data-theme="dark"] #page-transition .hero-ink {
+  filter: brightness(var(--landing-ink-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition-leaving {
+    background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%) fixed;
+
+    body {
+      opacity: 0;
+      transition: opacity var(--page-transition-leave-duration) cubic-bezier(.84, 0, .58, 1);
+    }
+  }
+
+  .page-transition-pending #page-transition,
+  #page-transition.page-transition-revealed:has(.hero-ink, .page-transition-loader:not([hidden])) {
+    display: block;
+  }
+
+  #page-transition.page-transition-revealed {
+    pointer-events: none;
+
+    .page-transition-loader {
+      opacity: 0;
+      transition: opacity $landing-rise-duration $landing-rise-easing;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  .page-transition-arriving:not(.landing-only) {
+    #nav {
+      animation: landing-nav-in $landing-rise-duration $landing-rise-easing;
+    }
+
+    #waves {
+      animation: landing-water-in $landing-rise-duration $landing-rise-easing;
+    }
+
+    #canvas_float {
+      animation: landing-fade-in $landing-rise-duration $landing-rise-easing .46s backwards;
+    }
+
+    :is(#brand, #imgs, #container > main, #footer) {
+      animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
+    }
+  }
+}

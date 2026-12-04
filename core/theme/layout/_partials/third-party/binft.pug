@@ -5,7 +5,7 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
       const root = document.documentElement;
       const home = root.classList.contains('landing-only');
       const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-      if (!motion.matches) return;
+      if (!motion.matches || root.classList.contains('page-transition-pending')) return;
       if (home) root.classList.add('home-intro');
 
       document.addEventListener('DOMContentLoaded', function(){

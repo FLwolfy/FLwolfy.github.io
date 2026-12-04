@@ -20,6 +20,11 @@ theme config. The wheel trigger uses the Pagefind toolbar. Set
 `widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
 These widgets are disabled by default.
 
+Enable `widgets.pageTransition` for animated same-origin navigation. It is off
+by default and respects reduced-motion preferences. The loader and ink use
+`source/_data/home`'s title and intro ink configuration when provided; without
+home data the loader uses the configured site brand and skips ink.
+
 ## 公告
 **[ShokaX Astro 已初步达到生产稳定](https://github.com/theme-shoka-x/astro-blog-shokax/discussions/11)**
 **[关于 ShokaX Hexo 生命周期方案](https://github.com/theme-shoka-x/hexo-theme-shokaX/discussions/463)**

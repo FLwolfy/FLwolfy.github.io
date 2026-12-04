@@ -10,7 +10,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   assert.match(landing, /extends _partials\/layout\.pug\n/);
   assert.match(landing, /block head\n\s*!= _css\('post\.css'\)/);
-  assert.match(landing, /if theme\.widgets\.titleTyping && page\.home\.intro\.ink\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /if transitionInk && \(transitionEnabled \|\| \(page\.landingOnly && theme\.widgets\.titleTyping\)\)\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.match(landing, /if page\.home\.subtitle\n\s+p\.meta\.home-subtitle.*page\.home\.subtitle/);
@@ -305,6 +306,78 @@ test('page content is available without a startup mask or loader state', () => {
   `).include(cssDir).render();
   assert.match(styles, /body \{[^}]*overflow: auto;/);
   assert.doesNotMatch(styles, /#loading\b|loading-cat|body\.loaded|slideDownIn/);
+});
+
+test('page transitions only delay eligible links and clear the leave state on bfcache restore', () => {
+  const source = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
+  const classes = new Set();
+  const values = new Map();
+  const timers = new Map();
+  const listeners = {};
+  const motion = { matches: true };
+  const origin = 'https://site.example';
+  const opened = [];
+  runInNewContext(source, {
+    URL, matchMedia: () => motion,
+    location: { origin, href: origin + '/', assign: url => opened.push(url) },
+    performance: { getEntriesByType: () => [{ type: 'navigate' }] },
+    window: { addEventListener: (name, handler) => { listeners[name] = handler; } },
+    document: {
+      documentElement: {
+        classList: { add: name => classes.add(name), contains: name => classes.has(name),
+          remove: (...names) => names.forEach(name => classes.delete(name)) },
+        style: { setProperty() {} },
+      },
+      querySelector: () => null,
+      addEventListener: (name, handler) => { listeners[name] = handler; },
+    },
+    sessionStorage: { getItem: key => values.get(key) ?? null, removeItem: key => values.delete(key),
+      setItem: (key, value) => values.set(key, value) },
+    cancelAnimationFrame() {},
+    setTimeout: (callback, ms) => { timers.set(ms, callback); return ms; },
+    clearTimeout: timer => timers.delete(timer),
+  });
+
+  const click = ({ href = '/blog/', target = '', download = false, ...options } = {}) => {
+    let prevented = false;
+    const link = { href: new URL(href, origin).href, target,
+      hasAttribute: () => download, getAttribute: () => href };
+    listeners.click({
+      button: 0, ...options, target: { closest: () => link },
+      preventDefault: () => { prevented = true; },
+    });
+    return prevented;
+  };
+  for (const ignored of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+    { altKey: true }, { defaultPrevented: true }, { target: '_blank' }, { download: true },
+    { href: '#section' }, { href: '/#section' }, { href: 'https://other.example/' }]) {
+    assert.equal(click(ignored), false, JSON.stringify(ignored));
+  }
+  motion.matches = false;
+  assert.equal(click(), false);
+  motion.matches = true;
+  assert.equal(click({ href: '/blog/#section' }), true);
+  assert.equal(classes.has('page-transition-leaving'), true);
+  assert.equal(JSON.parse(values.get('page-transition')).url, origin + '/blog/');
+  assert.deepEqual(opened, []);
+  timers.get(450)();
+  assert.deepEqual(opened, [origin + '/blog/#section']);
+  listeners.pageshow({ persisted: true });
+  assert.equal(classes.size, 0);
+});
+
+test('the animated loader is opt-in and initial visibility requires transition state', () => {
+  const loader = readFileSync(new URL('../theme/layout/_partials/page-transition.pug', import.meta.url), 'utf8');
+  assert.match(loader, /#page-transition\(aria-hidden="true"\)/);
+  assert.equal([...loader.matchAll(/path\(d="M 0 (\d+) H 180"\)/g)].length, 3);
+  const defaults = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
+  assert.equal(defaults.widgets.pageTransition, false);
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
+  assert.match(css, /#page-transition \{\s*display: none;/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition/);
+  const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
+  assert.match(typing, /if \(!motion.matches \|\| root.classList.contains\('page-transition-pending'\)\) return;/);
 });
 
 test('only detail pages opt in to the content panel', () => {

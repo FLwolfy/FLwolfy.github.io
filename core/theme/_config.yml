@@ -10,6 +10,7 @@ open_graph:
 
 widgets:
   titleTyping: false
+  pageTransition: false
   fish: false
   petalsImage:
   osuWheel: false
