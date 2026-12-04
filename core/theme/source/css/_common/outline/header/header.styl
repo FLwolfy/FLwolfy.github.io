@@ -17,16 +17,16 @@
   position: absolute;
   z-index: $zindex-3;
   left: 50%;
-  bottom: $space-16;
+  bottom: -($space-40);
   translate: -50% 0;
   display: grid;
   place-items: center;
   width: grid-units(6);
   height: grid-units(6);
   border: 0;
-  border-radius: $space-8;
   color: var(--header-text-color);
-  background: unquote('color-mix(in srgb, var(--landscape-ink) 64%, transparent)');
+  background: none;
+  outline: none;
   cursor: pointer;
 
   &[hidden] {
@@ -35,7 +35,6 @@
 
   &:is(:hover, :focus-visible) {
     color: var(--landscape-glow);
-    background: var(--landscape-ink);
   }
 
   svg {
@@ -46,6 +45,7 @@
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
+    filter: drop-shadow(0 0 $grid-half var(--landscape-ink));
 
     @media (prefers-reduced-motion: no-preference) {
       animation: hero-scroll-breathe 1.6s ease-in-out infinite alternate;

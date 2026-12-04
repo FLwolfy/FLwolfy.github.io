@@ -507,17 +507,31 @@ $wheel-hero-inset = grid-units(7);
   touch-action: none;
 }
 
-.wheel-index-loader {
+.wheel-index-loader, .wheel-search-status {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--wheel-muted);
+  color: var(--header-text-color);
+  text-shadow: 0 0 $grid-half var(--landscape-ink);
   pointer-events: none;
+}
 
-  &[hidden] {
-    display: none;
+.wheel-index-loader[hidden] {
+  display: none;
+  opacity: 0;
+}
+
+.wheel-search-status {
+  text-align: center;
+
+  &[aria-hidden="true"] {
+    visibility: hidden;
     opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity .18s ease-out, visibility .18s;
   }
 }
 
@@ -773,16 +787,6 @@ $wheel-hero-inset = grid-units(7);
   to { opacity: 1; transform: none; }
 }
 
-.wheel-empty {
-  position: absolute;
-  right: 10%;
-  top: 45%;
-  z-index: 2;
-  padding: $grid-half grid-units(2);
-  background: var(--wheel-surface);
-  border-radius: $space-10;
-}
-
 +mobile() {
   .osu-container {
     bottom: grid-units(4);
@@ -842,9 +846,5 @@ $wheel-hero-inset = grid-units(7);
   .wheel-scroll-surface {
     inset-inline-start: 0;
     clip-path: none;
-  }
-
-  .wheel-empty {
-    top: 55%;
   }
 }

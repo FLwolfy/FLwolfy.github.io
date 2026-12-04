@@ -348,7 +348,10 @@ test('wheel renders a single anchor-free card template and fetches independent d
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
   assert.match(track, /data-wheel-index=url_for\('\/wheel\/index\.json\?v=' \+ _wheel_version\(\)\)/);
-  assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)\n    \+braidSprite\('wheel-cover-braid', 'wheel-cover-fade'\)\n    \.osu-wheel/);
+  assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    \+braidSprite\('wheel-cover-braid', 'wheel-cover-fade'\)\n    \.osu-wheel/);
+  assert.match(track, /data-wheel-status="searching" aria-hidden="true"\)\n\s+\+loadingBraid\('wheel-search-braid-fade', __\('wheel.searching'\), 'compact'\)/);
+  assert.match(track, /data-wheel-status="empty" aria-hidden="true"\)\n\s+p\(role="status"\)\n\s+= __\('wheel.empty'\)\n\s+br\n\s+span\(aria-hidden="true"\) ☹︎/);
+  assert.doesNotMatch(track, /p\.wheel-empty/);
   assert.match(track, /\+loadingBraid\(null, null, null, 'wheel-cover-braid'\)\.wheel-card-loader\(hidden\)/);
   assert.match(track, /script\.wheel-seed\(type="application\/json"\)!= _wheel_seed\(posts\)/);
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);

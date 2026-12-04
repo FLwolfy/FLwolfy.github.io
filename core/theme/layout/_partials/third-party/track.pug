@@ -64,6 +64,13 @@ mixin dropdown(id, name, options, multiple)
     .wheel-scroll-surface
         .wheel-index-loader
             +loadingBraid('wheel-index-braid-fade', __('loading'), 'compact')
+        .wheel-search-status(data-wheel-status="searching" aria-hidden="true")
+            +loadingBraid('wheel-search-braid-fade', __('wheel.searching'), 'compact')
+        .wheel-search-status(data-wheel-status="empty" aria-hidden="true")
+            p(role="status")
+                = __('wheel.empty')
+                br
+                span(aria-hidden="true") ☹︎
     +braidSprite('wheel-cover-braid', 'wheel-cover-fade')
     .osu-wheel(role="listbox" tabindex="0" aria-label=__('wheel.selection'))
         template.wheel-card-template
@@ -88,6 +95,5 @@ mixin dropdown(id, name, options, multiple)
                     +loadingBraid(null, null, null, 'wheel-cover-braid').wheel-card-loader(hidden)
         a.wheel-open-post(hidden aria-hidden="true")
     script.wheel-seed(type="application/json")!= _wheel_seed(posts)
-    p.wheel-empty(hidden)= __('wheel.empty')
     .osu-timeline(hidden)
         input#osu-timeline-slider(type="range" min="0" max="0" value="0" step="1" aria-label=__('wheel.timeline'))

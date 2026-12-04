@@ -380,7 +380,7 @@
     }
 
     async function searchIndex(index, query, urls) {
-        const response = await index.debouncedSearch(query, undefined, 90);
+        const response = await index.debouncedSearch(query, undefined, 50);
         if (!response) return null;
         if (urls) {
             const matches = new Map();
@@ -491,7 +491,8 @@
     function bindFilters() {
         const form = container.querySelector('.wheel-controls');
         const control = id => form.querySelector('#wheel-' + id);
-        const empty = container.querySelector('.wheel-empty');
+        const searching = scrollSurface.querySelector('[data-wheel-status="searching"]');
+        const empty = scrollSurface.querySelector('[data-wheel-status="empty"]');
         const timeline = timelineSlider.closest('.osu-timeline');
         const selectedValues = name => Array.from(form.querySelectorAll(`input[name="${name}"]:checked`), input => input.value);
         const search = control('search');
@@ -510,27 +511,37 @@
         }
         let query = '';
         let revision = 0;
+        let composing = false;
+        let searchPending = false;
+        let indexPending = true;
         async function updateQuery() {
+            if (composing) return;
             const next = search.value.trim();
             if (next === query) return;
             query = next;
             const request = ++revision;
             indexedMatches = undefined;
-            applyFilters();
-            if (next && indexUrl) {
+            searchPending = Boolean(next && indexUrl);
+            applyFilters('query');
+            if (searchPending) {
                 try {
                     warmSearch();
                     const [index, lookup] = await Promise.all([engine, urls]);
-                    if (request !== revision || !index) return;
-                    const matches = await searchIndex(index, next, lookup);
-                    if (request !== revision || !matches) return;
-                    indexedMatches = matches;
-                    applyFilters();
+                    if (request !== revision) return;
+                    if (index) {
+                        const matches = await searchIndex(index, next, lookup);
+                        if (request === revision) indexedMatches = matches;
+                    }
                 } catch {
+                } finally {
+                    if (request === revision) {
+                        searchPending = false;
+                        applyFilters('query');
+                    }
                 }
             }
         }
-        function applyFilters(expanding = false) {
+        function applyFilters(reason) {
             const previousIndex = clampOffset(Math.round(targetOffset));
             const current = sourceTracks[previousIndex];
             const matchingTracks = filterTracks(allTracks, {
@@ -540,10 +551,20 @@
                 tags: selectedValues('collection'),
                 sort: selectedValues('sort')[0]
             });
+            const noResults = !matchingTracks.length;
+            const waiting = searchPending || indexPending;
+            searching.setAttribute('aria-hidden', String(!(noResults && waiting && Boolean(query))));
+            empty.setAttribute('aria-hidden', String(!(noResults && !waiting)));
+            if (noResults && !waiting) {
+                osuWheel.removeAttribute('aria-activedescendant');
+                abortPreviewRequest();
+                showPreviewLayer(null);
+                syncHeroSelection(null);
+                syncHeroCover('');
+            }
             if (matchingTracks.length === sourceTracks.length && matchingTracks.every((post, index) => post === sourceTracks[index])) return;
             sourceTracks = matchingTracks;
             control('matches').value = form.dataset.matches.replace('%s', sourceTracks.length);
-            empty.hidden = Boolean(sourceTracks.length);
             timeline.hidden = !sourceTracks.length;
             timelineSlider.max = String(getMaxOffset());
             clearSnapTimer();
@@ -554,7 +575,12 @@
             for (const [index, slot] of slots) recycleSlot(index, slot);
             lastTimelineValue = NaN;
             if (sourceTracks.length) {
-                if (expanding && same >= 0) {
+                if (reason === 'query') {
+                    offset = targetOffset = next;
+                    render();
+                    return;
+                }
+                if (reason === 'index' && same >= 0) {
                     offset = clampOffset(offset + same - previousIndex);
                     targetOffset = same;
                     render();
@@ -568,13 +594,14 @@
             } else {
                 offset = targetOffset = 0;
                 osuWheel.removeAttribute('aria-activedescendant');
-                abortPreviewRequest();
-                showPreviewLayer(null);
-                syncHeroSelection(null);
-                syncHeroCover('');
             }
         }
         bindDropdowns(form);
+        search.addEventListener('compositionstart', () => { composing = true; });
+        search.addEventListener('compositionend', () => {
+            composing = false;
+            updateQuery();
+        });
         search.addEventListener('focus', warmSearch, { once: true });
         search.addEventListener('pointerenter', warmSearch, { once: true, passive: true });
         if (!navigator.connection?.saveData) {
@@ -582,14 +609,23 @@
             else setTimeout(warmSearch, 900);
         }
         form.addEventListener('input', event => {
-            if (event.target === search) updateQuery();
+            if (event.target === search) {
+                if (!event.isComposing) updateQuery();
+            }
             else applyFilters();
         });
         form.addEventListener('submit', event => {
             event.preventDefault();
             updateQuery();
         });
-        return () => search.value.trim() === query ? applyFilters(true) : updateQuery();
+        function activate() {
+            if (!composing && search.value.trim() !== query) updateQuery();
+            else applyFilters('index');
+        }
+        return { activate, indexSettled() {
+            indexPending = false;
+            activate();
+        } };
     }
 
     function openPost(post) {
@@ -980,7 +1016,7 @@
         cardTemplate = osuWheel.querySelector('template').content.firstElementChild;
         openPostLink = osuWheel.querySelector('.wheel-open-post');
         const indexLoader = scrollSurface.querySelector('.wheel-index-loader');
-        const activateFilters = bindFilters();
+        const filters = bindFilters();
         allTracks = sourceTracks = prepareTracks(JSON.parse(container.querySelector('.wheel-seed').textContent));
         indexLoader.hidden = true;
         osuWheel.classList.add('is-wheel-ready');
@@ -1053,12 +1089,13 @@
         lastTime = null;
         animate();
         render();
-        activateFilters();
+        filters.activate();
         indexRequest.then(tracks => {
-            if (!tracks) return;
-            const seed = new Map(allTracks.map(post => [post.searchPath, post]));
-            allTracks = prepareTracks(tracks).map(post => seed.get(post.searchPath) || post);
-            activateFilters();
+            if (tracks) {
+                const seed = new Map(allTracks.map(post => [post.searchPath, post]));
+                allTracks = prepareTracks(tracks).map(post => seed.get(post.searchPath) || post);
+            }
+            filters.indexSettled();
         });
     }
 
