@@ -13,7 +13,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /if theme\.widgets\.titleTyping && page\.home\.intro\.ink\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
   assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
   assert.doesNotMatch(landing, /a\.logo\b/);
-  assert.doesNotMatch(landing, /\bsubtitle\b/);
+  assert.match(landing, /if page\.home\.subtitle\n\s+p\.meta\.home-subtitle.*page\.home\.subtitle/);
   assert.match(landing, /^block belowHero\s*$/m);
   assert.match(landing, /data-activity=mountain\.activity/);
   assert.doesNotMatch(landing, /hero-backdrop/);
@@ -47,7 +47,10 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   }
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.doesNotMatch(typing, /onNearEnd:/);
-  assert.match(typing, /onComplete: \(\) => \{\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
+  assert.match(typing, /onComplete: \(\) => \{\s*skip.abort\(\);\s*root.classList.add\('home-intro-typed'\);\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
+  assert.match(typing, /window.addEventListener\('pointerdown', finish, \{ capture: true, signal: skip.signal \}\);/);
+  assert.match(css, /\.landing-only\.home-intro:not\(\.home-intro-typed\) \.home-subtitle/);
+  assert.match(css, /\.landing-only\.home-intro-typed \.home-subtitle \{\s*animation: landing-fade-in /);
   const home = yaml.load(readFileSync(new URL('../../home/home.yml', import.meta.url), 'utf8'));
   assert.equal(home.intro.typingDelay, 60);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.landing-only\.home-intro:not\(\.home-intro-arriving\)[^{}]*\{\s*visibility: hidden;/);
@@ -74,7 +77,7 @@ test('the typing effect signals the entrance before the last two characters sett
     createElement: () => ({ style: {} }),
     createDocumentFragment: () => ({ appendChild() {} }),
   };
-  const effect = runInNewContext(source + '\nbinft;', { document, setTimeout: (fn, delay) => frames.push([fn, delay]) });
+  const effect = runInNewContext(source + '\nbinft;', { document, clearTimeout() {}, setTimeout: (fn, delay) => frames.push([fn, delay]) });
   const title = { textContent: 'Wolfiora', appendChild() {} };
   const entrances = [];
   effect(title, title.textContent, {
@@ -89,6 +92,30 @@ test('the typing effect signals the entrance before the last two characters sett
 
   assert.deepEqual(entrances, [['arrival', 'Wolfi'], ['ink', 'Wolfiora']]);
   assert.equal(title.textContent, 'Wolfiora');
+});
+
+test('skipping the typewriter cancels its pending frame and completes only once', () => {
+  const source = readFileSync(new URL('../theme/source/js/binft.js', import.meta.url), 'utf8');
+  const frames = new Map();
+  let timer = 0;
+  const document = {
+    createElement: () => ({ style: {} }),
+    createDocumentFragment: () => ({ appendChild() {} }),
+  };
+  const effect = runInNewContext(source + '\nbinft;', {
+    document,
+    setTimeout: fn => frames.set(++timer, fn) && timer,
+    clearTimeout: id => frames.delete(id),
+  });
+  const title = { textContent: 'Wolfiora', appendChild() {} };
+  const ended = [];
+  const finish = effect(title, title.textContent, { onComplete: () => ended.push(title.textContent) });
+  assert.notEqual(title.textContent, 'Wolfiora');
+  assert.equal(frames.size, 1);
+  finish();
+  finish();
+  assert.equal(frames.size, 0);
+  assert.deepEqual(ended, ['Wolfiora']);
 });
 
 test('landing ink keeps the plain mountain entrance when motion or WebGL is unavailable', () => {

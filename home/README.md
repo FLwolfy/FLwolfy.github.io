@@ -6,6 +6,7 @@ http://localhost:4321/. No template changes are needed:
 | Setting | What it controls |
 | --- | --- |
 | `title` | Homepage heading and site-wide navigation brand |
+| `subtitle` | Optional line below the heading; omit the setting to hide it |
 | `sky.image` | Sky image under `home/assets/` (WebP, AVIF, PNG or JPEG); set `sky: false` to hide it |
 | `sky.fadeStart`, `sky.fadeEnd` | Hero-height percentages where the sky starts fading and becomes fully transparent |
 | `sky.lightOpacity` | Overall sky opacity in light mode (0 to 1); dark mode always uses 1 before the height fade |
@@ -17,6 +18,8 @@ http://localhost:4321/. No template changes are needed:
 
 The sky, navigation, mountains, waves and fish enter once the ink bursts. When ink
 is disabled or WebGL is unavailable, they enter as soon as the title finishes.
+Click or tap while the title is typing to finish it immediately. The subtitle
+fades in once typing ends, including when typing is skipped.
 
 `ridge.json` contains 26 UTC weeks of public commit counts, grouped by hour.
 Refresh it with `node core/tools/refresh-ridge.cjs` using a signed-in GitHub CLI.

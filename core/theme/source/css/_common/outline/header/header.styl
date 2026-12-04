@@ -80,6 +80,11 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
         white-space: nowrap;
       }
     }
+
+    .home-subtitle {
+      display: block;
+      margin-top: $space-12;
+    }
   }
 
   &:has(.hero-sky) #nav:not(.show) {
@@ -233,8 +238,13 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     }
 
     &.home-intro:not(.home-intro-typing) .home-title,
+    &.home-intro:not(.home-intro-typed) .home-subtitle,
     &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-sky, .hero-landscape, #canvas_float) {
       visibility: hidden;
+    }
+
+    &.home-intro-typed .home-subtitle {
+      animation: landing-fade-in $landing-rise-duration $landing-rise-easing;
     }
 
     &.home-intro-arriving {

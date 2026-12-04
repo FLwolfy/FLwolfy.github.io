@@ -26,14 +26,18 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
             root.classList.remove('home-intro');
             return;
           }
-          binft(title, title.textContent, {
+          const skip = new AbortController();
+          const finish = binft(title, title.textContent, {
             delay: Number(title.parentElement.dataset.typingDelay),
             onComplete: () => {
+              skip.abort();
+              root.classList.add('home-intro-typed');
               const arrive = () => root.classList.add('home-intro-arriving');
               if (window.playLandingInk) window.playLandingInk(document.getElementById('imgs'), title, arrive);
               else arrive();
             }
           });
+          window.addEventListener('pointerdown', finish, { capture: true, signal: skip.signal });
           root.classList.add('home-intro-typing');
         }, 300);
       });

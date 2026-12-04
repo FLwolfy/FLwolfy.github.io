@@ -1,4 +1,14 @@
 function binft(targetElement, content, { delay = 75, onNearEnd, onComplete } = {}) {
+  let timer;
+  let complete = false;
+  function finish() {
+    if (complete) return;
+    complete = true;
+    clearTimeout(timer);
+    targetElement.textContent = content;
+    onComplete?.();
+  }
+
   function randomColor() {
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -27,9 +37,7 @@ function binft(targetElement, content, { delay = 75, onNearEnd, onComplete } = {
         state.text += content[state.skillP++];
         if (state.skillP === Math.max(1, content.length - 2)) onNearEnd?.();
       } else {
-        targetElement.textContent = state.text;
-        onComplete?.();
-        return;
+        return finish();
       }
     }
     targetElement.textContent = state.text;
@@ -38,7 +46,7 @@ function binft(targetElement, content, { delay = 75, onNearEnd, onComplete } = {
         ? Math.min(noiseChars, noiseChars + state.prefixP)
         : Math.min(noiseChars, content.length - state.skillP)
     ));
-    setTimeout(play, delay);
+    timer = setTimeout(play, delay);
   }
 
   const prefix = "";
@@ -60,4 +68,5 @@ function binft(targetElement, content, { delay = 75, onNearEnd, onComplete } = {
   };
 
   play();
+  return finish;
 }

@@ -50,6 +50,10 @@ test('homepage settings validate intro options and activity data', t => {
     intro: { typingDelay: 0, ink: false } };
   write('home.yml', home);
   assert.deepEqual(readHome(root), home);
+  write('home.yml', { ...home, subtitle: 'A line' });
+  assert.equal(readHome(root).subtitle, 'A line');
+  write('home.yml', { ...home, subtitle: [] });
+  assert.throws(() => readHome(root), /home\/home.yml: subtitle must be/);
   const sky = { image: 'assets/sky.webp', fadeStart: 22, fadeEnd: 58 };
   write('home.yml', { ...home, sky });
   assert.throws(() => readHome(root), /home\/home.yml: sky.image does not exist/);

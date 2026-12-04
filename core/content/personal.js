@@ -111,6 +111,7 @@ function readHome(root) {
     if (typeof value !== 'boolean') fail(field, 'must be true or false');
   };
   text(home?.title, 'title');
+  if (Object.hasOwn(home, 'subtitle')) text(home.subtitle, 'subtitle');
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(home.github ?? '')) {
     fail('github', 'must be a GitHub username');
   }
