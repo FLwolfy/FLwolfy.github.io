@@ -1,6 +1,7 @@
 (() => {
   const storageKey = 'page-transition';
   const fade = 200;
+  const inkLead = 80;
   const maximum = 2500;
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -21,7 +22,7 @@
     clearTimeout(safetyTimer);
     const wasPending = root.classList.contains(pending);
     root.classList.remove(leaving, pending, arriving);
-    overlay?.classList.remove('page-transition-revealed');
+    overlay?.classList.remove('page-transition-heading-leaving', 'page-transition-revealed');
     if (wasPending) document.dispatchEvent(new Event('page-transition-reveal'));
   }
 
@@ -64,7 +65,8 @@
 
     if (title.parentElement.dataset.awaitFont === 'true') {
       document.fonts?.load('16px "Page Transition Logo"', title.textContent).then(faces => {
-        if (faces.some(face => face.status === 'loaded') && root.classList.contains(pending)) {
+        if (faces.some(face => face.status === 'loaded') && root.classList.contains(pending) &&
+            !overlay.classList.contains('page-transition-heading-leaving')) {
           root.classList.add('page-transition-font-ready');
         }
       }, () => {});
@@ -85,12 +87,7 @@
       document.dispatchEvent(new Event('page-transition-reveal'));
     };
 
-    let bursting = false;
     function burst() {
-      if (bursting || !root.classList.contains(pending)) return;
-      bursting = true;
-      clearTimeout(safetyTimer);
-      if (!motion.matches) return reset();
       safetyTimer = setTimeout(reveal, 250);
       const homeTitle = home && document.querySelector('.home-title-text');
       if (title.parentElement.dataset.inkJets && window.playLandingInk) {
@@ -99,12 +96,20 @@
       } else reveal();
     }
 
+    function dismissHeading() {
+      if (!root.classList.contains(pending) || overlay.classList.contains('page-transition-heading-leaving')) return;
+      if (!motion.matches) return reset();
+      clearTimeout(safetyTimer);
+      overlay.classList.add('page-transition-heading-leaving');
+      safetyTimer = setTimeout(burst, inkLead);
+    }
+
     motion.addEventListener('change', () => {
       if (!motion.matches && (root.classList.contains(pending) || root.classList.contains(arriving))) reset();
     });
     document.addEventListener('DOMContentLoaded', () => {
-      Promise.resolve(document.fonts?.ready).then(() => requestAnimationFrame(burst), burst);
+      Promise.resolve(document.fonts?.ready).then(() => requestAnimationFrame(dismissHeading), dismissHeading);
     }, { once: true });
-    safetyTimer = setTimeout(burst, maximum);
+    safetyTimer = setTimeout(dismissHeading, maximum);
   }
 })();
