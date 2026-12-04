@@ -16,8 +16,8 @@ the Pagefind CLI against the generated output.
 
 The layout renders optional widgets directly. Enable `widgets.titleTyping`,
 `widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's
-theme config. The osu wheel appears in the post index hero and shows the
-selected post's cover (or a theme gradient if none is available). Set
+theme config. The osu wheel and its post preview appear in the post index hero.
+The background shows the targeted post's cover or falls back to a theme gradient. Set
 `widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
 These widgets are disabled by default.
 

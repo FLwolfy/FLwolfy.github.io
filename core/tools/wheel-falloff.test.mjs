@@ -20,7 +20,7 @@ test('wheel cards fade symmetrically from opaque center to faint edges, includin
   assert.equal(opacity(6), opacity(5));
 });
 
-test('target selection changes post details and crossfades only the latest decoded cover', async () => {
+test('target selection crossfades only the latest decoded cover', async () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const pending = new Map();
   class Image {
@@ -35,21 +35,16 @@ test('target selection changes post details and crossfades only the latest decod
   });
   const layers = [layer('/first', true), layer('')];
   for (const layer of layers) layer.classList.remove = layer.classList.delete;
-  const summary = { replaceChildren(value) { this.value = value; } };
-  const posts = ['/first', '/second', '/third', '', '/broken'].map((cover, index) => ({
-    cover,
-    summary: { cloneNode: () => index }
-  }));
-  const window = {};
+  const posts = ['/first', '/second', '/third', '', '/broken'].map(heroCover => ({ heroCover }));
+  const window = { addEventListener() {} };
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
-    window.initSelection = (layers, summary, posts) => {
+    window.initSelection = (layers, posts) => {
       heroCovers = layers;
-      heroSummary = summary;
       sourceTracks = posts;
-      return syncHeroSelection;
+      return syncHeroCover;
     };
   })();`), { window, document: {}, Image });
-  const select = window.initSelection(layers, summary, posts);
+  const select = window.initSelection(layers, posts);
   const shown = () => layers.filter(layer => layer.classList.has('is-current')).map(layer => layer.src);
   async function finish(cover, ok = true) {
     pending.get(cover)[ok ? 'resolve' : 'reject']();
@@ -61,7 +56,6 @@ test('target selection changes post details and crossfades only the latest decod
   assert.ok(pending.has('/second'), 'adjacent cover preloaded');
   select(1);
   select(2);
-  assert.equal(summary.value, 2);
   assert.deepEqual(shown(), ['/first']);
   await finish('/third');
   await finish('/second');
