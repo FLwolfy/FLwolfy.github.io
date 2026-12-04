@@ -32,6 +32,7 @@ let translateY = 0
 let closeTimer = 0
 let viewer: HTMLElement | null = null
 let viewerImage: HTMLImageElement | null = null
+let viewerLoading: HTMLElement | null = null
 let counter: HTMLElement | null = null
 let caption: HTMLElement | null = null
 let resetButton: HTMLButtonElement | null = null
@@ -100,6 +101,7 @@ const showImage = (index: number) => {
   resetTransform()
   activeImageSrc = image.src
   viewerImage.classList.add('is-loading')
+  if (viewerLoading) viewerLoading.hidden = false
   viewerImage.removeAttribute('src')
   viewerImage.src = image.src
   viewerImage.alt = image.alt
@@ -256,6 +258,11 @@ const createViewer = () => {
   `
   document.body.appendChild(viewer)
 
+  const loadingTemplate = document.querySelector<HTMLTemplateElement>('#image-viewer-loading')
+  if (loadingTemplate) {
+    viewer.querySelector('.image-viewer__stage')?.appendChild(loadingTemplate.content.cloneNode(true))
+    viewerLoading = viewer.querySelector('.loading-braid')
+  }
   viewerImage = viewer.querySelector('.image-viewer__image')
   counter = viewer.querySelector('.image-viewer__counter')
   caption = viewer.querySelector('.image-viewer__caption')
@@ -277,18 +284,15 @@ const createViewer = () => {
     if (action === 'reset') resetTransform()
   })
 
-  viewerImage?.addEventListener('load', (event) => {
+  const finishLoading = (event: Event) => {
     const image = event.currentTarget as HTMLImageElement
     if (image.currentSrc === activeImageSrc || image.src === activeImageSrc) {
       image.classList.remove('is-loading')
+      if (viewerLoading) viewerLoading.hidden = true
     }
-  })
-  viewerImage?.addEventListener('error', (event) => {
-    const image = event.currentTarget as HTMLImageElement
-    if (image.currentSrc === activeImageSrc || image.src === activeImageSrc) {
-      image.classList.remove('is-loading')
-    }
-  })
+  }
+  viewerImage?.addEventListener('load', finishLoading)
+  viewerImage?.addEventListener('error', finishLoading)
   viewerImage?.addEventListener('click', (event) => {
     if (suppressClick || dragging || pointers.size > 0) return
 

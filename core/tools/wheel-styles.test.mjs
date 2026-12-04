@@ -100,7 +100,6 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
   assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
   assert.match(css, /\.is-wheel-revealed \.track-detail \{\s*animation: wheel-enter-left /);
-  assert.match(css, /\.track-detail:not\(\.is-preview-visible\):not\(\.is-preview-empty\) \.braid-strip \{\s*animation: braid-travel /);
   assert.match(css, /\.osu-timeline \{[^}]*right: calc\(2\.4% - 8px\);/);
   assert.match(css, /\.osu-timeline input \{[^}]*cursor: default;/);
   assert.match(css, /\.osu-timeline input::-webkit-slider-thumb \{[^}]*cursor: pointer;/);

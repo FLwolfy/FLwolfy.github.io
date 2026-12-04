@@ -3,13 +3,14 @@
   const fade = 200;
   const inkLead = 80;
   const maximum = 2500;
+  const warmTimeout = 4000;
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const pending = 'page-transition-pending';
   const leaving = 'page-transition-leaving';
   const navigating = 'page-transition-navigating';
   const arriving = 'page-transition-arriving';
-  let leaveTimer, safetyTimer;
+  let leaveTimer, safetyTimer, warming;
   const overlay = document.getElementById('page-transition');
   const loader = overlay?.querySelector('.page-transition-loader');
   const braid = overlay?.querySelector('.braid-strip');
@@ -20,9 +21,57 @@
     return url.href;
   };
 
+  function destination(event) {
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || link.getAttribute('href').trim().startsWith('#')) return;
+    const target = link.target || document.querySelector('base[target]')?.target;
+    if (target && target.toLowerCase() !== '_self') return;
+    const url = new URL(link.href, location.href);
+    if (/^https?:$/.test(url.protocol) && url.origin === location.origin &&
+        address(url.href) !== address(location.href)) return url;
+  }
+
+  function warm(url) {
+    if (navigator.connection?.saveData) return;
+    const href = address(url.href);
+    if (warming?.href === href) return warming.done;
+    warming?.controller.abort();
+
+    const controller = new AbortController();
+    let timer;
+    const deadline = new Promise(resolve => {
+      timer = setTimeout(() => {
+        controller.abort();
+        resolve();
+      }, warmTimeout);
+    });
+    const transfer = fetch(href, { mode: 'same-origin', credentials: 'same-origin', signal: controller.signal })
+      .then(response => {
+        if (response.ok && /^text\/html\b/i.test(response.headers.get('content-type') || '') &&
+            !response.headers.has('content-disposition')) return response.arrayBuffer();
+        controller.abort();
+      })
+      .catch(() => {});
+    const done = Promise.race([transfer, deadline]).finally(() => {
+      clearTimeout(timer);
+      if (warming?.controller === controller) warming = null;
+    });
+    warming = { href, controller, done };
+    return done;
+  }
+
+  function speculate(event) {
+    if (warming || !motion.matches || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        root.classList.contains(leaving) || root.classList.contains(pending)) return;
+    const url = destination(event);
+    if (url) warm(url);
+  }
+
   function reset() {
     clearTimeout(leaveTimer);
     clearTimeout(safetyTimer);
+    warming?.controller.abort();
+    warming = null;
     const wasPending = root.classList.contains(pending);
     root.classList.remove(leaving, navigating, pending, arriving);
     root.style.removeProperty('--page-transition-braid-delay');
@@ -34,16 +83,14 @@
     if (event.persisted) reset();
   });
 
+  document.addEventListener('pointerover', speculate, { passive: true });
+  document.addEventListener('focusin', speculate);
+
   document.addEventListener('click', event => {
     if (!motion.matches || event.defaultPrevented || event.button !== 0 ||
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const link = event.target.closest?.('a[href]');
-    if (!link || link.hasAttribute('download') || link.getAttribute('href').trim().startsWith('#')) return;
-    const target = link.target || document.querySelector('base[target]')?.target;
-    if (target && target.toLowerCase() !== '_self') return;
-    const url = new URL(link.href, location.href);
-    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
-        address(url.href) === address(location.href)) return;
+    const url = destination(event);
+    if (!url) return;
     if (root.classList.contains(leaving) || root.classList.contains(pending)) {
       event.preventDefault();
       return;
@@ -69,8 +116,11 @@
         } catch {}
         location.assign(url.href);
       };
-      leaveTimer = setTimeout(navigate, fade);
-      requestAnimationFrame(() => requestAnimationFrame(navigate));
+      const painted = new Promise(resolve => {
+        leaveTimer = setTimeout(resolve, fade);
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+      Promise.all([painted, warm(url)]).then(navigate);
     }, fade);
   });
 

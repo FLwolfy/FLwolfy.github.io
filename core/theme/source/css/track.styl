@@ -1,6 +1,5 @@
 @import "_variables";
 @import "_mixins";
-@import '_braid';
 
 $wheel-hero-inset = grid-units(7);
 
@@ -188,14 +187,7 @@ $wheel-hero-inset = grid-units(7);
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: $grid-half;
   color: var(--wheel-muted);
-
-  .braid-window {
-    braid-window();
-    position: relative;
-    width: grid-units(15);
-  }
 }
 
 [data-theme="dark"] .track-detail {
@@ -707,10 +699,6 @@ $wheel-hero-inset = grid-units(7);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .track-detail:not(.is-preview-visible):not(.is-preview-empty) .braid-strip {
-    braid-animation();
-  }
-
   .osu-container:not(.is-wheel-revealed) :is(.wheel-post-summary, .wheel-controls, .track-detail) {
     opacity: 0;
   }

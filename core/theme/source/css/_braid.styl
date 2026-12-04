@@ -1,4 +1,21 @@
-braid-window() {
+.loading-braid {
+  display: grid;
+  gap: $grid-half;
+  text-align: center;
+  width: grid-units(22.5);
+  max-width: 100%;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.loading-braid--compact {
+  width: grid-units(15);
+}
+
+.braid-window {
+  position: relative;
   display: block;
   aspect-ratio: 180 / 34;
   overflow: hidden;
@@ -22,9 +39,11 @@ braid-window() {
   }
 }
 
-braid-animation() {
-  animation: braid-travel .9s steps(var(--braid-steps)) var(--page-transition-braid-delay, 0ms) infinite alternate;
-  will-change: transform;
+@media (prefers-reduced-motion: no-preference) {
+  .loading-braid .braid-strip {
+    animation: braid-travel .9s steps(var(--braid-steps)) var(--page-transition-braid-delay, 0ms) infinite alternate;
+    will-change: transform;
+  }
 }
 
 @keyframes braid-travel {

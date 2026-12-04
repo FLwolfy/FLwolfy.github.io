@@ -314,7 +314,7 @@ test('wheel summary places the description before stats, and the preview contain
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /\.track-detail\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+span\(role="status"\)= __\('wheel\.loading'\)\n\s+\+loaderBraid\('preview-braid-fade'\)\n    form/);
+  assert.match(track, /\.track-detail\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)\n    form/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
 
@@ -386,7 +386,7 @@ test('overlay scrollbar maps percentages to thumb travel and handles short or ov
   assert.equal(metrics(16, 100, 100, 0).size, 16);
 });
 
-test('page transitions only delay eligible links and clear the leave state on bfcache restore', () => {
+test('page transitions warm eligible links, wait for the body, and clear the leave state on bfcache restore', async () => {
   const source = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
   const classes = new Set();
   const values = new Map();
@@ -396,10 +396,23 @@ test('page transitions only delay eligible links and clear the leave state on bf
   const motion = { matches: true };
   const origin = 'https://site.example';
   const opened = [];
+  const requests = [];
+  let finishBody;
+  const flush = () => new Promise(resolve => setImmediate(resolve));
   const loader = { hidden: true };
   const braid = { getAnimations: () => [{ startTime: 20 }] };
   runInNewContext(source, {
     URL, matchMedia: () => motion,
+    navigator: {},
+    AbortController,
+    fetch: (href, options) => {
+      requests.push({ href, options });
+      return Promise.resolve({
+        ok: true,
+        headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+        arrayBuffer: () => new Promise(resolve => { finishBody = resolve; }),
+      });
+    },
     location: { origin, href: origin + '/', assign: url => opened.push(url) },
     performance: { timeOrigin: 1000 },
     window: { addEventListener: (name, handler) => { listeners[name] = handler; } },
@@ -439,6 +452,14 @@ test('page transitions only delay eligible links and clear the leave state on bf
   motion.matches = false;
   assert.equal(click(), false);
   motion.matches = true;
+  const hover = href => listeners.pointerover({ target: { closest: () => ({
+    href: new URL(href, origin).href, hasAttribute: () => false, getAttribute: () => href,
+  }) } });
+  hover('https://other.example/');
+  assert.equal(requests.length, 0);
+  hover('/blog/');
+  hover('/works/');
+  assert.equal(requests.length, 1);
   assert.equal(click({ href: '/blog/#section' }), true);
   assert.equal(classes.has('page-transition-leaving'), true);
   assert.deepEqual(opened, []);
@@ -449,10 +470,27 @@ test('page transitions only delay eligible links and clear the leave state on bf
   frames.shift()();
   assert.deepEqual(opened, []);
   frames.shift()();
+  await flush();
+  assert.deepEqual(opened, []);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].href, origin + '/blog/');
+  assert.equal(requests[0].options.mode, 'same-origin');
+  assert.equal(requests[0].options.credentials, 'same-origin');
+  finishBody();
+  await flush();
   assert.deepEqual(JSON.parse(values.get('page-transition')), { url: origin + '/blog/', time: 1020 });
   assert.deepEqual(opened, [origin + '/blog/#section']);
   listeners.pageshow({ persisted: true });
   assert.equal(classes.size, 0);
+
+  assert.equal(click({ href: '/works/' }), true);
+  timers.get(200)();
+  frames.shift()();
+  frames.shift()();
+  timers.get(4000)();
+  await flush();
+  assert.equal(requests[1].options.signal.aborted, true);
+  assert.equal(opened.at(-1), origin + '/works/');
 });
 
 test('a ready destination dismisses the loader heading just before ink and unlocks at the burst', async () => {
@@ -524,12 +562,14 @@ test('a ready destination dismisses the loader heading just before ink and unloc
 test('the animated loader is opt-in and initial visibility requires transition state', () => {
   const loader = readFileSync(new URL('../theme/layout/_partials/page-transition.pug', import.meta.url), 'utf8');
   assert.match(loader, /#page-transition\(aria-hidden="true"\)/);
-  assert.match(loader, /\+loaderBraid\('page-braid-fade'\)/);
+  assert.match(loader, /\+loadingBraid\('page-braid-fade'\)/);
   const braid = readFileSync(new URL('../theme/layout/_mixin/braid.pug', import.meta.url), 'utf8');
+  assert.match(braid, /mixin loadingBraid\(fadeId, label, size\)[\s\S]*loading-braid--compact[\s\S]*if label\n\s+span\.loading-braid-label\(role="status"\)= label/);
   assert.match(braid, /\.braid-strip\(style=[^\n]*--braid-steps: [^\n]*\n\s+svg\(viewBox=[\s\S]*each base, strand in \[10, 17, 24\][\s\S]*path\(d=curve stroke=`url\(#\$\{fadeId\}\)`\)/);
   assert.match(braid, /linearGradient\(id=fadeId gradientUnits="userSpaceOnUse" x1="0" x2="180"\)\n\s+stop\(offset="20%" stop-color="currentColor" stop-opacity="0"\)\n\s+stop\(offset="36%" stop-color="currentColor"\)\n\s+stop\(offset="64%" stop-color="currentColor"\)\n\s+stop\(offset="80%" stop-color="currentColor" stop-opacity="0"\)/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /root\.classList\.add\('page-transition-pending'\)[\s\S]*script\(src=.*\/page-transition\.js'\) defer onerror="[^"]*classList\.remove\('page-transition-pending'\)/);
+  assert.match(layout, /root\.classList\.add\('page-transition-pending'\)[\s\S]*script\(src=.*\/page-transition\.js\?v=' \+ _page_transition_version\(\)\) defer onerror="[^"]*classList\.remove\('page-transition-pending'\)/);
+  assert.match(layout, /\n        style!= _page_transition_styles\(\)\n        if transitionEnabled/);
   assert.match(layout, /style!= _page_transition_styles\(\)[\s\S]*root\.dataset\.pageTransitionStart = mark\.time;[\s\S]*_partials\/page-transition\.pug[\s\S]*--page-transition-braid-delay', Math\.min\(0, start - now\)/);
   assert.match(layout, /sync\(Date\.now\(\)\);[\s\S]*sync\(Date\.now\(\) - \(animation\?\.currentTime \?\? 0\)\);[\s\S]*addEventListener\('pagereveal', align/);
   const client = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
@@ -548,14 +588,24 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(layout, /_partials\/page-transition\.pug[\s\S]*delete root\.dataset\.pageTransitionStart;[\s\S]*track\.css[\s\S]*block pageStyles[\s\S]*div\(id="container"\)/);
   assert.doesNotMatch(layout.split(/^    body/m)[0], /track\.css|_css\('post\.css'\)/);
   assert.doesNotMatch(critical, /landing-fade-in|visibility: hidden;/);
-  assert.match(critical, /#page-transition \.braid-window \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
-  assert.match(critical, /#page-transition \.braid-window \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
+  assert.match(critical, /\.braid-window \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
+  assert.match(critical, /\.braid-window \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
+  assert.match(critical, /\.loading-braid--compact \{\s*width: 120px;/);
   assert.match(css, /#page-transition\.page-transition-heading-leaving \.page-transition-heading \{\s*opacity: 0;\s*transition: opacity 0\.26s ease-out;/);
-  assert.match(critical, /\.page-transition-pending #page-transition \.braid-strip,[\s\S]*?animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) var\(--page-transition-braid-delay, 0ms\) infinite alternate;\s*will-change: transform;/);
+  assert.match(critical, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.loading-braid \.braid-strip \{\s*animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) var\(--page-transition-braid-delay, 0ms\) infinite alternate;\s*will-change: transform;/);
   assert.match(critical, /@keyframes braid-travel \{\s*to \{\s*transform: translate3d\(0, var\(--braid-offset\), 0\);/);
   assert.match(css, /\.page-transition-pending body \*,[\s\S]*?\.home-intro:not\(\.home-intro-arriving\) body \* \{\s*pointer-events: none !important;/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.match(typing, /if \(!motion.matches \|\| root.classList.contains\('page-transition-pending'\)\) return;/);
+});
+
+test('the image viewer reuses the loading braid until the image settles', () => {
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /if is_post\(\) \|\| page\.work\n\s+template#image-viewer-loading\n\s+\+loadingBraid\('image-viewer-braid-fade', __\('loading'\), 'compact'\)\(hidden\)/);
+  const viewer = readFileSync(new URL('../theme/client/page/imageviewer.ts', import.meta.url), 'utf8');
+  assert.match(viewer, /classList\.add\('is-loading'\)\n\s+if \(viewerLoading\) viewerLoading\.hidden = false/);
+  assert.match(viewer, /loadingTemplate\.content\.cloneNode\(true\)/);
+  assert.match(viewer, /if \(viewerLoading\) viewerLoading\.hidden = true[\s\S]*addEventListener\('load', finishLoading\)[\s\S]*addEventListener\('error', finishLoading\)/);
 });
 
 test('intro input blocks global listeners and allows only the primary tap to skip typing', () => {

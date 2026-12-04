@@ -47,8 +47,7 @@ mixin dropdown(id, name, options, multiple)
         .track-detail
             .track-info-description.track-md.md(inert)
             .wheel-preview-loader
-                span(role="status")= __('wheel.loading')
-                +loaderBraid('preview-braid-fade')
+                +loadingBraid('preview-braid-fade', __('loading'), 'compact')
     form.wheel-controls(role="search" aria-label=__('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
         .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row

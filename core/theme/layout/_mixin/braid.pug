@@ -1,4 +1,10 @@
-mixin loaderBraid(fadeId)
+mixin loadingBraid(fadeId, label, size)
+    .loading-braid(class=size === 'compact' ? 'loading-braid--compact' : null)&attributes(attributes)
+        if label
+            span.loading-braid-label(role="status")= label
+        +braidFrames(fadeId)
+
+mixin braidFrames(fadeId)
     .braid-window(aria-hidden="true")
         - var steps = 30
         - var frameHeight = 34
