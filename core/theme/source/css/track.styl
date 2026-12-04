@@ -76,7 +76,8 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-indent: 15%;
   --wheel-viewport-top: grid-units(10);
   --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $viewport-height-100 $space-24));
-  --wheel-panel-slant: skewX(-11deg);
+  --wheel-panel-angle: 11deg;
+  --wheel-panel-slant: skewX(calc(0deg - var(--wheel-panel-angle)));
   --wheel-surface: var(--grey-1);
   --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
   --wheel-line: var(--color-purple);
@@ -161,10 +162,19 @@ $wheel-hero-inset = grid-units(7);
   border-left: 0;
   border-radius: 0 $space-8 $space-8 0;
   background: var(--grey-0);
-  pointer-events: auto;
+  overflow: clip;
+  padding: grid-units(1);
+  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
+  opacity: 0;
+  transform: translateX(-101%);
 
-  &[hidden] {
-    display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform .24s ease-out, opacity .2s ease-out;
+  }
+
+  &.is-preview-visible {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -172,16 +182,8 @@ $wheel-hero-inset = grid-units(7);
   background: var(--grey-0-a7);
 }
 
-.track-preview-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: grid-units(1);
-  padding-bottom: grid-units(5);
-  overflow: auto;
-  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 78%, transparent);
-}
-
 .track-info-description.track-md.md {
+  flex: none;
   overflow-wrap: anywhere;
   font-size: $type-wheel-9;
   line-height: 1.42;
@@ -278,6 +280,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-dropdown-row {
   gap: $grid-half;
+  translate: var(--wheel-filter-row-shift, 0) 0;
 }
 
 .wheel-search-row, .wheel-dropdown-trigger, .wheel-dropdown-name {
@@ -458,7 +461,7 @@ $wheel-hero-inset = grid-units(7);
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
-  outline-offset: -($grid-half);
+  outline: none;
 
   &:not(.is-wheel-ready) {
     display: grid;
@@ -474,7 +477,7 @@ $wheel-hero-inset = grid-units(7);
   bottom: var(--wheel-viewport-bottom, 0);
   inset-inline: 58% 0;
   clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%, 0 45%);
-  background: unquote('color-mix(in srgb, var(--color-purple-inverse) 14%, transparent)');
+  background: unquote('color-mix(in srgb, var(--grey-0) 24%, transparent)');
   backdrop-filter: blur($grid-half);
   pointer-events: auto;
   touch-action: none;
@@ -494,6 +497,7 @@ $wheel-hero-inset = grid-units(7);
 .wheel-card {
   position: relative;
   pointer-events: auto;
+  cursor: pointer;
   isolation: isolate;
   overflow: hidden;
   color: $ink-wheel-cover-text;
@@ -522,6 +526,10 @@ $wheel-hero-inset = grid-units(7);
   height: 100%;
   object-fit: cover;
   filter: brightness(.77);
+}
+
+.wheel-card-arrow {
+  display: none;
 }
 
 .wheel-card-text {
@@ -565,10 +573,18 @@ $wheel-hero-inset = grid-units(7);
 
 .track.active .wheel-card {
   margin-left: 0;
-  box-shadow: inset 0 0 0 $hairline var(--wheel-line);
 
   &::before {
-    content: '›';
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 $hairline var(--landscape-glow), inset 0 0 grid-units(1.5) var(--wheel-line);
+  }
+
+  .wheel-card-arrow {
     display: grid;
     place-items: center;
     align-self: stretch;
@@ -578,7 +594,22 @@ $wheel-hero-inset = grid-units(7);
     font-size: $type-2;
     line-height: 1;
     font-weight: 800;
+
+    @media (prefers-reduced-motion: no-preference) {
+      span {
+        transition: transform .18s ease-out;
+      }
+    }
+
+    &:hover span {
+      transform: scale(1.32);
+    }
   }
+}
+
+.osu-wheel:focus-visible .track.active .wheel-card::before {
+  outline: $hairline solid var(--landscape-glow);
+  outline-offset: -($grid-half);
 }
 
 .osu-timeline {
@@ -586,7 +617,7 @@ $wheel-hero-inset = grid-units(7);
   z-index: 2;
   right: 2.4%;
   top: unquote('calc(var(--wheel-controls-bottom, var(--wheel-viewport-top)) + %s)' % $space-16);
-  bottom: unquote('max(var(--wheel-bottom-inset), var(--wheel-viewport-bottom, 0%))');
+  bottom: unquote('calc(max(var(--wheel-bottom-inset), var(--wheel-viewport-bottom, 0%)) + %s)' % $space-12);
   display: flex;
   pointer-events: auto;
   touch-action: none;
@@ -599,14 +630,14 @@ $wheel-hero-inset = grid-units(7);
     writing-mode: vertical-lr;
     direction: rtl;
     appearance: none;
-    width: grid-units(1.5);
+    width: grid-units(3);
     margin: 0;
     background: linear-gradient(var(--wheel-line), var(--wheel-line)) center / $hairline 100% no-repeat;
     cursor: ns-resize;
 
     &::-webkit-slider-thumb {
       appearance: none;
-      width: $grid-half;
+      width: $space-8;
       height: grid-units(5);
       border: 0;
       border-radius: grid-units(1);
@@ -614,13 +645,47 @@ $wheel-hero-inset = grid-units(7);
     }
 
     &::-moz-range-thumb {
-      width: $grid-half;
+      width: $space-8;
       height: grid-units(5);
       border: 0;
       border-radius: grid-units(1);
       background: var(--wheel-line);
     }
+
+    &:is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+      background: var(--landscape-glow);
+      box-shadow: 0 0 $space-8 var(--wheel-line);
+    }
+
+    &:is(:hover, :active, :focus-visible)::-moz-range-thumb {
+      background: var(--landscape-glow);
+      box-shadow: 0 0 $space-8 var(--wheel-line);
+    }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .osu-container:not(.is-wheel-revealed) :is(.wheel-post-summary, .wheel-controls) {
+    opacity: 0;
+  }
+
+  .is-wheel-revealed :is(.wheel-post-summary, .wheel-controls) {
+    animation: wheel-enter-top .34s ease-out both;
+  }
+
+  .is-wheel-revealed .osu-wheel.is-wheel-ready {
+    animation: wheel-enter-right .38s ease-out both;
+  }
+}
+
+@keyframes wheel-enter-top {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wheel-enter-right {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: none; }
 }
 
 .wheel-empty {
@@ -639,6 +704,7 @@ $wheel-hero-inset = grid-units(7);
     --wheel-card-height: grid-units(9);
     --wheel-viewport-top: var(--wheel-controls-bottom, grid-units(15));
     --wheel-panel-slant: none;
+    --wheel-panel-angle: 0deg;
   }
 
   .wheel-preview-column {

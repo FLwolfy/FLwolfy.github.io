@@ -34,9 +34,10 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
   assert.match(css, /\.wheel-card::after \{[^}]*linear-gradient\(90deg/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
-  const tab = css.match(/\.track\.active \.wheel-card::before \{([^}]+)\}/)[1];
+  const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
-  assert.match(tab, /content: '›';[^}]*font-size: 2em;/);
+  assert.match(tab, /font-size: 2em;/);
+  assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*box-shadow: inset[^}]*var\(--landscape-glow\)/);
   assert.match(tab, /border-radius: 0 16px 16px 0;/);
   for (const property of ['color', 'background-image']) {
     const declaration = new RegExp(`\\n  ${property}: ([^;]+);`);
@@ -64,7 +65,8 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
   assert.match(css, /\.wheel-preview-column,\s*\.wheel-controls \{[^}]*top: -56px;/);
-  assert.match(css, /--wheel-panel-slant: skewX\(-11deg\)/);
+  assert.match(css, /--wheel-panel-angle: 11deg;[^}]*--wheel-panel-slant: skewX\(calc\(0deg - var\(--wheel-panel-angle\)\)\)/);
+  assert.match(css, /\.wheel-dropdown-row \{[^}]*translate: var\(--wheel-filter-row-shift, 0\) 0;/);
   assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: var\(--wheel-panel-slant\)/);
   assert.match(css, /\.wheel-post-summary::before \{[^}]*transform-origin: top right;/);
   assert.match(css, /\.wheel-controls \{[^}]*right: 0;/);
@@ -77,8 +79,8 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.osu-container \{[^}]*--wheel-bottom-inset: calc\(100% \+ 56px - 100vh \+ 24px\);/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: var\(--wheel-bottom-inset\);/);
   assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-radius: 0 8px 8px 0;/);
-  assert.match(css, /\.track-preview-scroll \{[^}]*overflow: auto;/);
-  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\);/);
+  assert.match(css, /\.track-detail \{[^}]*overflow: clip;[^}]*transform: translateX\(-101%\);/);
+  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });
@@ -87,7 +89,7 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
-  assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--color-purple-inverse\) 14%, transparent\);/);
+  assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--grey-0\) 24%, transparent\);/);
   assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
   assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');

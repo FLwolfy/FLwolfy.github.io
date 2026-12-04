@@ -17,53 +17,10 @@ mixin summary(post)
     .wheel-info
         h1
             a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
-        if description
-            p.wheel-description= description
+        p.wheel-description(hidden=!description)= description
         .wheel-metrics
             +metrics(post)
         p.wheel-byline= [byline, category].filter(Boolean).join(' · ')
-
-mixin preview(post)
-    - var html = String(post.content || '')
-    - var blocks = (html.match(/<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)\b[^>]*>[\s\S]*?<\/\1>/gi) || []).filter(block => _striptags(block).trim())
-    .track-preview-scroll(tabindex="0" role="region" aria-label=post.title || __('post.untitled'))
-        .track-info-description.track-md.md(inert)
-            if blocks.length
-                != blocks.join('')
-            else if html
-                p= _truncate(_striptags(html), 600)
-
-mixin card(post)
-    - var categories = post.categories.toArray().map(item => item.name)
-    - var tags = post.tags.toArray().map(item => item.name)
-    - var cover = post.cover || post.photos?.[0]
-    - var coverUrl = cover ? _image_url(cover, post.path) : ''
-    - var title = post.title || __('post.untitled')
-    - var author = post.author || config.author
-    - var minutes = readingMinutes(post)
-    - var link = url_for(post.link || post.path)
-    .track(data-cover=coverUrl data-title=title data-author=author data-minutes=minutes data-date=post.date.toISOString() data-groups=JSON.stringify(categories) data-tags=JSON.stringify(tags))
-        .track-content
-            .wheel-card
-                if coverUrl
-                    img.wheel-card-cover(src=coverUrl alt="" loading="lazy" decoding="async")
-                .wheel-card-text
-                    a.wheel-card-title(href=link)= title
-                    .wheel-card-meta
-                        span
-                            i.ic.i-clock(aria-hidden="true")
-                            = minutes + ' ' + __('symbols_count_time.time_minutes')
-                        span
-                            i.ic.i-calendar(aria-hidden="true")
-                            = date(post.date)
-                        span
-                            i.ic.i-pen(aria-hidden="true")
-                            = symbolsCount(post)
-                    p.wheel-card-excerpt(hidden)
-        template.wheel-post-template
-            +summary(post)
-        template.wheel-preview-template
-            +preview(post)
 
 mixin dropdown(id, name, options, multiple)
     .wheel-dropdown(data-multiple=multiple ? 'true' : 'false')
@@ -81,11 +38,12 @@ mixin dropdown(id, name, options, multiple)
 - var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
 - var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
 - var searchIndex = theme.pagefind && theme.pagefind.enable ? url_for('/pagefind/pagefind.js') : undefined
-.osu-container
+.osu-container(data-wheel-index=url_for('/wheel/index.json') data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
     .wheel-preview-column
         .wheel-post-summary
             +summary(initialPost)
-        .track-detail(hidden)
+        .track-detail(aria-hidden="true" inert)
+            .track-info-description.track-md.md
     form.wheel-controls(role="search" aria-label=__('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
         .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row
@@ -99,9 +57,27 @@ mixin dropdown(id, name, options, multiple)
             +dropdown('group', __('wheel.category'), allCategories.map(category => [category, category]), true)
             +dropdown('collection', __('wheel.tag'), allTags.map(tag => [tag, tag]), true)
     .wheel-scroll-surface(aria-hidden="true")
-    .osu-wheel(tabindex="0" aria-label=__('wheel.selection'))
-        each post in posts
-            +card(post)
+    .osu-wheel(role="listbox" tabindex="0" aria-label=__('wheel.selection'))
+        template.wheel-card-template
+            .track(role="option" hidden)
+                .wheel-card
+                    img.wheel-card-cover(alt="" decoding="async" hidden)
+                    span.wheel-card-arrow(aria-hidden="true")
+                        span ›
+                    .wheel-card-text
+                        span.wheel-card-title
+                        .wheel-card-meta
+                            span
+                                i.ic.i-clock(aria-hidden="true")
+                                span
+                            span
+                                i.ic.i-calendar(aria-hidden="true")
+                                span
+                            span
+                                i.ic.i-pen(aria-hidden="true")
+                                span
+                        p.wheel-card-excerpt(hidden)
+        a.wheel-open-post(hidden aria-hidden="true")
     p.wheel-empty(hidden)= __('wheel.empty')
-    .osu-timeline
+    .osu-timeline(hidden)
         input#osu-timeline-slider(type="range" min="0" max="0" value="0" step="1" aria-label=__('wheel.timeline'))

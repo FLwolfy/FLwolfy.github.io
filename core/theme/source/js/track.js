@@ -49,8 +49,6 @@
     let isSliderDragging = false;
     let sliderPointerId = null;
     let titleResizeHandler = null;
-    let isTimelineTouchDragging = false;
-    let timelineTouchStartY = 0;
 
     let allTracks = [];
     let sourceTracks = [];
@@ -63,16 +61,20 @@
     let selectionScroll = null;
     let heroCovers, heroSummary, heroPreview;
     let selectedPost;
-    let selectionRevision = 0;
+    let summaryTemplate, cardTemplate, openPostLink;
+    let indexedMatches;
+    let previewPost, previewRequest, previewBlocks, failedPreview;
+    const previewCache = new Map();
+    const slots = new Map();
+    const spareSlots = [];
     let coverLayer = 0;
-    const coverLoads = new Map();
+    let heroCoverUrl;
     let wheelWidth = 0;
     let wheelHeight = 0;
     let cardHeight = 0;
     let cardIndent = 0;
     let lastTimelineValue = NaN;
     let lastWheelMovingState = false;
-    let trackVisualStates = new WeakMap();
 
     function getTrackCount() {
         return sourceTracks.length;
@@ -118,6 +120,11 @@
             container.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
         }
         const controls = container.querySelector('.wheel-controls');
+        const search = controls.querySelector('.wheel-search-row');
+        const filters = controls.querySelector('.wheel-dropdown-row');
+        const angle = parseFloat(getComputedStyle(controls).getPropertyValue('--wheel-panel-angle'));
+        const rowDistance = filters.offsetTop + filters.offsetHeight / 2 - search.offsetTop - search.offsetHeight / 2;
+        controls.style.setProperty('--wheel-filter-row-shift', -rowDistance * Math.tan(angle * Math.PI / 180) + 'px');
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
         const style = getComputedStyle(osuWheel);
@@ -138,6 +145,7 @@
         resizeRafId = requestAnimationFrame(() => {
             resizeRafId = null;
             updateWheelMetrics();
+            if (heroPreview.classList.contains('is-preview-visible')) fillPreview();
         });
     }
 
@@ -169,7 +177,6 @@
     function isWheelMoving() {
         return (
             isTouchDragging ||
-            isTimelineTouchDragging ||
             isSliderDragging ||
             Math.abs(targetOffset - offset) > CONFIG.gapThreshold
         );
@@ -200,65 +207,109 @@
     // ================================
     // DOM 查询 / IO 操作
     // ================================
-    function captureTrackData(track) {
-        return {
-            cover: track.dataset.cover || '',
-            element: track,
-            link: track.querySelector('.wheel-card-title'),
-            excerpt: track.querySelector('.wheel-card-excerpt'),
-            title: track.dataset.title,
-            author: track.dataset.author,
-            minutes: Number(track.dataset.minutes),
-            date: track.dataset.date,
-            groups: JSON.parse(track.dataset.groups),
-            tags: JSON.parse(track.dataset.tags),
-            summary: track.querySelector('.wheel-post-template').content,
-            preview: track.querySelector('.wheel-preview-template').content
-        };
+    function metrics(post) {
+        return [post.symbols, post.minutes + ' ' + container.dataset.minutes, post.dateLabel];
     }
 
-    function loadCover(url) {
-        if (!coverLoads.has(url)) {
-            const image = new Image();
-            image.src = url;
-            coverLoads.set(url, image.decode().then(() => true, () => false));
-        }
-        return coverLoads.get(url);
-    }
-
-    function syncHeroSelection(index) {
-        const post = sourceTracks[index] || null;
+    function syncHeroSelection(post) {
         if (post === selectedPost) return;
         selectedPost = post;
-        const revision = ++selectionRevision;
-        const { summary, cover, preview } = post || {};
-        if (summary) heroSummary.replaceChildren(summary.cloneNode(true));
-        else heroSummary.replaceChildren();
-        heroPreview.replaceChildren(...(preview ? [preview.cloneNode(true)] : []));
-        heroPreview.hidden = !preview;
-        const current = heroCovers[coverLayer];
-        if (cover && current.getAttribute('src') === cover) {
-            current.classList.add('is-current');
-            loadCover(cover).then((ready) => {
-                if (!ready && selectionRevision === revision) current.classList.remove('is-current');
-            });
-        } else if (cover) {
-            loadCover(cover).then((ready) => {
-                if (selectionRevision !== revision) return;
-                if (ready) {
-                    coverLayer = 1 - coverLayer;
-                    const next = heroCovers[coverLayer];
-                    next.src = cover;
-                    next.classList.add('is-current');
-                }
-                current.classList.remove('is-current');
-            });
-        } else {
-            current.classList.remove('is-current');
+        if (!post) {
+            heroSummary.replaceChildren();
+            return;
         }
-        for (const adjacent of [index - 1, index + 1]) {
-            const url = sourceTracks[adjacent]?.cover;
-            if (url) loadCover(url);
+        const summary = heroSummary.firstElementChild || heroSummary.appendChild(summaryTemplate.cloneNode(true));
+        const title = summary.querySelector('h1 a');
+        title.href = post.href;
+        title.textContent = post.title;
+        const description = summary.querySelector('.wheel-description');
+        description.textContent = post.description;
+        description.hidden = !post.description;
+        const values = metrics(post);
+        summary.querySelectorAll('.wheel-metrics > span').forEach((el, i) => {
+            el.lastChild.textContent = values[i];
+        });
+        summary.querySelector('.wheel-byline').textContent = [post.author, post.groups.join(' / ')].filter(Boolean).join(' · ');
+    }
+
+    async function syncHeroCover(cover) {
+        if (cover === heroCoverUrl) return;
+        heroCoverUrl = cover;
+        const current = heroCovers[coverLayer];
+        if (!cover) {
+            current.classList.remove('is-current');
+            return;
+        }
+        if (current.getAttribute('src') === cover && current.classList.contains('is-current')) return;
+        const next = heroCovers[1 - coverLayer];
+        next.src = cover;
+        try {
+            await next.decode();
+        } catch {
+            if (cover === heroCoverUrl) current.classList.remove('is-current');
+            return;
+        }
+        if (cover !== heroCoverUrl || next.getAttribute('src') !== cover) return;
+        coverLayer = 1 - coverLayer;
+        next.classList.add('is-current');
+        current.classList.remove('is-current');
+    }
+
+    function hidePreview() {
+        heroPreview.classList.remove('is-preview-visible');
+        heroPreview.setAttribute('aria-hidden', 'true');
+        previewRequest?.abort();
+        previewRequest = null;
+    }
+
+    function fillPreview() {
+        if (!previewBlocks || !heroPreview.clientHeight) return;
+        const body = heroPreview.firstElementChild;
+        const limit = heroPreview.clientHeight * 1.08;
+        const contents = document.createDocumentFragment();
+        const block = document.createElement('template');
+        for (const html of previewBlocks) {
+            block.innerHTML = html;
+            for (const image of block.content.querySelectorAll('img')) {
+                image.loading = 'lazy';
+                image.decoding = 'async';
+            }
+            contents.append(block.content);
+        }
+        body.replaceChildren(contents);
+        const top = body.getBoundingClientRect().top;
+        const firstOutside = Array.from(body.children).find(el => el.getBoundingClientRect().top - top >= limit);
+        if (firstOutside) {
+            while (body.lastElementChild !== firstOutside) body.lastElementChild.remove();
+        }
+    }
+
+    async function showPreview(post) {
+        if (!post || post === failedPreview || previewPost === post && heroPreview.classList.contains('is-preview-visible') ||
+            previewRequest || !heroPreview.clientHeight) return;
+        const request = new AbortController();
+        previewRequest = request;
+        try {
+            let blocks = previewCache.get(post.preview);
+            if (!blocks) {
+                const response = await fetch(post.preview, { signal: request.signal });
+                if (!response.ok) throw new Error('Preview unavailable');
+                blocks = await response.json();
+                if (!request.signal.aborted) {
+                    if (previewCache.size >= 16) previewCache.delete(previewCache.keys().next().value);
+                    previewCache.set(post.preview, blocks);
+                }
+            }
+            if (request.signal.aborted || previewRequest !== request) return;
+            previewPost = post;
+            previewBlocks = blocks;
+            fillPreview();
+            heroPreview.classList.add('is-preview-visible');
+            heroPreview.setAttribute('aria-hidden', 'false');
+        } catch {
+            if (!request.signal.aborted) failedPreview = post;
+        } finally {
+            if (previewRequest === request) previewRequest = null;
         }
     }
 
@@ -369,7 +420,6 @@
         const indexUrl = form.dataset.pagefind;
         let index;
         let query = '';
-        let indexedMatches;
         let revision = 0;
         async function updateQuery() {
             const next = search.value.trim();
@@ -389,7 +439,6 @@
             } else {
                 indexedMatches = undefined;
             }
-            for (const post of allTracks) renderExcerpt(post.excerpt, indexedMatches?.get(post.searchPath));
             applyFilters();
         }
         function applyFilters() {
@@ -412,25 +461,20 @@
             selectionScroll = null;
             const same = sourceTracks.indexOf(current);
             const next = same >= 0 ? same : Math.floor(sourceTracks.length / 2);
-            const matching = new Set(sourceTracks);
-            for (const post of allTracks) {
-                post.element.classList.remove('active');
-                if (!matching.has(post)) {
-                    post.element.hidden = true;
-                }
-            }
-            indexTracks();
-            trackVisualStates = new WeakMap();
+            for (const [index, slot] of slots) recycleSlot(index, slot);
             lastTimelineValue = NaN;
             if (sourceTracks.length) {
                 offset = clampOffset(offset);
                 if (Math.abs(offset - next) < 1) {
-                    offset = next + (next < getMaxOffset() ? 1 : -1);
+                    offset = clampOffset(next + (next < getMaxOffset() ? 1 : -1));
                 }
                 scrollToSelection(next);
             } else {
                 offset = targetOffset = 0;
-                syncHeroSelection(-1);
+                osuWheel.removeAttribute('aria-activedescendant');
+                hidePreview();
+                syncHeroSelection(null);
+                syncHeroCover('');
             }
         }
         bindDropdowns(form);
@@ -442,54 +486,61 @@
             event.preventDefault();
             updateQuery();
         });
+        return () => search.value.trim() === query ? applyFilters() : updateQuery();
     }
 
-    function initTracks() {
-        allTracks = sourceTracks = Array.from(osuWheel.querySelectorAll('.track'), captureTrackData);
-        for (const post of allTracks) post.searchPath = searchPath(post.link.href);
-        indexTracks();
+    function openPost(post) {
+        if (!post) return;
+        openPostLink.href = post.href;
+        openPostLink.click();
     }
 
-    function indexTracks() {
-        sourceTracks.forEach(({ element }, index) => {
-            element.dataset.trackIndex = String(index);
-        });
+    function activateCard(event) {
+        const track = event.target.closest('.track');
+        if (!track || track.hidden) return;
+        const index = Number(track.dataset.trackIndex);
+        if (!isValidSourceIndex(index)) return;
+        osuWheel.focus({ preventScroll: true });
+        if (index === Math.round(offset) && index === targetOffset) openPost(sourceTracks[index]);
+        else scrollToSelection(index);
     }
 
-    function isNavigableAnchorTarget(target) {
-        if (!(target instanceof Element)) return false;
-        const anchor = target.closest('a');
-        if (!anchor) return false;
-        const href = anchor.getAttribute('href') || '';
-        return Boolean(href && href !== '#');
-    }
-
-    function initTrackInteraction() {
-        allTracks.forEach(({ element: track }) => {
-            let touchMoved = false;
-            const activate = (event) => {
-                if (event && isNavigableAnchorTarget(event.target)) return;
-                const resolvedIdx = Number(track.dataset.trackIndex);
-                if (isValidSourceIndex(resolvedIdx)) {
-                    scrollToSelection(resolvedIdx);
-                }
+    function getSlot(index, post) {
+        const existing = slots.get(index);
+        if (existing) return existing;
+        let slot = spareSlots.pop();
+        if (!slot) {
+            const track = cardTemplate.cloneNode(true);
+            slot = {
+                track,
+                title: track.querySelector('.wheel-card-title'),
+                stats: track.querySelectorAll('.wheel-card-meta > span > span'),
+                excerpt: track.querySelector('.wheel-card-excerpt'),
+                image: track.querySelector('.wheel-card-cover')
             };
+            osuWheel.append(track);
+        }
+        slot.track.dataset.trackIndex = index;
+        slot.track.id = 'wheel-track-' + index;
+        slot.title.textContent = post.title;
+        const [symbols, time, date] = metrics(post);
+        slot.stats[0].textContent = time;
+        slot.stats[1].textContent = date;
+        slot.stats[2].textContent = symbols;
+        slot.excerptText = undefined;
+        slot.active = undefined;
+        slot.visual = null;
+        slots.set(index, slot);
+        return slot;
+    }
 
-            track.addEventListener('click', activate);
-            track.addEventListener('touchstart', () => {
-                touchMoved = false;
-            }, { passive: true });
-            track.addEventListener('touchmove', () => {
-                touchMoved = true;
-            }, { passive: true });
-            track.addEventListener('touchend', (e) => {
-                if (isNavigableAnchorTarget(e.target)) return;
-                if (!touchMoved) {
-                    e.preventDefault();
-                    activate(e);
-                }
-            });
-        });
+    function recycleSlot(index, slot) {
+        slots.delete(index);
+        slot.track.hidden = true;
+        slot.track.removeAttribute('id');
+        slot.image.removeAttribute('src');
+        slot.image.hidden = true;
+        spareSlots.push(slot);
     }
 
     function observeWheelGeometry() {
@@ -560,50 +611,13 @@
 
     }
 
-    function bindTimelineEvents(timeline) {
-        if (!timeline || timeline.dataset.trackTimelineBound) return;
-
-        // 吞掉事件，避免 timeline 面板滚动/拖动触发页面或外层 wheel 行为
-        const absorbEvents = ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mouseup', 'click'];
-        absorbEvents.forEach((eventName) => {
-            timeline.addEventListener(eventName, (e) => e.stopPropagation(), { passive: true });
-        });
-
-        timeline.addEventListener('touchstart', (e) => {
-            e.stopPropagation();
-            if (!isPortraitMode() || e.touches.length !== 1 || !getTrackCount()) return;
-            isTimelineTouchDragging = true;
-            timelineTouchStartY = e.touches[0].clientY;
-            startOffset = targetOffset;
-            clearSnapTimer();
-            resetWheelStopState();
-        }, { passive: true });
-
-        timeline.addEventListener('touchmove', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            if (!isTimelineTouchDragging || !isPortraitMode() || e.touches.length !== 1 || !getTrackCount()) return;
-            const deltaY = e.touches[0].clientY - timelineTouchStartY;
-            const touchDirection = CONFIG.touchDirection;
-            const nextOffset = clampOffset(startOffset + deltaY * CONFIG.touchMoveFactor * touchDirection);
-            setWheelTargetOffset(nextOffset);
-        }, { passive: false });
-
-        timeline.addEventListener('touchend', (e) => {
-            e.stopPropagation();
-            if (!isTimelineTouchDragging) return;
-            isTimelineTouchDragging = false;
-            startSnapTimer();
-        }, { passive: true });
-
-        timeline.addEventListener('touchcancel', (e) => {
-            e.stopPropagation();
-            if (!isTimelineTouchDragging) return;
-            isTimelineTouchDragging = false;
-            startSnapTimer();
-        }, { passive: true });
-
-        timeline.dataset.trackTimelineBound = '1';
+    function cardWindow(offset, height, cardHeight, spacing, count) {
+        const center = height * CONFIG.selectionHeightRatio;
+        const margin = cardHeight + 2 * spacing;
+        return [
+            Math.max(0, Math.floor(offset - (center + margin) / spacing)),
+            Math.min(count - 1, Math.ceil(offset + (height - center + margin) / spacing))
+        ];
     }
 
     // ================================
@@ -613,18 +627,26 @@
         if (!getTrackCount()) return;
 
         const activeIndex = clampOffset(Math.round(offset));
+        const activeId = 'wheel-track-' + activeIndex;
+        if (osuWheel.getAttribute('aria-activedescendant') !== activeId) osuWheel.setAttribute('aria-activedescendant', activeId);
         const portrait = isPortraitMode();
         const spacing = portrait ? CONFIG.mobileSpacing : CONFIG.spacing;
         const stagger = portrait ? CONFIG.mobileStagger : CONFIG.stagger;
-        const wheelMoving = isWheelMoving();
+        const wheelMoving = isWheelMoving() || Boolean(selectionScroll || snapTimer);
         const followFactor = getTransformFollowFactor(deltaSec);
 
         if (wheelMoving !== lastWheelMovingState) {
             container.classList.toggle('is-wheel-moving', wheelMoving);
+            if (wheelMoving) hidePreview();
             lastWheelMovingState = wheelMoving;
         }
 
-        sourceTracks.forEach(({ element: track, link }, index) => {
+        const [first, last] = cardWindow(offset, wheelHeight, cardHeight, spacing, getTrackCount());
+        for (const [index, slot] of slots) {
+            if (index < first || index > last) recycleSlot(index, slot);
+        }
+        let coverBudget = wheelMoving ? 0 : 1;
+        for (let index = first; index <= last; index++) {
             const distance = index - offset;
             const x = Math.abs(distance) * stagger;
             const y = wheelHeight * CONFIG.selectionHeightRatio - cardHeight / 2 + distance * spacing;
@@ -632,10 +654,18 @@
             const scale = scrollingToSelection
                 ? 1 - .03 * Math.min(1, Math.abs(distance))
                 : active ? 1 : .97;
-            let visual = trackVisualStates.get(track);
+            const post = sourceTracks[index];
+            const slot = getSlot(index, post);
+            const { track, image } = slot;
+            const excerpt = indexedMatches?.get(post.searchPath);
+            if (slot.excerptText !== excerpt || slot.excerpt.hidden === Boolean(excerpt)) {
+                renderExcerpt(slot.excerpt, excerpt);
+                slot.excerptText = excerpt;
+            }
+            let visual = slot.visual;
             if (!visual) {
                 visual = { x, y, scale };
-                trackVisualStates.set(track, visual);
+                slot.visual = visual;
             } else {
                 visual.x += (x - visual.x) * followFactor;
                 visual.y += (y - visual.y) * followFactor;
@@ -644,12 +674,11 @@
 
             const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, active ? 0 : cardIndent);
             if (track.hidden === visible) track.hidden = !visible;
-            if (!visible) {
-                if (visual.active) {
-                    track.classList.remove('active');
-                    visual.active = undefined;
-                }
-                return;
+            if (!visible) continue;
+            if (coverBudget && post.cover && !image.hasAttribute('src')) {
+                image.src = post.cover;
+                image.hidden = false;
+                coverBudget--;
             }
 
             if (visual.appliedX !== visual.x || visual.appliedY !== visual.y || visual.appliedScale !== visual.scale) {
@@ -658,10 +687,10 @@
                 visual.appliedY = visual.y;
                 visual.appliedScale = visual.scale;
             }
-            if (visual.active !== active) {
+            if (slot.active !== active) {
                 track.classList.toggle('active', active);
-                link.tabIndex = active ? 0 : -1;
-                visual.active = active;
+                track.setAttribute('aria-selected', active);
+                slot.active = active;
             }
             const zIndex = CONFIG.activeZIndex - Math.round(Math.abs(distance));
             if (visual.zIndex !== zIndex) {
@@ -673,9 +702,15 @@
                 track.style.opacity = String(opacity);
                 visual.opacity = opacity;
             }
-        });
+        }
 
-        syncHeroSelection(clampOffset(Math.round(targetOffset)));
+        if (!wheelMoving) {
+            const post = sourceTracks[activeIndex];
+            if (post !== selectedPost) hidePreview();
+            syncHeroSelection(post);
+            syncHeroCover(post.cover);
+            showPreview(post);
+        }
 
         if (timelineSlider) {
             const nextTimelineValue = offsetToSlider(offset);
@@ -716,7 +751,7 @@
             case 'End': next = getMaxOffset(); break;
             case 'Enter':
                 if (e.target === osuWheel) {
-                    sourceTracks[selected]?.link.click();
+                    openPost(sourceTracks[Math.round(offset)]);
                     e.preventDefault();
                 }
                 return;
@@ -732,7 +767,7 @@
     // 触屏拖动事件
     // ================================
     function handleTouchStart(e) {
-        if (e.touches.length !== 1) return;
+        if (e.touches.length !== 1 || !getTrackCount()) return;
         const touch = e.touches[0];
         if (!e.target.closest('.osu-wheel, .wheel-scroll-surface') ||
             !isOverScrollSurface(touch.clientX, touch.clientY)) return;
@@ -793,7 +828,7 @@
     // ================================
     // 主初始化函数
     // ================================
-    function initOsuWheel() {
+    async function initOsuWheel() {
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         resetWheelRuntimeState();
         container = document.querySelector('.osu-container');
@@ -802,20 +837,34 @@
         heroCovers = document.querySelectorAll('.wheel-hero-cover');
         heroSummary = container?.querySelector('.wheel-post-summary');
         heroPreview = container?.querySelector('.track-detail');
-        const timeline = document.querySelector('.osu-timeline');
+        const timeline = container?.querySelector('.osu-timeline');
         timelineSlider = document.getElementById('osu-timeline-slider');
         if (!container || !osuWheel) return;
+        container.classList.add('is-wheel-revealed');
         updateWheelMetrics();
         lastTimelineValue = NaN;
 
-        bindTimelineEvents(timeline);
-
-        initTracks();
+        summaryTemplate = heroSummary.firstElementChild.cloneNode(true);
+        cardTemplate = osuWheel.querySelector('template').content.firstElementChild;
+        openPostLink = osuWheel.querySelector('.wheel-open-post');
+        const activateFilters = bindFilters();
+        try {
+            const response = await fetch(container.dataset.wheelIndex);
+            if (!response.ok) return;
+            allTracks = sourceTracks = await response.json();
+            for (const post of allTracks) {
+                post.title ||= container.dataset.untitled;
+                post.searchPath = searchPath(post.href);
+            }
+        } catch {
+            return;
+        }
         if (!getTrackCount()) return;
         osuWheel.classList.add('is-wheel-ready');
+        timeline.hidden = false;
+        updateWheelMetrics();
         offset = Math.floor(getTrackCount() / 2);
         targetOffset = offset;
-        bindFilters();
 
         if (timelineSlider) {
             timelineSlider.min = '0';
@@ -830,12 +879,14 @@
                 });
 
                 timelineSlider.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || !getTrackCount()) return;
                     e.preventDefault();
+                    timelineSlider.focus({ preventScroll: true });
                     isSliderDragging = true;
                     sliderPointerId = e.pointerId;
                     timelineSlider.setPointerCapture?.(e.pointerId);
                     const nextOffset = setSliderTargetFromPointer(e.clientX, e.clientY);
-                    if (nextOffset === null) return;
+                    if (nextOffset === null || !getTrackCount()) return;
                     setWheelTargetOffset(nextOffset, { markInput: true });
                 });
 
@@ -854,7 +905,7 @@
                     startSnapTimer();
                 });
 
-                timelineSlider.addEventListener('pointercancel', (e) => {
+                timelineSlider.addEventListener('lostpointercapture', (e) => {
                     if (sliderPointerId !== null && e.pointerId !== sliderPointerId) return;
                     isSliderDragging = false;
                     sliderPointerId = null;
@@ -864,7 +915,7 @@
             }
         }
 
-        initTrackInteraction();
+        osuWheel.addEventListener('click', activateCard);
         observeWheelGeometry();
         titleResizeHandler = handleResize;
         window.addEventListener('resize', titleResizeHandler);
@@ -879,6 +930,7 @@
         lastTime = null;
         animate();
         render();
+        activateFilters();
     }
 
     if (document.documentElement?.classList.contains('page-transition-pending')) {

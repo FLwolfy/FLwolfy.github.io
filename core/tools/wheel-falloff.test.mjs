@@ -23,32 +23,27 @@ test('wheel cards fade symmetrically from opaque center to faint edges, includin
 test('target selection crossfades only the latest decoded cover', async () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const pending = new Map();
-  class Image {
-    decode() {
-      return new Promise((resolve, reject) => pending.set(this.src, { resolve, reject }));
-    }
-  }
   const layer = (src, shown = false) => ({
     src,
     getAttribute() { return this.src; },
+    decode() {
+      return new Promise((resolve, reject) => pending.set(this.src, { resolve, reject }));
+    },
     classList: new Set(shown ? ['is-current'] : [])
   });
   const layers = [layer('/first', true), layer('')];
-  for (const layer of layers) layer.classList.remove = layer.classList.delete;
-  const posts = ['/first', '/second', '/third', '', '/broken'].map(cover => ({ cover, summary: { cloneNode: () => cover } }));
+  for (const layer of layers) {
+    layer.classList.remove = layer.classList.delete;
+    layer.classList.contains = layer.classList.has;
+  }
   const window = { addEventListener() {} };
-  const preview = { replaceChildren(...content) { this.content = content; } };
-  posts[1].preview = { cloneNode: () => 'preview for second post' };
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
-    window.initSelection = (layers, posts, preview) => {
+    window.initSelection = layers => {
       heroCovers = layers;
-      sourceTracks = posts;
-      heroSummary = { replaceChildren() {} };
-      heroPreview = preview;
-      return syncHeroSelection;
+      return syncHeroCover;
     };
-  })();`), { window, document: {}, Image });
-  const select = window.initSelection(layers, posts, preview);
+  })();`), { window, document: {} });
+  const select = window.initSelection(layers);
   const shown = () => layers.filter(layer => layer.classList.has('is-current')).map(layer => layer.src);
   async function finish(cover, ok = true) {
     pending.get(cover)[ok ? 'resolve' : 'reject']();
@@ -56,20 +51,17 @@ test('target selection crossfades only the latest decoded cover', async () => {
     await Promise.resolve();
   }
 
-  select(0);
-  assert.ok(pending.has('/second'), 'adjacent cover preloaded');
-  select(1);
-  assert.equal(preview.hidden, false);
-  assert.deepEqual(preview.content, ['preview for second post']);
-  select(2);
-  assert.equal(preview.hidden, true);
+  await select('/first');
+  assert.ok(!pending.has('/second'), 'adjacent hero cover is not preloaded');
+  select('/second');
+  select('/third');
   assert.deepEqual(shown(), ['/first']);
   await finish('/third');
   await finish('/second');
   assert.deepEqual(shown(), ['/third']);
-  select(3);
+  select('');
   assert.deepEqual(shown(), []);
-  select(4);
+  select('/broken');
   await finish('/broken', false);
   assert.deepEqual(shown(), []);
 });
@@ -117,4 +109,14 @@ test('selection scroll interpolates from the current position and settles exactl
   assert.equal(window.ease(1, 5, 1.1), 5);
   const steps = [.25, .5, .75, 1].map((end, i) => window.ease(1, 5, end) - window.ease(1, 5, i / 4));
   assert.ok(steps.every((step, i) => step > 0 && (!i || step < steps[i - 1])));
+});
+
+test('the card window tracks the offset without scaling with the number of posts', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.cardWindow = cardWindow; })();'), { window, document: {} });
+  const [left, right] = window.cardWindow(1500, 900, 92, 84, 3000);
+  assert.ok(left < 1500 && right > 1500 && right - left < 22);
+  assert.equal(window.cardWindow(0, 900, 92, 84, 3000)[0], 0);
+  assert.equal(window.cardWindow(2999, 900, 92, 84, 3000)[1], 2999);
 });

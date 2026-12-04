@@ -311,11 +311,22 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
 
 test('wheel summary places the description before stats, and the preview contains only article content', () => {
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
-  const [, summary, preview] = track.split(/^mixin /m).slice(1, 4);
+  const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
-  assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(preview, /\.track-preview-scroll[^\n]*\n\s+\.track-info-description[^\n]*\n\s+if blocks.length\s+!= blocks.join/);
-  assert.doesNotMatch(preview, /track-cover|track-info-title|metrics|read_more|readmore/);
+  assert.match(summary, /p\.wheel-description\(hidden=!description\)= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
+  assert.match(track, /\.track-detail\(aria-hidden="true" inert\)\n\s+\.track-info-description[^\n]*\n    form/);
+  assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
+});
+
+test('wheel renders a single anchor-free card template and fetches independent data routes', () => {
+  const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
+  const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
+  assert.match(track, /data-wheel-index=url_for\('\/wheel\/index.json'\)/);
+  assert.match(track, /template\.wheel-card-template\n\s+\.track/);
+  assert.match(track, /span\.wheel-card-title/);
+  assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
+  assert.match(generator, /JSON\.stringify\(previewBlocks\(/);
+  assert.match(generator, /path: 'wheel\/index\.json'/);
 });
 
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
