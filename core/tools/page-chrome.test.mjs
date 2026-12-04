@@ -314,7 +314,7 @@ test('wheel summary places the description before stats, and the preview contain
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /\.track-detail\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+span\(role="status"\)= __\('wheel\.loading'\)\n\s+\+loaderBraid\(\)\n    form/);
+  assert.match(track, /\.track-detail\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+span\(role="status"\)= __\('wheel\.loading'\)\n\s+\+loaderBraid\('preview-braid-fade'\)\n    form/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
 
@@ -524,9 +524,10 @@ test('a ready destination dismisses the loader heading just before ink and unloc
 test('the animated loader is opt-in and initial visibility requires transition state', () => {
   const loader = readFileSync(new URL('../theme/layout/_partials/page-transition.pug', import.meta.url), 'utf8');
   assert.match(loader, /#page-transition\(aria-hidden="true"\)/);
-  assert.match(loader, /\+loaderBraid\(\)/);
+  assert.match(loader, /\+loaderBraid\('page-braid-fade'\)/);
   const braid = readFileSync(new URL('../theme/layout/_mixin/braid.pug', import.meta.url), 'utf8');
-  assert.match(braid, /svg\.braid-strip\(viewBox=[\s\S]*?--braid-steps: [\s\S]*each base, strand in \[10, 17, 24\][\s\S]*path\(d=curve\)/);
+  assert.match(braid, /\.braid-strip\(style=[^\n]*--braid-steps: [^\n]*\n\s+svg\(viewBox=[\s\S]*each base, strand in \[10, 17, 24\][\s\S]*path\(d=curve stroke=`url\(#\$\{fadeId\}\)`\)/);
+  assert.match(braid, /linearGradient\(id=fadeId gradientUnits="userSpaceOnUse" x1="0" x2="180"\)\n\s+stop\(offset="20%" stop-color="currentColor" stop-opacity="0"\)\n\s+stop\(offset="36%" stop-color="currentColor"\)\n\s+stop\(offset="64%" stop-color="currentColor"\)\n\s+stop\(offset="80%" stop-color="currentColor" stop-opacity="0"\)/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /root\.classList\.add\('page-transition-pending'\)[\s\S]*script\(src=.*\/page-transition\.js'\) defer onerror="[^"]*classList\.remove\('page-transition-pending'\)/);
   assert.match(layout, /style!= _page_transition_styles\(\)[\s\S]*root\.dataset\.pageTransitionStart = mark\.time;[\s\S]*_partials\/page-transition\.pug[\s\S]*--page-transition-braid-delay', Math\.min\(0, start - now\)/);

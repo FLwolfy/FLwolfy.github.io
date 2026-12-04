@@ -4,7 +4,6 @@ braid-window() {
   overflow: hidden;
   clip-path: inset(0);
   fill: none;
-  stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
 
@@ -12,6 +11,11 @@ braid-window() {
     position: absolute;
     top: 0;
     left: 0;
+    display: block;
+    width: 100%;
+  }
+
+  .braid-strip svg {
     display: block;
     width: 100%;
     height: auto;
