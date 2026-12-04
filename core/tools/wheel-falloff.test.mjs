@@ -35,13 +35,14 @@ test('target selection crossfades only the latest decoded cover', async () => {
   });
   const layers = [layer('/first', true), layer('')];
   for (const layer of layers) layer.classList.remove = layer.classList.delete;
-  const posts = ['/first', '/second', '/third', '', '/broken'].map(heroCover => ({ heroCover }));
+  const posts = ['/first', '/second', '/third', '', '/broken'].map(cover => ({ cover, summary: { cloneNode: () => cover } }));
   const window = { addEventListener() {} };
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
     window.initSelection = (layers, posts) => {
       heroCovers = layers;
       sourceTracks = posts;
-      return syncHeroCover;
+      heroSummary = { replaceChildren() {} };
+      return syncHeroSelection;
     };
   })();`), { window, document: {}, Image });
   const select = window.initSelection(layers, posts);
@@ -65,4 +66,16 @@ test('target selection crossfades only the latest decoded cover', async () => {
   select(4);
   await finish('/broken', false);
   assert.deepEqual(shown(), []);
+});
+
+test('song select combines text, duration, cover, category and tag filters before sorting', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.filterTracks = filterTracks; })();'), { window, document: {} });
+  const post = { title: 'Night Sky', author: 'Ari', groups: ['Awards', 'Photography'], tags: ['stars'], minutes: 3, cover: '/image', date: '2025-04-03' };
+  const second = { ...post, title: 'Another Night', cover: '/second', minutes: 2 };
+  const tracks = [post, second, { ...post, cover: '' }, { ...post, groups: ['Travel'] }, { ...post, tags: ['city'] }, { ...post, minutes: 9 }];
+  const controls = { query: 'night ARI', minutes: 3, covers: true, group: 'Photography', tag: 'stars', sort: 'time' };
+  assert.deepEqual(Array.from(window.filterTracks(tracks, controls)), [second, post]);
+  assert.equal(window.filterTracks(tracks, { ...controls, query: 'missing' }).length, 0);
 });

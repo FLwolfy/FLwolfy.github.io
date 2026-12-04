@@ -3,7 +3,7 @@ include _mixin/postmeta.pug
 include _mixin/segment.pug
 
 block wheelCover
-    - var initialPost = wheelPosts[wheelPosts.length - 1]
+    - var initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
     - var cover = initialPost.cover || initialPost.photos?.[0]
     .wheel-covers(aria-hidden="true")
         img.wheel-hero-cover(class=cover ? 'is-current' : null src=cover ? _image_url(cover, initialPost.path) : null alt="" decoding="async" fetchpriority="high")
@@ -11,7 +11,7 @@ block wheelCover
 
 block heroContent
     if hasHeroWheel
-        != partial('_partials/third-party/track.pug', { posts: wheelPosts })
+        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost: wheelPosts[Math.floor(wheelPosts.length / 2)] })
 
 block head
     != _css('page.css')

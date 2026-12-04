@@ -61,8 +61,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             != partial('_partials/third-party/binft.pug')
         if theme.widgets.osuWheel && hasHeroWheel
             != _css('track.css')
-            != _css('post.css')
-            script(src=url_for(theme.statics + theme.js + '/track.js') data-post-css=url_for(theme.statics + theme.css + '/post.css') defer)
+            script(src=url_for(theme.statics + theme.js + '/track.js') defer)
         block head
         title
             block title

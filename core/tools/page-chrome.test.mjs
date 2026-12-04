@@ -283,6 +283,11 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   assert.equal((index.match(/img\.wheel-hero-cover/g) || []).length, 2);
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
+  const track = theme('layout/_partials/third-party/track.pug');
+  for (const selector of ['.wheel-post-summary', '.lazer-controls', '#lazer-search', '#lazer-minutes', '#lazer-covers', '#lazer-sort', '#lazer-group', '#lazer-collection', '.lazer-expanded']) {
+    assert.ok(track.includes(selector), selector);
+  }
+  assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie/i);
 });
 
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {

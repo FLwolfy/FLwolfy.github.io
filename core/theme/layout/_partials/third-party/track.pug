@@ -1,117 +1,118 @@
-//- layout/track.pug
+mixin status(post)
+    span.lazer-status= post.sticky ? 'PINNED' : 'PUBLISHED'
 
-//- ==========================
-//- 所有 Mixin
-//- ==========================
-mixin PMRender(item, full)
-  - full ||= false
-  div(class="meta")
-    - var create_title = __('post.created') + __('symbol.colon') + full_date(item.date)
-    span(class="item" title=create_title)
-      span(class="icon")
-        i(class="ic i-calendar")
-      if full
-        span(class="text")
-          != __('post.posted')
-      time(itemprop="dateCreated datePublished" datetime=moment(item.date).format())
-        != date(item.date)
-    if theme.post.count
-      span(class="item" title=__('symbols_count_time.count'))
-        span(class="icon")
-          i(class="ic i-pen")
-        if full
-          span(class="text")
-            != __('symbols_count_time.count')
-        span= symbolsCount(item)
-        span(class="text")
-          != __('symbols_count_time.word')
-    span(class="item" title=__('symbols_count_time.time'))
-      span(class="icon")
-        i(class="ic i-clock")
-      if full
-        span(class="text")
-          != __('symbols_count_time.time')
-      span= symbolsTime(item, config.symbols_count_time.awl, config.symbols_count_time.wpm, __('symbols_count_time.time_minutes'))
+mixin summary(post)
+    - var categories = post.categories.toArray()
+    - var tags = post.tags.toArray()
+    - var byline = post.author || config.author
+    - var minutes = readingMinutes(post)
+    - var category = categories.map(item => item.name).join(' / ')
+    - var stats = [['Words', symbolsCount(post)], ['Reading', minutes + ' min'], ['Categories', categories.length], ['Tags', tags.length], ['Published', date(post.date)], ['Updated', date(post.updated || post.date)]]
+    .lazer-info
+        +status(post)
+        h1
+            a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
+        .lazer-artist= byline
+        .lazer-metrics
+            span
+                i.ic.i-pen(aria-hidden="true")
+                = symbolsCount(post)
+            span
+                i.ic.i-clock(aria-hidden="true")
+                = minutes + ' min'
+            span
+                i.ic.i-calendar(aria-hidden="true")
+                = date(post.date)
+            span
+                i.ic.i-flag(aria-hidden="true")
+                = categories.length
+    .lazer-info-bottom
+        .lazer-credit
+            span.lazer-difficulty-badge= '★ ' + minutes + ' min'
+            if category
+                span= category + ' · '
+            span= 'by ' + byline
+        dl.lazer-stats
+            each stat in stats
+                .lazer-stat
+                    dt= stat[0]
+                    dd= stat[1]
 
-mixin postTrack(post)
-  - var cover = _cover(post)
-  - var heroCover = post.cover || post.photos?.[0]
-  - var title = post.title || __('post.untitled')
-  - var linkPath = post.link || post.path
-  - var postText = post.title || post.link || __('post.untitled')
-  - var previewHtml = (function() {
-  -   var html = String(post.content || '');
-  -   if (!html) return '';
-  -   var blockRegex = /<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)[^>]*>[\s\S]*?<\/\1>/gi;
-  -   var stripTags = function(s) { return s.replace(/<[^>]*>/g, ''); };
-  -   var blocks = [];
-  -   var m = null;
-  -   while ((m = blockRegex.exec(html)) !== null) {
-  -     var block = m[0];
-  -     var textLen = stripTags(block).trim().length;
-  -     if (textLen === 0) continue;
-  -     blocks.push(block);
-  -   }
-  -   if (blocks.length) return blocks.join('');
-  -   var fallbackText = _truncate(escape_html(_striptags(html)), 600);
-  -   return fallbackText ? ('<p>' + fallbackText + '</p>') : '';
-  - })()
-  .track(
-    data-created=post.date.toISOString()
-    data-title=title
-    data-description=previewHtml
-    data-cover=url_for(cover)
-    data-hero-cover=heroCover ? _image_url(heroCover, post.path) : ''
-    data-link=url_for(linkPath)
-    data-categories=JSON.stringify(post.categories.toArray().map(category => category.name))
-    data-tags=JSON.stringify(post.tags.toArray().map(tag => tag.name))
-  )
-    .track-content(class=cover ? 'has-cover' : 'no-cover')
-      .track-meta-container
-        +PMRender(post, false)
-      .track-title
-        != _url(linkPath, postText, {itemprop: 'url', title: postText})
-      .track-description
-        if post.description
-          != post.description
-        else if post.excerpt
-          != post.excerpt
-        else
-          != _truncate(escape_html(_striptags(post.content)),300)
-      .track-cats-container
-        span
-          if post.categories.length > 0
-            - var lastcat = post.categories.last()
-            i.ic.i-flag
-            = lastcat.name
-    .track-image
-      img(src=url_for(cover) decoding="async" alt=title)
-    .track-meta-html
-      +PMRender(post, true)
+mixin card(post)
+    - var categories = post.categories.toArray().map(item => item.name)
+    - var tags = post.tags.toArray().map(item => item.name)
+    - var cover = post.cover || post.photos?.[0]
+    - var coverUrl = cover ? _image_url(cover, post.path) : ''
+    - var title = post.title || __('post.untitled')
+    - var author = post.author || config.author
+    - var minutes = readingMinutes(post)
+    - var link = url_for(post.link || post.path)
+    .track(data-cover=coverUrl data-link=link data-title=title data-author=author data-minutes=minutes data-date=post.date.toISOString() data-groups=JSON.stringify(categories) data-tags=JSON.stringify(tags))
+        .track-content
+            .lazer-card
+                if coverUrl
+                    img.lazer-card-cover(src=coverUrl alt="" loading="lazy" decoding="async")
+                .lazer-card-text
+                    a.lazer-card-title(href=link)= title
+                    .lazer-artist= author
+                    .lazer-card-badges
+                        +status(post)
+                        span.lazer-mode(aria-hidden="true")
+                        span.lazer-dots(aria-hidden="true")
+                            each dot in [0, 1, 2, 3, 4]
+                                i
+            .lazer-expanded
+                span.lazer-expanded-mode(aria-hidden="true") ◉
+                .lazer-expanded-text
+                    span= (categories[0] ? categories[0] + ' · ' : '') + author
+                    .lazer-expanded-rating
+                        span.lazer-difficulty-badge= '★ ' + minutes + ' min'
+                        span.lazer-stars(aria-hidden="true") ★★★★★ · · · · ·
+        template.wheel-post-template
+            +summary(post)
 
-mixin postInfo()
-  .track-cover
-    img(src='' decoding="async" alt='Info Cover')
-    h3.track-info-title=__('post.untitled')
-  .track-card
-    .track-info-meta
-    .track-post-proxy.post.block
-      .track-info-description.track-md.md(inert)='123'
-    a.track-info-readmore(href='#') more...
-
-
-//- ==========================
-//- osuContainer 直接渲染在 Pug
-//- ==========================
-div(class="osu-container" id="osuContainer")
-  div(class="osu-wheel")
-    each post in posts
-      +postTrack(post)
-  div(class="osu-timeline")
-    span(class="label left") E
-    input(type="range" id="osu-timeline-slider" min="0" max="0" value="0" step="1" aria-label="Track timeline")
-    span(class="label right") L
-  .track-detail
-    +postInfo()
-  //- 提供给主题 post 脚本的安全锚点（隐藏，不参与 layout）
-  .post.block#track-post-sentinel(aria-hidden="true")
+- var readingMinutes = post => Math.max(1, Math.round((post.length || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
+- var maxMinutes = Math.max(...posts.map(readingMinutes))
+- var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
+- var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
+.osu-container
+    .wheel-post-summary
+        +summary(initialPost)
+    form.lazer-controls(role="search" aria-label="Find posts")
+        .lazer-search-row
+            label.lazer-search
+                input#lazer-search(type="search" placeholder="search..." aria-label="Search posts")
+                output#lazer-matches(aria-live="polite")= posts.length + ' matches'
+            button.lazer-search-button(type="submit" aria-label="Search")
+                i.ic.i-search(aria-hidden="true")
+        .lazer-filter-row
+            label.lazer-range
+                span(title="Based on reading time") Star Rating
+                input#lazer-minutes(type="range" min="1" max=maxMinutes value=maxMinutes aria-label="Maximum reading time")
+                output#lazer-time(for="lazer-minutes") ∞
+            button#lazer-covers(type="button" aria-pressed="true" aria-label="Include posts without covers" title="Include posts without covers") Show converts
+        .lazer-dropdown-row
+            label
+                span Sort
+                select#lazer-sort(aria-label="Sort posts")
+                    option(value="date") Date Added
+                    option(value="title") Title
+                    option(value="time") Reading time
+            label
+                span Group
+                select#lazer-group(aria-label="Filter by category")
+                    option(value="") None
+                    each category in allCategories
+                        option(value=category)= category
+            label
+                span Collection
+                select#lazer-collection(aria-label="Filter by tag")
+                    option(value="") All posts
+                    each tag in allTags
+                        option(value=tag)= tag
+    .osu-wheel(tabindex="0" aria-label="Post selection")
+        each post in posts
+            +card(post)
+    p.lazer-empty(hidden) No matching posts
+    .osu-timeline
+        input#osu-timeline-slider(type="range" min="0" max="0" value="0" step="1" aria-label="Post timeline")

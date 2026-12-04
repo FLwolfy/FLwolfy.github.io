@@ -30,7 +30,7 @@ test('index layouts use one fallback image and retain explicit page covers', () 
 test('index starts with the initial wheel cover, not a timed slideshow', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   const index = readFileSync(new URL('../theme/layout/index.pug', import.meta.url), 'utf8');
-  assert.match(index, /initialPost = wheelPosts\[wheelPosts.length - 1\]/);
+  assert.match(index, /initialPost = wheelPosts\[Math.floor\(wheelPosts.length \/ 2\)\]/);
   assert.match(index, /img\.wheel-hero-cover\(class=cover \? 'is-current'/);
   assert.doesNotMatch(layout, /cycle = covers.length|animation-delay:|each image, index in covers/);
 });

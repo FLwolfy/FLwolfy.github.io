@@ -1,5 +1,4 @@
 (function() {
-    const postCss = document.currentScript?.dataset.postCss;
     // ================================
     // 配置参数
     // ================================
@@ -9,28 +8,22 @@
         edgeOpacity: 0.15,
         opacityFalloffPower: 1.5,
         spacing: 15,               // 每条条目角度间隔（度数）
-        mobileSpacing: 8,          // 移动端 spacing
+        mobileSpacing: 12,         // 移动端 spacing
 
-        radius: 300,               // 圆弧半径
+        radius: 324,               // 圆弧半径
         scrollUnit: 120,           // 一格滚动单位
         scrollDirection: 1,        // 滚动方向：1 为默认，-1 为反向
         touchDirection: -1,        // 触控方向：1 为默认，-1 为反向
         animateSpeed: 5,           // 动画速度（数值越大越快）
         touchMoveFactor: 0.05,     // 触屏/拖拽灵敏度
-        scaleFactor: 1.5,          // 激活条目的缩放比例
         transformFollowMs: 200,    // JS 模拟 transform 0.2s 的追随时长
         offsetX: 0,                // X 轴偏移
         snapDelay: 70,             // 自动吸附延迟（ms）
-        detailFadeDelay: 160,      // detail 区淡出延迟（ms）
-        detailLoadMinInterval: 1000,// 两次 detail 加载之间的最小间隔（ms）
         gapThreshold: 0.01,        // 位置差异阈值（小于该值时认为已到达目标位置）
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
         asyncRenderInternal: 30,   // 触发下一个 slot 异步渲染的时间间隔（ms）
-        contentFadeInMs: 220,      // 异步内容回填后的淡入时长（ms）
         wheelStopGap: 0.55 / 60,
         wheelStopStableMs: 120,    // 真实停止判定：持续低速时长（ms）
-        detailPreviewMaxBlocks: 36,
-        detailPreviewFillRatio: 1.08,
         sliderSyncThreshold: 0.01
     };
 
@@ -41,10 +34,8 @@
     let startY = 0;
     let startOffset = 0;
     let resizeObserver = null;
-    let lastActiveIndex = -1;
     let animationFrameId = null;
     let snapTimer = null;
-    let detailTimer = null;
     const offsetDecay = 1 - CONFIG.animateSpeed / 60;
     let lastTime = null;
 
@@ -59,12 +50,8 @@
     let isTimelineTouchDragging = false;
     let timelineTouchStartY = 0;
 
+    let allTracks = [];
     let sourceTracks = [];
-    let heroCovers;
-    let selectedCoverIndex = -1;
-    let coverLayer = 0;
-    let coverRevision = 0;
-    const coverLoads = new Map();
     let trackPool = [];
     let poolAssignments = [];
     let slotUpdateTokens = [];
@@ -78,7 +65,6 @@
     let slotRenderedSignature = [];
     let poolInitialized = false;
     let currentPoolHeadSource = 0;
-    let truncationRafId = null;
     let resizeRafId = null;
     let slotRenderCursor = 0;
     let slotRenderUnlockAt = 0;
@@ -87,20 +73,13 @@
     let wheelInputActive = false;
     let wheelDecayElapsedMs = 0;
     let wheelPrevGap = Infinity;
-    let detailFlowToken = 0;
-    let postCssReadyPromise = null;
-    let detailReadyForBg = false;
-    let detailNeedsRefreshAfterScroll = false;
-    let isNavigatingAway = false;
-    let detailRenderUnlockAt = 0;
-    let pendingDetailIndex = -1;
-    let pendingDetailImmediate = false;
-    let detailDisplayedIndex = -1;
-    let highlightedTrackIndex = -1;
     let forcedActiveIndex = -1;
     let forceSelectionVisualUntil = 0;
-    let detailElementsCache = null;
-    let detailHtmlCache = new Map();
+    let heroCovers, heroSummary;
+    let selectedIndex = -1;
+    let selectionRevision = 0;
+    let coverLayer = 0;
+    const coverLoads = new Map();
     let cachedWheelCenterY = 0;
     let lastTimelineValue = NaN;
     let lastWheelMovingState = false;
@@ -154,7 +133,7 @@
     }
 
     function updateWheelMetrics() {
-        cachedWheelCenterY = osuWheel ? osuWheel.clientHeight / 2 : 0;
+        cachedWheelCenterY = osuWheel ? osuWheel.clientHeight * (isPortraitMode() ? .48 : .4) : 0;
     }
 
     function handleResize() {
@@ -162,13 +141,6 @@
         resizeRafId = requestAnimationFrame(() => {
             resizeRafId = null;
             updateWheelMetrics();
-            applyTitleTruncation();
-
-            if (detailDisplayedIndex >= 0) {
-                detailFlowToken += 1;
-                clearDetailTimer();
-                detailNeedsRefreshAfterScroll = true;
-            }
         });
     }
 
@@ -180,20 +152,6 @@
     function resetTrackVisualState(track) {
         if (!track) return;
         track.dataset.visualReset = '1';
-    }
-
-    function syncTrackHighlight(index) {
-        const nextHighlight = isValidSourceIndex(index) ? index : -1;
-        if (nextHighlight === highlightedTrackIndex) return;
-        highlightedTrackIndex = nextHighlight;
-        for (let i = 0; i < trackPool.length; i++) {
-            const track = trackPool[i];
-            const isHighlighted = (slotRenderedSourceIndex[i] ?? -1) === highlightedTrackIndex;
-            track?.classList.toggle('active', isHighlighted);
-            if (isHighlighted) {
-                track.style.setProperty('--track-brightness', '1');
-            }
-        }
     }
 
     function setForcedActiveIndex(index) {
@@ -211,94 +169,20 @@
         );
     }
 
-    function isWheelInteracting() {
-        return isTouchDragging || isTimelineTouchDragging || isSliderDragging || wheelInputActive;
-    }
-
-    function isTargetSnapped() {
-        return Math.abs(targetOffset - Math.round(targetOffset)) <= CONFIG.settleThreshold;
-    }
-
-    function canCommitSelectionWork() {
-        return !isWheelInteracting() && isTargetSnapped();
-    }
-
     function setSliderTargetFromPointer(clientX, clientY) {
         if (!timelineSlider) return null;
         const rect = timelineSlider.getBoundingClientRect();
-        const isPortrait = isPortraitMode();
-        if ((!isPortrait && rect.width <= 0) || (isPortrait && rect.height <= 0)) return null;
+        if (rect.height <= 0) return null;
 
-        const ratio = isPortrait
-            ? clamp((rect.bottom - clientY) / rect.height, 0, 1)
-            : clamp((clientX - rect.left) / rect.width, 0, 1);
+        const ratio = clamp((rect.bottom - clientY) / rect.height, 0, 1);
         const sliderValue = ratio * getMaxOffset();
         return clampOffset(sliderToOffset(sliderValue));
-    }
-
-    function resetDetailQueueState() {
-        detailRenderUnlockAt = 0;
-        pendingDetailIndex = -1;
-        pendingDetailImmediate = false;
-        detailDisplayedIndex = -1;
-        syncTrackHighlight(-1);
-    }
-
-    function ensurePostCssReady() {
-        if (postCssReadyPromise) return postCssReadyPromise;
-
-        postCssReadyPromise = new Promise((resolve) => {
-            const hrefSuffix = postCss;
-            const existing = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
-                .find((el) => {
-                    const href = el.getAttribute('href') || '';
-                    return href.endsWith(hrefSuffix) || href.includes(`${hrefSuffix}?`);
-                });
-
-            if (existing) {
-                const sheet = existing.sheet;
-                if (sheet) {
-                    resolve();
-                    return;
-                }
-                existing.addEventListener('load', () => resolve(), { once: true });
-                existing.addEventListener('error', () => resolve(), { once: true });
-                return;
-            }
-
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = hrefSuffix;
-            link.dataset.trackPostCss = '1';
-            link.addEventListener('load', () => resolve(), { once: true });
-            link.addEventListener('error', () => resolve(), { once: true });
-            document.head.appendChild(link);
-        });
-
-        return postCssReadyPromise;
     }
 
     function clearSnapTimer() {
         if (!snapTimer) return;
         clearTimeout(snapTimer);
         snapTimer = null;
-    }
-
-    function clearDetailTimer() {
-        if (!detailTimer) return;
-        clearTimeout(detailTimer);
-        detailTimer = null;
-    }
-
-    function waitForDetailFadeFrame(detailEl) {
-        return new Promise((resolve) => {
-            requestAnimationFrame(() => {
-                // Force style/layout flush so "hidden -> visible" is committed
-                // before we add .is-visible; this avoids occasional coalesced paint.
-                void detailEl.offsetWidth;
-                requestAnimationFrame(resolve);
-            });
-        });
     }
 
     function resetWheelStopState() {
@@ -310,108 +194,23 @@
     // ================================
     // DOM 查询 / IO 操作
     // ================================
-    function getDetailElements() {
-        if (detailElementsCache?.detail?.isConnected) return detailElementsCache;
-
-        const detail = document.querySelector('.track-detail');
-        const description = detail?.querySelector('.track-info-description');
-        if (description) {
-            description.inert = true;
-        }
-        detailElementsCache = detail ? {
-            detail,
-            cover: detail.querySelector('.track-cover img'),
-            title: detail.querySelector('.track-info-title'),
-            description,
-            meta: detail.querySelector('.track-info-meta'),
-            link: detail.querySelector('.track-info-readmore')
-        } : null;
-        return detailElementsCache;
-    }
-
-    function truncateTextToFit(text, maxWidth, font) {
-        const canvas = truncateTextToFit.canvas || (truncateTextToFit.canvas = document.createElement('canvas'));
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return text;
-        ctx.font = font;
-
-        if (ctx.measureText(text).width <= maxWidth) return text;
-
-        const suffix = '...';
-        const suffixWidth = ctx.measureText(suffix).width;
-        const available = Math.max(0, maxWidth - suffixWidth);
-        if (available <= 0) return suffix;
-
-        let low = 0;
-        let high = text.length;
-        while (low < high) {
-            const mid = Math.ceil((low + high) / 2);
-            const candidate = text.slice(0, mid);
-            if (ctx.measureText(candidate).width <= available) {
-                low = mid;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return text.slice(0, low) + suffix;
-    }
-
-    function truncateAnchors(anchors) {
-        anchors.forEach((anchor) => {
-            if (!anchor.dataset.fullTitle) {
-                anchor.dataset.fullTitle = (anchor.textContent || '').trim();
-            }
-            const fullTitle = anchor.dataset.fullTitle || '';
-            const titleWrap = anchor.closest('.track-title');
-            if (!titleWrap) return;
-
-            const styles = window.getComputedStyle(anchor);
-            const rightInset = parseFloat(styles.right) || 0;
-            const safeWidth = Math.max(0, titleWrap.clientWidth - rightInset);
-            if (safeWidth <= 0) return;
-
-            const font = `${styles.fontStyle} ${styles.fontVariant} ${styles.fontWeight} ${styles.fontSize} / ${styles.lineHeight} ${styles.fontFamily}`;
-            anchor.textContent = truncateTextToFit(fullTitle, safeWidth, font);
-        });
-    }
-
-    function applyTitleTruncation() {
-        truncateAnchors(document.querySelectorAll('.osu-container .track-content .track-title a'));
-    }
-
-    function forceTitleTruncation() {
-        applyTitleTruncation();
-    }
-
-    function scheduleTitleTruncation() {
-        if (truncationRafId !== null) return;
-        truncationRafId = requestAnimationFrame(() => {
-            truncationRafId = null;
-            applyTitleTruncation();
-        });
-    }
-
-    function applySlotTitleTruncation(slot) {
-        if (!slot) return;
-        truncateAnchors(slot.querySelectorAll('.track-content .track-title a'));
-    }
-
     function captureTrackData(track) {
-        const metaHtml = track.querySelector('.track-meta-html')?.innerHTML || '';
         return {
-            created: track.dataset.created || '',
-            title: track.dataset.title || '',
-            description: track.dataset.description || '',
             cover: track.dataset.cover || '',
-            heroCover: track.dataset.heroCover || '',
             link: track.dataset.link || '#',
+            title: track.dataset.title,
+            author: track.dataset.author,
+            minutes: Number(track.dataset.minutes),
+            date: track.dataset.date,
+            groups: JSON.parse(track.dataset.groups),
+            tags: JSON.parse(track.dataset.tags),
             height: track.offsetHeight || track.getBoundingClientRect().height || 0,
-            html: track.innerHTML,
-            metaHtml
+            html: track.querySelector('.track-content').outerHTML,
+            summary: track.querySelector('.wheel-post-template').content
         };
     }
 
-    function loadHeroCover(url) {
+    function loadCover(url) {
         if (!coverLoads.has(url)) {
             const image = new Image();
             image.src = url;
@@ -420,42 +219,106 @@
         return coverLoads.get(url);
     }
 
-    function syncHeroCover(index) {
-        if (index === selectedCoverIndex || !isValidSourceIndex(index)) return;
-        selectedCoverIndex = index;
-        const revision = ++coverRevision;
-        const { heroCover } = sourceTracks[index];
+    function syncHeroSelection(index) {
+        if (index === selectedIndex) return;
+        selectedIndex = index;
+        const revision = ++selectionRevision;
+        const { summary, cover } = sourceTracks[index] || {};
+        if (summary) heroSummary.replaceChildren(summary.cloneNode(true));
+        else heroSummary.replaceChildren();
         const current = heroCovers[coverLayer];
-        if (!heroCover) {
-            current.classList.remove('is-current');
-        } else {
-            const sameCover = current.getAttribute('src') === heroCover;
-            if (sameCover) current.classList.add('is-current');
-            loadHeroCover(heroCover).then((ready) => {
-                if (revision !== coverRevision) return;
-                if (!ready || !sameCover) current.classList.remove('is-current');
-                if (ready && !sameCover) {
+        if (cover && current.getAttribute('src') === cover) {
+            current.classList.add('is-current');
+            loadCover(cover).then((ready) => {
+                if (!ready && selectionRevision === revision) current.classList.remove('is-current');
+            });
+        } else if (cover) {
+            loadCover(cover).then((ready) => {
+                if (selectionRevision !== revision) return;
+                if (ready) {
                     coverLayer = 1 - coverLayer;
                     const next = heroCovers[coverLayer];
-                    next.src = heroCover;
+                    next.src = cover;
                     next.classList.add('is-current');
                 }
+                current.classList.remove('is-current');
             });
+        } else {
+            current.classList.remove('is-current');
         }
         for (const adjacent of [index - 1, index + 1]) {
-            const url = sourceTracks[adjacent]?.heroCover;
-            if (url) loadHeroCover(url);
+            const url = sourceTracks[adjacent]?.cover;
+            if (url) loadCover(url);
         }
+    }
+
+    function filterTracks(tracks, { query, minutes, covers, group, tag, sort }) {
+        const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        return tracks.filter(post => {
+            const searchable = [post.title, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
+            return terms.every(term => searchable.includes(term)) &&
+                post.minutes <= minutes && (!covers || post.cover) &&
+                (!group || post.groups.includes(group)) && (!tag || post.tags.includes(tag));
+        }).sort((a, b) => {
+            if (sort === 'title') return a.title.localeCompare(b.title);
+            if (sort === 'time') return a.minutes - b.minutes;
+            return b.date.localeCompare(a.date);
+        });
+    }
+
+    function bindFilters() {
+        const form = container.querySelector('.lazer-controls');
+        const control = id => form.querySelector('#lazer-' + id);
+        const coverButton = control('covers');
+        const minutes = control('minutes');
+        const empty = container.querySelector('.lazer-empty');
+        const timeline = timelineSlider.closest('.osu-timeline');
+        function applyFilters() {
+            const current = sourceTracks[clampOffset(Math.round(targetOffset))];
+            const max = minutes.value === minutes.max;
+            control('time').value = max ? '∞' : minutes.value + 'm';
+            sourceTracks = filterTracks(allTracks, {
+                query: control('search').value,
+                minutes: max ? Infinity : Number(minutes.value),
+                covers: coverButton.getAttribute('aria-pressed') === 'false',
+                group: control('group').value,
+                tag: control('collection').value,
+                sort: control('sort').value
+            });
+            control('matches').value = sourceTracks.length + ' matches';
+            empty.hidden = Boolean(sourceTracks.length);
+            timeline.hidden = !sourceTracks.length;
+            timelineSlider.max = String(getMaxOffset());
+            clearSnapTimer();
+            resetWheelStopState();
+            setForcedActiveIndex(-1);
+            const same = sourceTracks.indexOf(current);
+            offset = targetOffset = same >= 0 ? same : Math.floor(sourceTracks.length / 2);
+            selectedIndex = -2;
+            sourceSignatures = sourceTracks.map(buildTrackSignature);
+            poolInitialized = false;
+            lastTimelineValue = NaN;
+            if (sourceTracks.length) render();
+            else {
+                for (const slot of trackPool) slot.style.display = 'none';
+                syncHeroSelection(-1);
+            }
+        }
+        form.addEventListener('input', applyFilters);
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            applyFilters();
+        });
+        coverButton.addEventListener('click', () => {
+            coverButton.setAttribute('aria-pressed', String(coverButton.getAttribute('aria-pressed') !== 'true'));
+            applyFilters();
+        });
     }
 
     function buildTrackSignature(trackData) {
         if (!trackData) return '';
         return [
-            trackData.title || '',
-            trackData.description || '',
-            trackData.cover || '',
             trackData.link || '',
-            trackData.metaHtml || '',
             trackData.html || ''
         ].join('\u0001');
     }
@@ -466,240 +329,9 @@
         });
     }
 
-    function yieldToIdle() {
-        return new Promise((resolve) => {
-            if (window.requestIdleCallback) {
-                window.requestIdleCallback(() => resolve(), { timeout: 120 });
-                return;
-            }
-            setTimeout(resolve, 0);
-        });
-    }
-
-    function splitDetailHtmlIntoBlocks(html) {
-        const source = String(html || '');
-        if (!source) return [];
-
-        const blockRegex = /<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)[^>]*>[\s\S]*?<\/\1>/gi;
-        const blocks = [];
-        let lastIndex = 0;
-        let match = null;
-
-        while ((match = blockRegex.exec(source)) !== null) {
-            const before = source.slice(lastIndex, match.index).trim();
-            if (before) blocks.push(before);
-            blocks.push(match[0]);
-            lastIndex = blockRegex.lastIndex;
-        }
-
-        const tail = source.slice(lastIndex).trim();
-        if (tail) blocks.push(tail);
-        return blocks.length ? blocks : [source];
-    }
-
-    function createDetailMeasureBox(el) {
-        const rect = el.getBoundingClientRect();
-        const root = document.createElement('div');
-        root.className = 'track-detail';
-        root.style.position = 'fixed';
-        root.style.left = '-10000px';
-        root.style.top = '0';
-        root.style.width = `${Math.max(1, rect.width || el.clientWidth)}px`;
-        root.style.height = 'auto';
-        root.style.border = '0';
-        root.style.padding = '0';
-        root.style.opacity = '0';
-        root.style.pointerEvents = 'none';
-        root.style.visibility = 'hidden';
-        root.style.contain = 'layout style paint';
-
-        const proxy = document.createElement('div');
-        proxy.className = 'track-post-proxy post block';
-        proxy.style.width = '100%';
-        proxy.style.height = 'auto';
-        proxy.style.maxHeight = 'none';
-        proxy.style.minHeight = '0';
-        proxy.style.overflow = 'visible';
-        proxy.style.padding = '0';
-        proxy.style.margin = '0';
-
-        const box = el.cloneNode(false);
-        box.removeAttribute('id');
-        box.classList.remove('track-text-pending');
-        box.style.width = '100%';
-        box.style.height = 'auto';
-        box.style.maxHeight = 'none';
-        box.style.minHeight = '0';
-        box.style.overflow = 'visible';
-        proxy.appendChild(box);
-        root.appendChild(proxy);
-        document.body.appendChild(root);
-        return box;
-    }
-
-    function removeDetailMeasureBox(box) {
-        const root = box?.parentNode;
-        if (root?.parentNode) root.parentNode.removeChild(root);
-    }
-
-    function getDetailPreviewTargetHeight(el) {
-        const proxy = el.closest('.track-post-proxy');
-        const proxyHeight = proxy?.getBoundingClientRect().height || proxy?.clientHeight || 0;
-        if (proxyHeight > 20) return proxyHeight * CONFIG.detailPreviewFillRatio;
-
-        const rectHeight = el.getBoundingClientRect().height || 0;
-        const ownHeight = Math.max(el.clientHeight || 0, rectHeight);
-        if (ownHeight > 20) return ownHeight * CONFIG.detailPreviewFillRatio;
-
-        const card = el.closest('.track-card');
-        const cardHeight = card?.getBoundingClientRect().height || 0;
-        const metaHeight = card?.querySelector('.track-info-meta')?.getBoundingClientRect().height || 0;
-        const linkHeight = card?.querySelector('.track-info-readmore')?.getBoundingClientRect().height || 0;
-        const styles = window.getComputedStyle(el);
-        const marginTop = parseFloat(styles.marginTop) || 0;
-        const marginBottom = parseFloat(styles.marginBottom) || 0;
-        const fallback = Math.max(80, cardHeight - metaHeight - linkHeight - marginTop - marginBottom);
-        return fallback * CONFIG.detailPreviewFillRatio;
-    }
-
-    function getInsertedNodesSince(parent, startIndex) {
-        return Array.from(parent.childNodes).slice(startIndex);
-    }
-
-    function removeNodes(nodes) {
-        nodes.forEach((node) => node.parentNode?.removeChild(node));
-    }
-
-    function splitOversizedPreviewBlock(blockHtml) {
-        const template = document.createElement('template');
-        template.innerHTML = blockHtml;
-        const element = Array.from(template.content.children)[0];
-        if (!element) return [];
-
-        const tag = element.tagName.toLowerCase();
-        if ((tag === 'ul' || tag === 'ol') && element.children.length > 1) {
-            const attrs = Array.from(element.attributes)
-                .map((attr) => ` ${attr.name}="${attr.value.replace(/"/g, '&quot;')}"`)
-                .join('');
-            return Array.from(element.children).map((child) => `<${tag}${attrs}>${child.outerHTML}</${tag}>`);
-        }
-
-        if ((tag === 'div' || tag === 'section' || tag === 'blockquote') && element.children.length > 1) {
-            return Array.from(element.children).map((child) => child.outerHTML);
-        }
-
-        return [];
-    }
-
-    function tryAppendMeasuredBlock(measureBox, html, targetHeight, picked, { allowOverflowFirst = true } = {}) {
-        const startIndex = measureBox.childNodes.length;
-        const previousHeight = measureBox.scrollHeight;
-        measureBox.insertAdjacentHTML('beforeend', html);
-        const inserted = getInsertedNodesSince(measureBox, startIndex);
-        const nextHeight = measureBox.scrollHeight;
-        const wouldOverflow = nextHeight > targetHeight;
-
-        if (wouldOverflow && previousHeight >= targetHeight && (picked.length > 0 || !allowOverflowFirst)) {
-            removeNodes(inserted);
-            return 'rejected';
-        }
-
-        picked.push(html);
-        return wouldOverflow ? 'overflow-kept' : 'fit';
-    }
-
-    async function selectDetailPreviewBlocks(el, blocks, isStale) {
-        if (!blocks.length) return '';
-
-        await yieldToIdle();
-        if (isStale()) return null;
-
-        const targetHeight = Math.max(1, getDetailPreviewTargetHeight(el));
-        const measureBox = createDetailMeasureBox(el);
-        const picked = [];
-
-        try {
-            for (const block of blocks) {
-                if (picked.length >= CONFIG.detailPreviewMaxBlocks) break;
-                await yieldToIdle();
-                if (isStale()) return null;
-
-                const blockResult = tryAppendMeasuredBlock(measureBox, block, targetHeight, picked);
-                if (blockResult === 'fit') continue;
-                if (blockResult === 'overflow-kept') break;
-
-                const fragments = splitOversizedPreviewBlock(block);
-                if (!fragments.length) break;
-
-                let appendedFragment = false;
-                let stoppedInsideFragment = false;
-                for (const fragment of fragments) {
-                    if (picked.length >= CONFIG.detailPreviewMaxBlocks) break;
-                    await yieldToIdle();
-                    if (isStale()) return null;
-                    const fragmentResult = tryAppendMeasuredBlock(measureBox, fragment, targetHeight, picked, { allowOverflowFirst: false });
-                    if (fragmentResult === 'rejected') {
-                        stoppedInsideFragment = true;
-                        break;
-                    }
-                    appendedFragment = true;
-                    if (fragmentResult === 'overflow-kept') {
-                        stoppedInsideFragment = true;
-                        break;
-                    }
-                }
-
-                if (!appendedFragment) break;
-                if (appendedFragment || stoppedInsideFragment) break;
-            }
-        } finally {
-            removeDetailMeasureBox(measureBox);
-        }
-
-        return (picked.length ? picked : blocks.slice(0, 1)).join('');
-    }
-
-    function commitDetailHtml(el, html, token) {
-        return new Promise((resolve) => {
-            requestAnimationFrame(() => {
-                if (token !== detailFlowToken) {
-                    resolve(false);
-                    return;
-                }
-                if (el.innerHTML !== html) el.innerHTML = html;
-                resolve(true);
-            });
-        });
-    }
-
-    async function renderDetailHtml(el, html, token, cacheKey = null) {
-        if (!el) return;
-        const source = String(html || '');
-        const hasCacheKey = Number.isInteger(cacheKey) && cacheKey >= 0;
-        if (hasCacheKey && detailHtmlCache.has(cacheKey)) {
-            await commitDetailHtml(el, detailHtmlCache.get(cacheKey), token);
-            return;
-        }
-
-        try {
-            const preparedHtml = await selectDetailPreviewBlocks(el, splitDetailHtmlIntoBlocks(source), () => token !== detailFlowToken);
-            if (token !== detailFlowToken || preparedHtml === null) return;
-            if (hasCacheKey) detailHtmlCache.set(cacheKey, preparedHtml);
-            await commitDetailHtml(el, preparedHtml, token);
-        } catch (err) {
-            if (token !== detailFlowToken) return;
-            await commitDetailHtml(el, source, token);
-        }
-    }
-
     function applyTrackDataToSlot(slot, trackData, sourceIndex, slotIndex = -1) {
         clearDataset(slot);
         slot.innerHTML = trackData.html;
-        slot.dataset.created = trackData.created;
-        slot.dataset.title = trackData.title;
-        slot.dataset.description = trackData.description;
-        slot.dataset.cover = trackData.cover;
-        slot.dataset.link = trackData.link;
         slot.dataset.trackIndex = String(sourceIndex);
         slot.dataset.height = String(trackData.height || 0);
         slot.dataset.emptyCard = '0';
@@ -830,9 +462,6 @@
 
         if (isValidSourceIndex(sourceIndex)) {
             applyTrackDataToSlot(slot, sourceTracks[sourceIndex], sourceIndex, slotIndex);
-            slot.style.setProperty('--track-reveal-ms', `${Math.max(1, CONFIG.contentFadeInMs)}ms`);
-            slot.classList.add('is-content-hidden');
-            applySlotTitleTruncation(slot);
             // Synchronous reveal guarantees convergence (no stale rAF reveal loss).
             slot.classList.remove('is-content-hidden');
         } else {
@@ -840,7 +469,6 @@
             slot.classList.remove('is-content-hidden');
         }
         clearSlotPending(slotIndex);
-        scheduleTitleTruncation();
     }
 
     function processSlotRenderQueue(timestamp) {
@@ -871,12 +499,10 @@
     // 初始化 track 池
     // ================================
     function initTracks() {
-        const rawTracks = Array.from(osuWheel.querySelectorAll('.track'))
-            .sort((a, b) => new Date(b.dataset.created) - new Date(a.dataset.created));
+        const rawTracks = Array.from(osuWheel.querySelectorAll('.track'));
 
-        sourceTracks = rawTracks.map(captureTrackData);
+        allTracks = sourceTracks = rawTracks.map(captureTrackData);
         sourceSignatures = sourceTracks.map(buildTrackSignature);
-        detailHtmlCache.clear();
 
         const poolSize = getPoolSize();
         trackPool = [];
@@ -903,7 +529,9 @@
             slot.className = 'track';
             slot.dataset.slotIndex = String(i);
             slot.style.position = 'absolute';
+            slot.style.right = '0';
             slot.style.top = '0';
+            slot.style.transformOrigin = 'right center';
             slot.style.willChange = 'transform, opacity';
             resetTrackVisualState(slot);
             trackPool.push(slot);
@@ -934,11 +562,7 @@
                 const resolvedIdx = Number.isInteger(cachedIdx) && cachedIdx >= 0 ? cachedIdx : idx;
                 if (isValidSourceIndex(resolvedIdx)) {
                     setForcedActiveIndex(resolvedIdx);
-                    // 点击切换 track 时，和滚轮一致：先隐藏 detail，等 settle 后再显示
-                    if (Math.round(targetOffset) !== resolvedIdx || Math.abs(offset - resolvedIdx) > CONFIG.gapThreshold) {
-                        hideDetailDuringScroll();
-                    }
-                    targetOffset = resolvedIdx;
+                    setWheelTargetOffset(resolvedIdx);
                 }
             };
 
@@ -972,6 +596,15 @@
             }
         });
         trackPool.forEach(track => resizeObserver.observe(track));
+    }
+
+    // ================================
+    // 获取当前 spacing（响应式）
+    // ================================
+    function getSpacing() {
+        return getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone'
+            ? CONFIG.mobileSpacing
+            : CONFIG.spacing;
     }
 
     // ================================
@@ -1011,85 +644,17 @@
         }
     }
 
-    function setDetailHiddenState({ refreshNeeded = false, navigating = false } = {}) {
-        const elems = getDetailElements();
-        if (!elems) return;
-
-        if (navigating) isNavigatingAway = true;
-        detailFlowToken += 1;
-        clearDetailTimer();
-        elems.detail.classList.remove('is-visible');
-        syncTrackHighlight(-1);
-        detailReadyForBg = false;
-        if (refreshNeeded) detailNeedsRefreshAfterScroll = true;
-    }
-
-    function hideDetailDuringScroll() {
-        setDetailHiddenState({ refreshNeeded: true });
-    }
-
-    function getCurrentDetailIndex() {
-        if (lastActiveIndex >= 0) return lastActiveIndex;
-        return clampOffset(Math.round(offset));
-    }
-
-    function hideDetailIfSwitching(nextOffset) {
-        const nextIndex = clampOffset(Math.round(nextOffset));
-        const currentIndex = getCurrentDetailIndex();
-        if (nextIndex === currentIndex) return;
-        hideDetailDuringScroll();
-    }
-
     function setWheelTargetOffset(nextOffset, { markInput = false } = {}) {
         if (!Number.isFinite(nextOffset) || nextOffset === targetOffset) return false;
-        hideDetailIfSwitching(nextOffset);
         targetOffset = nextOffset;
         if (markInput) markWheelInputActive();
         return true;
     }
 
-    function queueDetailRender(index, immediate = false) {
-        if (!isValidSourceIndex(index)) return;
-        pendingDetailIndex = index;
-        if (immediate) pendingDetailImmediate = true;
-    }
-
-    function flushQueuedDetailRender(nowMs) {
-        if (pendingDetailIndex < 0 || isNavigatingAway) return;
-
-        const immediate = pendingDetailImmediate;
-        if (!immediate && nowMs < detailRenderUnlockAt) return;
-
-        const index = pendingDetailIndex;
-        pendingDetailIndex = -1;
-        pendingDetailImmediate = false;
-        detailRenderUnlockAt = nowMs + Math.max(1, CONFIG.detailLoadMinInterval);
-
-        const isFirstDetailPaint = lastActiveIndex === -1;
-        lastActiveIndex = index;
-        detailNeedsRefreshAfterScroll = false;
-        // refresh 场景也走过渡，避免偶发“直接闪现”
-        updateDetail(sourceTracks[index], index, immediate || isFirstDetailPaint, true);
-        detailDisplayedIndex = index;
-    }
-
-    function onPageShow() {
-        // 浏览器返回（bfcache）后，清掉“正在离开页面”残留状态
-        isNavigatingAway = false;
-        detailReadyForBg = false;
-        detailNeedsRefreshAfterScroll = true;
-        resetDetailQueueState();
-    }
-
     function resetWheelRuntimeState() {
         clearSnapTimer();
         resetWheelStopState();
-        clearDetailTimer();
         if (resizeObserver) resizeObserver.disconnect();
-        if (truncationRafId !== null) {
-            cancelAnimationFrame(truncationRafId);
-            truncationRafId = null;
-        }
         if (resizeRafId !== null) {
             cancelAnimationFrame(resizeRafId);
             resizeRafId = null;
@@ -1099,11 +664,6 @@
             titleResizeHandler = null;
         }
 
-        lastActiveIndex = -1;
-        detailReadyForBg = false;
-        detailNeedsRefreshAfterScroll = false;
-        isNavigatingAway = false;
-        resetDetailQueueState();
     }
 
     function bindTimelineEvents(timeline) {
@@ -1116,12 +676,7 @@
         });
 
         timeline.addEventListener('wheel', (e) => {
-            if (!getTrackCount()) return;
-            const deltaOffset = (e.deltaY / CONFIG.scrollUnit) * CONFIG.scrollDirection;
-            const nextOffset = clampOffset(targetOffset + deltaOffset);
-            if (e.ctrlKey || !setWheelTargetOffset(nextOffset, { markInput: true })) return;
-            e.preventDefault();
-            e.stopPropagation();
+            handleWheel(e);
         }, { passive: false });
 
         timeline.addEventListener('touchstart', (e) => {
@@ -1162,121 +717,8 @@
     }
 
     // ================================
-    // 更新 detail 区内容
+    // 更新轮盘可见条目
     // ================================
-    function updateDetail(activeTrackData, activeTrackIndex = -1, immediate = false, withTransition = true) {
-        const elems = getDetailElements();
-        if (!elems || !activeTrackData) return;
-
-        detailFlowToken += 1;
-        const flowToken = detailFlowToken;
-        clearDetailTimer();
-
-        const { detail, cover, title, description, meta, link } = elems;
-
-        if (withTransition) {
-            detail.classList.remove('is-visible');
-            void detail.offsetWidth;
-        }
-
-        const commitPreparedDetail = (token, revealIndex) => {
-            if (token !== detailFlowToken) return;
-            if (!detailReadyForBg) return;
-            title.classList.remove('track-text-pending');
-            description.classList.remove('track-text-pending');
-            if (isValidSourceIndex(revealIndex)) syncTrackHighlight(revealIndex);
-            detail.classList.add('is-visible');
-        };
-
-        const revealDetail = async (token) => {
-            detailReadyForBg = true;
-            const revealIndex = isValidSourceIndex(activeTrackIndex)
-                ? activeTrackIndex
-                : sourceTracks.indexOf(activeTrackData);
-            if (withTransition) {
-                await waitForDetailFadeFrame(detail);
-                if (token !== detailFlowToken) return;
-                commitPreparedDetail(token, revealIndex);
-                return;
-            }
-            commitPreparedDetail(token, revealIndex);
-        };
-
-        const prepareDetailForReveal = async (token, descriptionHtml) => {
-            await ensurePostCssReady();
-            if (token !== detailFlowToken) return;
-
-            await renderDetailHtml(
-                description,
-                descriptionHtml,
-                token,
-                isValidSourceIndex(activeTrackIndex) ? activeTrackIndex : null
-            );
-            if (token !== detailFlowToken) return;
-
-            if (cover?.src && !cover.complete) {
-                const imageReady = typeof cover.decode === 'function'
-                    ? cover.decode().catch(() => {})
-                    : new Promise((resolve) => {
-                        cover.addEventListener('load', resolve, { once: true });
-                        cover.addEventListener('error', resolve, { once: true });
-                    });
-                const timeout = new Promise((resolve) => setTimeout(resolve, 500));
-                await Promise.race([imageReady, timeout]);
-            }
-        };
-
-        const apply = async (token) => {
-            if (token !== detailFlowToken) return;
-            const newTitle = activeTrackData.title || '';
-            const newDescription = activeTrackData.description || '';
-            const newCover = activeTrackData.cover || '';
-            const newLink = activeTrackData.link || '#';
-
-            title.classList.add('track-text-pending');
-            description.classList.add('track-text-pending');
-
-            if (title.textContent !== newTitle) title.textContent = newTitle;
-            if (cover.src !== newCover) {
-                cover.src = newCover;
-            }
-
-            const newMeta = activeTrackData.metaHtml || '';
-            meta.innerHTML = newMeta;
-            if (link.getAttribute('href') !== newLink) link.setAttribute('href', newLink);
-
-            try {
-                await prepareDetailForReveal(token, newDescription);
-                if (token !== detailFlowToken) return;
-
-                await revealDetail(token);
-            } catch (err) {
-                if (token !== detailFlowToken) return;
-                await prepareDetailForReveal(token, newDescription);
-                if (token !== detailFlowToken) return;
-                await revealDetail(token);
-            }
-        };
-
-        const runApply = (token) => {
-            apply(token).catch(() => {
-                if (token !== detailFlowToken) return;
-                title.classList.remove('track-text-pending');
-                description.classList.remove('track-text-pending');
-            });
-        };
-
-        if (immediate) {
-            runApply(flowToken);
-            return;
-        }
-
-        detailTimer = setTimeout(() => {
-            runApply(flowToken);
-            if (flowToken === detailFlowToken) detailTimer = null;
-        }, CONFIG.detailFadeDelay);
-    }
-
     function syncPoolAssignments() {
         if (!trackPool.length) return;
 
@@ -1372,8 +814,10 @@
         const activeIndex = isValidSourceIndex(forcedActiveIndex) ? forcedActiveIndex : computedActiveIndex;
         const shouldSnapSelectionVisual = frameNow < forceSelectionVisualUntil;
         const frac = offset - Math.floor(offset);
-        const portrait = isPortraitMode();
-        const spacing = portrait ? CONFIG.mobileSpacing : CONFIG.spacing;
+        const spacing = getSpacing();
+        const expandedHeight = isPortraitMode() ? 42 : 54;
+        const radius = CONFIG.radius;
+        const spacingPx = Math.sin(spacing * Math.PI / 180) * radius;
         const wheelMoving = isWheelMoving();
         const followFactor = getTransformFollowFactor(deltaSec);
         const visualHighlightIndex = activeIndex;
@@ -1395,13 +839,14 @@
             const rad = angle * Math.PI / 180;
             const trackHeight = slotHeights[i] || 0;
 
-            const x = (portrait ? 1 : -1) * (CONFIG.offsetX + Math.cos(rad) * CONFIG.radius - CONFIG.radius);
-            const y = centerY - trackHeight / 2 + Math.sin(rad) * CONFIG.radius;
+            const x = CONFIG.offsetX + (1 - Math.cos(rad)) * radius * .64;
+            const expansion = clamp((sourceDiff - .25) / .75, 0, 1) * expandedHeight;
+            const y = centerY - trackHeight / 2 + logicalSlot * spacingPx + expansion;
 
             const isValidSource = isValidSourceIndex(sourceIndex);
             const isSelected = isValidSource && sourceIndex === activeIndex;
             const isHighlighted = isValidSource && sourceIndex === visualHighlightIndex;
-            const scale = isSelected ? 1 : Math.max(0, 1 - Math.abs(sourceDiff) * 0.1) / CONFIG.scaleFactor;
+            const scale = isSelected ? 1 : .97;
             const shouldRefreshHere = isSlotInRefreshZone(i);
             // One hidden buffer slot (opposite center) + visibleCount visible slots.
             const isBufferSlot = shouldRefreshHere;
@@ -1458,9 +903,8 @@
                 track.style.pointerEvents = nextPointerEvents;
                 visual.pointerEvents = nextPointerEvents;
             }
-            if (visual.display !== nextDisplay) {
+            if (track.style.display !== nextDisplay) {
                 track.style.display = nextDisplay;
-                visual.display = nextDisplay;
             }
 
             const transformChanged =
@@ -1478,24 +922,23 @@
                 track.classList.toggle('active', isHighlighted);
                 visual.isHighlighted = isHighlighted;
             }
+            const tabIndex = shouldRender && isHighlighted && slotRenderedSourceIndex[i] === sourceIndex ? 0 : -1;
+            if (visual.tabIndex !== tabIndex || visual.renderedIndex !== slotRenderedSourceIndex[i]) {
+                const link = track.querySelector('a');
+                if (link) link.tabIndex = tabIndex;
+                visual.tabIndex = tabIndex;
+                visual.renderedIndex = slotRenderedSourceIndex[i];
+            }
 
             const nextZIndex = CONFIG.activeZIndex - Math.round(Math.abs(sourceDiff));
             if (visual.zIndex !== nextZIndex) {
                 track.style.zIndex = String(nextZIndex);
                 visual.zIndex = nextZIndex;
             }
-            const opacity = getTrackOpacity(logicalSlot);
+            const opacity = .84 + .16 * getTrackOpacity(logicalSlot);
             if (visual.opacity !== opacity) {
                 track.style.opacity = String(opacity);
                 visual.opacity = opacity;
-            }
-            // 亮度曲线：中心 1.0，两侧从 0.75 递减到最外侧 0.15（由 :after 控制）
-            const distance = Math.abs(logicalSlot);
-            const t = clamp((distance - 1) / Math.max(1, halfVisible), 0, 1);
-            const brightness = isHighlighted ? 1 : (0.75 - (0.75 - 0.15) * t);
-            if (visual.brightness !== brightness) {
-                track.style.setProperty('--track-brightness', String(brightness));
-                visual.brightness = brightness;
             }
 
             // 兜底：只要可见且真实内容已写入，不允许残留 hidden
@@ -1505,37 +948,19 @@
         }
 
         const nowMs = frameNow;
-        syncHeroCover(clampOffset(Math.round(targetOffset)));
         if (isValidSourceIndex(forcedActiveIndex) && Math.abs(offset - targetOffset) <= CONFIG.gapThreshold) {
             setForcedActiveIndex(-1);
         }
-        if (isNavigatingAway) {
-            detailReadyForBg = false;
-            resetDetailQueueState();
-        } else {
-            processSlotRenderQueue(nowMs);
-            // Keep interval-driven queue alive until all dirty slots converge.
-            if (!hasPendingSlotRenders() && hasDirtySlots()) {
-                for (let i = 0; i < trackPool.length; i++) {
-                    const sourceIndex = poolAssignments[i];
-                    if (!isValidSourceIndex(sourceIndex)) continue;
-                    if (!slotDirty[i]) continue;
-                    bindSlotSourceAsync(i, sourceIndex);
-                    break;
-                }
-            }
-            const snappedIndex = clampOffset(Math.round(targetOffset));
-            const shouldQueueUpdate = snappedIndex !== lastActiveIndex || detailNeedsRefreshAfterScroll;
-            if (shouldQueueUpdate) {
-                // 实时写入缓冲：不论快慢滚动，始终保持最新目标 index
-                const immediate = lastActiveIndex === -1;
-                queueDetailRender(snappedIndex, immediate);
-            }
-            // 异步渲染 + 节流：使用 asyncRenderInternal 作为最小渲染间隔
-            if (canCommitSelectionWork()) {
-                flushQueuedDetailRender(nowMs);
+        processSlotRenderQueue(nowMs);
+        if (!hasPendingSlotRenders() && hasDirtySlots()) {
+            for (let i = 0; i < trackPool.length; i++) {
+                const sourceIndex = poolAssignments[i];
+                if (!isValidSourceIndex(sourceIndex) || !slotDirty[i]) continue;
+                bindSlotSourceAsync(i, sourceIndex);
+                break;
             }
         }
+        syncHeroSelection(clampOffset(Math.round(targetOffset)));
 
         if (timelineSlider) {
             const nextTimelineValue = offsetToSlider(offset);
@@ -1551,7 +976,6 @@
     // ================================
     function handleWheel(e) {
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-
         const deltaOffset = (e.deltaY / CONFIG.scrollUnit) * CONFIG.scrollDirection;
         const nextOffset = clampOffset(targetOffset + deltaOffset);
         if (!setWheelTargetOffset(nextOffset, { markInput: true })) return;
@@ -1561,13 +985,36 @@
         startSnapTimer();
     }
 
+    function handleKey(e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const selected = clampOffset(Math.round(targetOffset));
+        let next;
+        switch (e.key) {
+            case 'ArrowUp': next = selected - 1; break;
+            case 'ArrowDown': next = selected + 1; break;
+            case 'Home': next = 0; break;
+            case 'End': next = getMaxOffset(); break;
+            case 'Enter':
+                if (e.target === osuWheel) {
+                    heroSummary.querySelector('a')?.click();
+                    e.preventDefault();
+                }
+                return;
+            default: return;
+        }
+        e.preventDefault();
+        clearSnapTimer();
+        resetWheelStopState();
+        setForcedActiveIndex(-1);
+        setWheelTargetOffset(clampOffset(next));
+    }
+
     // ================================
     // 触屏拖动事件
     // ================================
     function handleTouchStart(e) {
         if (e.touches.length !== 1) return;
         e.stopPropagation();
-        if (e.target.closest('.track-detail')) return;
         setForcedActiveIndex(-1);
 
         isTouchDragging = true;
@@ -1626,13 +1073,13 @@
         slotRenderUnlockAt = 0;
         slotRenderCursor = 0;
         resetWheelRuntimeState();
-        detailElementsCache = null;
         container = document.querySelector('.osu-container');
         osuWheel = document.querySelector('.osu-wheel');
         heroCovers = document.querySelectorAll('.wheel-hero-cover');
+        heroSummary = container?.querySelector('.wheel-post-summary');
         const timeline = document.querySelector('.osu-timeline');
         timelineSlider = document.getElementById('osu-timeline-slider');
-        if (!container || !osuWheel || heroCovers.length !== 2) return;
+        if (!container || !osuWheel) return;
         updateWheelMetrics();
         lastTimelineValue = NaN;
 
@@ -1640,8 +1087,10 @@
 
         initTracks();
         if (!getTrackCount()) return;
-        offset = getMaxOffset();
+        osuWheel.classList.add('is-wheel-ready');
+        offset = Math.floor(getTrackCount() / 2);
         targetOffset = offset;
+        bindFilters();
 
         if (timelineSlider) {
             timelineSlider.min = '0';
@@ -1695,7 +1144,6 @@
         initTrackInteraction();
         observeTrackHeights();
         syncPoolAssignments();
-        forceTitleTruncation();
         titleResizeHandler = handleResize;
         window.addEventListener('resize', titleResizeHandler);
 
@@ -1704,13 +1152,13 @@
         osuWheel.addEventListener('touchmove', handleTouchMove, { passive: false });
         osuWheel.addEventListener('touchend', handleTouchEnd);
         osuWheel.addEventListener('touchcancel', handleTouchEnd);
+        osuWheel.addEventListener('keydown', handleKey);
 
         lastTime = null;
         animate();
         render();
     }
 
-    window.addEventListener('pageshow', onPageShow);
     if (document.documentElement?.classList.contains('page-transition-pending')) {
         document.addEventListener('page-transition-reveal', initOsuWheel, { once: true });
     } else if (document.documentElement) {
