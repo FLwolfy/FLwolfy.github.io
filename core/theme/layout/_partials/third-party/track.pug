@@ -17,7 +17,7 @@ mixin summary(post)
     .wheel-info
         h1
             a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
-        p.wheel-description(hidden=!description)= description
+        p.wheel-description= description
         .wheel-metrics
             +metrics(post)
         p.wheel-byline= [byline, category].filter(Boolean).join(' · ')

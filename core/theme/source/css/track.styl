@@ -141,6 +141,12 @@ $wheel-hero-inset = grid-units(7);
     line-height: 1.38;
   }
 
+  h1, .wheel-byline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   a {
     color: inherit;
   }
@@ -206,6 +212,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-description {
   margin: $grid-half 0 0;
+  min-block-size: unit(2 * $line-height-base, 'em');
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -572,9 +579,7 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
-.track.active .wheel-card {
-  margin-left: 0;
-
+.track.is-selected .wheel-card {
   &::before {
     content: '';
     position: absolute;
@@ -584,6 +589,10 @@ $wheel-hero-inset = grid-units(7);
     pointer-events: none;
     box-shadow: inset 0 0 0 $hairline var(--landscape-glow), inset 0 0 grid-units(1.5) var(--wheel-line);
   }
+}
+
+.track.active .wheel-card {
+  margin-left: 0;
 
   .wheel-card-arrow {
     display: grid;
@@ -608,7 +617,7 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
-.osu-wheel:focus-visible .track.active .wheel-card::before {
+.osu-wheel:focus-visible .track.is-selected .wheel-card::before {
   outline: $hairline solid var(--landscape-glow);
   outline-offset: -($grid-half);
 }
@@ -666,6 +675,10 @@ $wheel-hero-inset = grid-units(7);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .osu-container:not(.has-wheel-moved) .track-detail:not(.is-preview-visible) {
+    transform: translateX(-($space-16));
+  }
+
   .osu-container:not(.is-wheel-revealed) :is(.wheel-post-summary, .wheel-controls) {
     opacity: 0;
   }
@@ -674,18 +687,23 @@ $wheel-hero-inset = grid-units(7);
     animation: wheel-enter-top .34s ease-out both;
   }
 
-  .is-wheel-revealed .osu-wheel.is-wheel-ready {
+  .osu-container:not(.is-wheel-revealed:has(.osu-wheel.is-wheel-ready)) .wheel-scroll-surface {
+    opacity: 0;
+  }
+
+  .is-wheel-revealed .osu-wheel.is-wheel-ready,
+  .is-wheel-revealed:has(.osu-wheel.is-wheel-ready) .wheel-scroll-surface {
     animation: wheel-enter-right .38s ease-out both;
   }
 }
 
 @keyframes wheel-enter-top {
-  from { opacity: 0; transform: translateY(-100%); }
+  from { opacity: 0; transform: translateY(-($space-16)); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes wheel-enter-right {
-  from { opacity: 0; transform: translateX(100%); }
+  from { opacity: 0; transform: translateX($space-16); }
   to { opacity: 1; transform: none; }
 }
 

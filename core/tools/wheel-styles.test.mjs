@@ -37,7 +37,8 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
   assert.match(tab, /font-size: 2em;/);
-  assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*box-shadow: inset[^}]*var\(--landscape-glow\)/);
+  assert.match(css, /\.track\.is-selected \.wheel-card::before \{[^}]*box-shadow: inset[^}]*var\(--landscape-glow\)/);
+  assert.doesNotMatch(css, /\.track\.active \.wheel-card::before/);
   assert.match(tab, /border-radius: 0 16px 16px 0;/);
   for (const property of ['color', 'background-image']) {
     const declaration = new RegExp(`\\n  ${property}: ([^;]+);`);
@@ -78,6 +79,7 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
   assert.match(css, /\.osu-container \{[^}]*--wheel-bottom-inset: calc\(100% \+ 56px - 100vh \+ 24px\);/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: var\(--wheel-viewport-bottom, 0\);/);
+  assert.match(css, /\.wheel-description \{[^}]*min-block-size: 4em;[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-bottom: 0;[^}]*border-radius: 0 8px 0 0;/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;[^}]*transform: translateX\(-101%\);/);
   assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
@@ -90,6 +92,10 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
   assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--grey-0\) 24%, transparent\);/);
+  assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed:has\(\.osu-wheel\.is-wheel-ready\) \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
+  assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
+  assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
+  assert.match(css, /\.osu-container:not\(\.has-wheel-moved\) \.track-detail:not\(\.is-preview-visible\) \{[^}]*translateX\(-16px\)/);
   assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
   assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');

@@ -224,7 +224,6 @@
         title.textContent = post.title;
         const description = summary.querySelector('.wheel-description');
         description.textContent = post.description;
-        description.hidden = !post.description;
         const values = metrics(post);
         summary.querySelectorAll('.wheel-metrics > span').forEach((el, i) => {
             el.lastChild.textContent = values[i];
@@ -529,6 +528,7 @@
         slot.stats[2].textContent = symbols;
         slot.excerptText = undefined;
         slot.active = undefined;
+        slot.selected = undefined;
         slot.visual = null;
         slots.set(index, slot);
         return slot;
@@ -637,8 +637,19 @@
 
         if (wheelMoving !== lastWheelMovingState) {
             container.classList.toggle('is-wheel-moving', wheelMoving);
-            if (wheelMoving) hidePreview();
+            if (wheelMoving) {
+                container.classList.add('has-wheel-moved');
+                hidePreview();
+            }
             lastWheelMovingState = wheelMoving;
+        }
+
+        if (!wheelMoving) {
+            const post = sourceTracks[activeIndex];
+            if (post !== selectedPost) hidePreview();
+            syncHeroSelection(post);
+            syncHeroCover(post.cover);
+            showPreview(post);
         }
 
         const [first, last] = cardWindow(offset, wheelHeight, cardHeight, spacing, getTrackCount());
@@ -689,8 +700,13 @@
             }
             if (slot.active !== active) {
                 track.classList.toggle('active', active);
-                track.setAttribute('aria-selected', active);
                 slot.active = active;
+            }
+            const selected = post === selectedPost;
+            if (slot.selected !== selected) {
+                track.classList.toggle('is-selected', selected);
+                track.setAttribute('aria-selected', selected);
+                slot.selected = selected;
             }
             const zIndex = CONFIG.activeZIndex - Math.round(Math.abs(distance));
             if (visual.zIndex !== zIndex) {
@@ -702,14 +718,6 @@
                 track.style.opacity = String(opacity);
                 visual.opacity = opacity;
             }
-        }
-
-        if (!wheelMoving) {
-            const post = sourceTracks[activeIndex];
-            if (post !== selectedPost) hidePreview();
-            syncHeroSelection(post);
-            syncHeroCover(post.cover);
-            showPreview(post);
         }
 
         if (timelineSlider) {

@@ -120,3 +120,54 @@ test('the card window tracks the offset without scaling with the number of posts
   assert.equal(window.cardWindow(0, 900, 92, 84, 3000)[0], 0);
   assert.equal(window.cardWindow(2999, 900, 92, 84, 3000)[1], 2999);
 });
+
+test('reaching a card during motion does not move its selection glow until the summary commits', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  const getComputedStyle = () => ({ getPropertyValue: () => 'desktop' });
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.run = (posts, elements, summary) => {
+      sourceTracks = posts;
+      container = { classList: { toggle() {}, add() {} } };
+      osuWheel = { getAttribute() {}, setAttribute() {} };
+      wheelWidth = 580;
+      wheelHeight = 670;
+      cardHeight = 92;
+      getSlot = index => elements[index];
+      hidePreview = syncHeroCover = showPreview = () => {};
+      syncHeroSelection = post => { selectedPost = summary.current = post; };
+      return (position, target, animate) => {
+        offset = position;
+        targetOffset = target;
+        selectionScroll = animate;
+        render();
+      };
+    };
+  })();`), { window, document: {}, getComputedStyle });
+  const posts = [{ title: 'First' }, { title: 'Second' }];
+  const summary = {};
+  const elements = posts.map(() => {
+    const classes = new Set();
+    return {
+      classes,
+      track: {
+        classList: { toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name) },
+        hidden: true, style: {}, setAttribute() {}
+      },
+      excerpt: { hidden: true },
+      image: {}
+    };
+  });
+  const render = window.run(posts, elements, summary);
+  const selected = () => elements.map(element => element.classes.has('is-selected'));
+  render(0, 0, false);
+  assert.equal(summary.current, posts[0]);
+  assert.deepEqual(selected(), [true, false]);
+  render(1, 1, true);
+  assert.ok(elements[1].classes.has('active'));
+  assert.equal(summary.current, posts[0]);
+  assert.deepEqual(selected(), [true, false]);
+  render(1, 1, false);
+  assert.equal(summary.current, posts[1]);
+  assert.deepEqual(selected(), [false, true]);
+});

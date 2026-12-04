@@ -313,7 +313,7 @@ test('wheel summary places the description before stats, and the preview contain
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
-  assert.match(summary, /p\.wheel-description\(hidden=!description\)= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
+  assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
   assert.match(track, /\.track-detail\(aria-hidden="true" inert\)\n\s+\.track-info-description[^\n]*\n    form/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
