@@ -96,7 +96,11 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
   assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--grey-0\) 24%, transparent\);/);
-  assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed:has\(\.osu-wheel\.is-wheel-ready\) \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
+  assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
+  assert.match(css, /\.osu-container:not\(\.is-wheel-revealed\) \.wheel-scroll-surface \{\s*opacity: 0;/);
+  assert.match(css, /\.wheel-index-loader \{[^}]*place-items: center;/);
+  assert.match(css, /\.wheel-index-loader\[hidden\] \{\s*display: none;\s*opacity: 0;/);
+  assert.match(css, /\.wheel-index-loader \{\s*transition: opacity 0?\.18s ease-out, display 0?\.18s allow-discrete;/);
   assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
   assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
   assert.match(css, /\.is-wheel-revealed \.track-detail \{\s*animation: wheel-enter-left /);

@@ -511,6 +511,20 @@ $wheel-hero-inset = grid-units(7);
   touch-action: none;
 }
 
+.wheel-index-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--wheel-muted);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+    opacity: 0;
+  }
+}
+
 .osu-wheel.is-wheel-ready .track {
   position: absolute;
   inset: 0 0 auto auto;
@@ -711,13 +725,17 @@ $wheel-hero-inset = grid-units(7);
     animation: wheel-enter-left .34s ease-out both;
   }
 
-  .osu-container:not(.is-wheel-revealed:has(.osu-wheel.is-wheel-ready)) .wheel-scroll-surface {
+  .osu-container:not(.is-wheel-revealed) .wheel-scroll-surface {
     opacity: 0;
   }
 
   .is-wheel-revealed .osu-wheel.is-wheel-ready,
-  .is-wheel-revealed:has(.osu-wheel.is-wheel-ready) .wheel-scroll-surface {
+  .is-wheel-revealed .wheel-scroll-surface {
     animation: wheel-enter-right .38s ease-out both;
+  }
+
+  .wheel-index-loader {
+    transition: opacity .18s ease-out, display .18s allow-discrete;
   }
 }
 

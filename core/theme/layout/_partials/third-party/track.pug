@@ -60,7 +60,9 @@ mixin dropdown(id, name, options, multiple)
             +dropdown('sort', __('wheel.sort'), [['date', __('wheel.newest')], ['title', __('wheel.title')], ['time', __('wheel.reading_time')]], false)
             +dropdown('group', __('wheel.category'), allCategories.map(category => [category, category]), true)
             +dropdown('collection', __('wheel.tag'), allTags.map(tag => [tag, tag]), true)
-    .wheel-scroll-surface(aria-hidden="true")
+    .wheel-scroll-surface
+        .wheel-index-loader
+            +loadingBraid('wheel-index-braid-fade', __('loading'), 'compact')
     .osu-wheel(role="listbox" tabindex="0" aria-label=__('wheel.selection'))
         template.wheel-card-template
             .track(role="option" hidden)

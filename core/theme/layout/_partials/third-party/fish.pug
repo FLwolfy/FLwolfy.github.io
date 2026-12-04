@@ -24,13 +24,6 @@ script.
         RENDERER.init();
       }
 
-      // 非顶部隐藏
-      function checkTop() {
-        var threshold = 15 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-        fishContainer.style.display = window.scrollY > threshold ? 'none' : 'block';
-      }
-      window.addEventListener('scroll', checkTop);
-      checkTop();
     }
 
     document.addEventListener('DOMContentLoaded', function(){

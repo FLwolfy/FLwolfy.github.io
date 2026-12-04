@@ -256,6 +256,32 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
   }
 });
 
+test('fish observe the full canvas and pause only after it leaves the viewport', () => {
+  const source = readFileSync(new URL('../theme/source/js/fish.js', import.meta.url), 'utf8');
+  const canvas = {};
+  let callback, observed, frames = 0;
+  const canceled = [];
+  const renderer = runInNewContext(source + '\nRENDERER;', {
+    requestAnimationFrame: () => ++frames,
+    cancelAnimationFrame: id => canceled.push(id),
+    IntersectionObserver: class {
+      constructor(notify) { callback = notify; }
+      observe(target) { observed = target; }
+    },
+  });
+  renderer.$canvas = canvas;
+  for (const method of ['setParameters', 'reconstructMethods', 'setup', 'bindEvent']) renderer[method] = () => {};
+  renderer.init();
+  assert.equal(observed, canvas);
+  callback([{ isIntersecting: true, intersectionRatio: .001 }]);
+  assert.equal(frames, 1);
+  assert.deepEqual(canceled, []);
+  callback([{ isIntersecting: false, intersectionRatio: 0 }]);
+  assert.deepEqual(canceled, [1]);
+  callback([{ isIntersecting: true, intersectionRatio: .001 }]);
+  assert.equal(frames, 2);
+});
+
 test('host widgets are explicitly enabled through theme configuration', () => {
   const site = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
   const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
@@ -322,6 +348,7 @@ test('wheel renders a single anchor-free card template and fetches independent d
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
   assert.match(track, /data-wheel-index=url_for\('\/wheel\/index\.json\?v=' \+ _wheel_version\(\)\)/);
+  assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)\n    \.osu-wheel/);
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);

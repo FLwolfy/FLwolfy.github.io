@@ -11,8 +11,22 @@ var RENDERER = {
         this.reconstructMethods();
         this.setup();
         this.bindEvent();
-        this.elapsed = this.STEP_MS;
-        requestAnimationFrame(this.render);
+        this.setVisible(true);
+        if (typeof IntersectionObserver !== 'undefined') {
+            new IntersectionObserver(([entry]) => this.setVisible(entry.isIntersecting))
+                .observe(this.$canvas);
+        }
+    },
+
+    setVisible : function(visible){
+        if(visible && this.frameId == null){
+            this.elapsed = this.STEP_MS;
+            this.frameId = requestAnimationFrame(this.render);
+        } else if(!visible && this.frameId != null){
+            cancelAnimationFrame(this.frameId);
+            this.frameId = null;
+            this.previousFrame = undefined;
+        }
     },
 
     setParameters : function(){
@@ -177,7 +191,7 @@ var RENDERER = {
     },
 
     render : function(now){
-        requestAnimationFrame(this.render);
+        this.frameId = requestAnimationFrame(this.render);
         this.elapsed += Math.min(50, now - (this.previousFrame ?? now));
         this.previousFrame = now;
         if(this.elapsed + 1e-7 < this.STEP_MS) return;

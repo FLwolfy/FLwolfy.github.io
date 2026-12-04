@@ -871,6 +871,7 @@
         summaryTemplate = heroSummary.firstElementChild.cloneNode(true);
         cardTemplate = osuWheel.querySelector('template').content.firstElementChild;
         openPostLink = osuWheel.querySelector('.wheel-open-post');
+        const indexLoader = scrollSurface.querySelector('.wheel-index-loader');
         const activateFilters = bindFilters();
         try {
             const response = await fetch(container.dataset.wheelIndex);
@@ -883,6 +884,8 @@
         } catch {
             heroPreview.classList.add('is-preview-empty');
             return;
+        } finally {
+            indexLoader.hidden = true;
         }
         if (!getTrackCount()) {
             heroPreview.classList.add('is-preview-empty');
