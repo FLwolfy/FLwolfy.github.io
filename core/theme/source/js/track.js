@@ -4,7 +4,6 @@
     // ================================
     const CONFIG = {
         activeZIndex: 50,          // 激活条目的 z-index
-        visibleCount: 11,          // 右侧可见条目数量（奇数）
         edgeOpacity: 0.15,
         opacityFalloffPower: 1.5,
         spacing: 84,
@@ -20,7 +19,6 @@
         snapDelay: 70,             // 自动吸附延迟（ms）
         gapThreshold: 0.01,        // 位置差异阈值（小于该值时认为已到达目标位置）
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
-        asyncRenderInternal: 30,   // 触发下一个 slot 异步渲染的时间间隔（ms）
         wheelStopGap: 0.55 / 60,
         wheelStopStableMs: 120,    // 真实停止判定：持续低速时长（ms）
         sliderSyncThreshold: 0.01
@@ -29,7 +27,7 @@
     // ================================
     // 内部状态变量
     // ================================
-    let halfVisible = Math.floor(CONFIG.visibleCount / 2);
+    const opacityFalloffSlots = 5;
     let startY = 0;
     let startOffset = 0;
     let resizeObserver = null;
@@ -51,22 +49,7 @@
 
     let allTracks = [];
     let sourceTracks = [];
-    let trackPool = [];
-    let poolAssignments = [];
-    let slotUpdateTokens = [];
-    let slotPendingSourceIndex = [];
-    let slotPendingToken = [];
-    let slotRenderedSourceIndex = [];
-    let slotIsEmptyCard = [];
-    let slotHeights = [];
-    let slotDirty = [];
-    let sourceSignatures = [];
-    let slotRenderedSignature = [];
-    let poolInitialized = false;
-    let currentPoolHeadSource = 0;
     let resizeRafId = null;
-    let slotRenderCursor = 0;
-    let slotRenderUnlockAt = 0;
     let offset = 0;
     let targetOffset = 0;
     let wheelInputActive = false;
@@ -79,20 +62,14 @@
     let selectionRevision = 0;
     let coverLayer = 0;
     const coverLoads = new Map();
+    let wheelWidth = 0;
+    let wheelHeight = 0;
+    let cardHeight = 0;
+    let cardIndent = 0;
     let cachedWheelCenterY = 0;
     let lastTimelineValue = NaN;
     let lastWheelMovingState = false;
     let trackVisualStates = new WeakMap();
-
-    function getPoolSize() {
-        // Keep one lightweight buffer slot while rendering only the right-side semicircle.
-        return Math.max(2, CONFIG.visibleCount + 1);
-    }
-
-    function getLeadSlotCount() {
-        // Keep one extra logical slot at the opposite center as a hidden buffer slot.
-        return halfVisible + 1;
-    }
 
     function getTrackCount() {
         return sourceTracks.length;
@@ -123,7 +100,7 @@
     }
 
     function getTrackOpacity(distance) {
-        const progress = Math.min(Math.abs(distance) / halfVisible, 1);
+        const progress = Math.min(Math.abs(distance) / opacityFalloffSlots, 1);
         return 1 - (1 - CONFIG.edgeOpacity) * progress ** CONFIG.opacityFalloffPower;
     }
 
@@ -135,10 +112,26 @@
         const main = document.querySelector('#waves + main');
         if (main) {
             const bottom = container.getBoundingClientRect().bottom - main.getBoundingClientRect().top;
-            osuWheel.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
+            container.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
         }
+        const controls = container.querySelector('.wheel-controls');
+        if (isPortraitMode()) {
+            const top = controls.getBoundingClientRect().bottom - container.getBoundingClientRect().top;
+            container.style.setProperty('--wheel-mobile-top', top + 'px');
+        }
+        const style = getComputedStyle(osuWheel);
+        ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
+        cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
+        cardIndent = parseFloat(style.getPropertyValue('--wheel-card-indent')) / 100;
         const selectionHeight = container.clientHeight - osuWheel.offsetTop;
         cachedWheelCenterY = selectionHeight * (isPortraitMode() ? .48 : .4);
+    }
+
+    function cardIntersectsViewport({ x, y, scale }, width, height, cardHeight, indent) {
+        const halfHeight = cardHeight * scale / 2;
+        const center = y + cardHeight / 2;
+        const left = width + x - width * (1 - indent) * scale;
+        return center + halfHeight > 0 && center - halfHeight < height && left < width && width + x > 0;
     }
 
     function handleResize() {
@@ -152,11 +145,6 @@
     function getTransformFollowFactor(deltaSec) {
         if (!deltaSec || deltaSec <= 0) return 1;
         return 1 - Math.pow(0.001, Math.min(1, deltaSec / (CONFIG.transformFollowMs / 1000)));
-    }
-
-    function resetTrackVisualState(track) {
-        if (!track) return;
-        track.dataset.visualReset = '1';
     }
 
     function setForcedActiveIndex(index) {
@@ -202,15 +190,14 @@
     function captureTrackData(track) {
         return {
             cover: track.dataset.cover || '',
-            link: track.dataset.link || '#',
+            element: track,
+            link: track.querySelector('.wheel-card-title'),
             title: track.dataset.title,
             author: track.dataset.author,
             minutes: Number(track.dataset.minutes),
             date: track.dataset.date,
             groups: JSON.parse(track.dataset.groups),
             tags: JSON.parse(track.dataset.tags),
-            height: track.offsetHeight || track.getBoundingClientRect().height || 0,
-            html: track.querySelector('.track-content').outerHTML,
             summary: track.querySelector('.wheel-post-template').content
         };
     }
@@ -257,16 +244,75 @@
         }
     }
 
-    function filterTracks(tracks, { query, group, tag, sort }) {
+    function filterTracks(tracks, { query, groups, tags, sort }) {
         const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         return tracks.filter(post => {
             const searchable = [post.title, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
             return terms.every(term => searchable.includes(term)) &&
-                (!group || post.groups.includes(group)) && (!tag || post.tags.includes(tag));
+                (!groups.length || groups.some(group => post.groups.includes(group))) &&
+                (!tags.length || tags.some(tag => post.tags.includes(tag)));
         }).sort((a, b) => {
             if (sort === 'title') return a.title.localeCompare(b.title);
             if (sort === 'time') return a.minutes - b.minutes;
             return b.date.localeCompare(a.date);
+        });
+    }
+
+    function bindDropdowns(form, applyFilters) {
+        let expanded;
+        function close(restoreFocus = false) {
+            if (!expanded) return;
+            const { trigger, menu } = expanded;
+            expanded = null;
+            menu.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) trigger.focus();
+        }
+        for (const dropdown of form.querySelectorAll('.wheel-dropdown')) {
+            const trigger = dropdown.querySelector('.wheel-dropdown-trigger');
+            const value = dropdown.querySelector('.wheel-dropdown-value');
+            const menu = dropdown.querySelector('.wheel-dropdown-menu');
+            const multiple = dropdown.dataset.multiple === 'true';
+            function open() {
+                close();
+                expanded = { dropdown, trigger, menu };
+                menu.hidden = false;
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+            function updateSummary() {
+                const checked = menu.querySelectorAll('input:checked');
+                value.textContent = checked.length === 0 ? 'All' :
+                    checked.length === 1 ? checked[0].nextElementSibling.textContent :
+                    checked.length + ' selected';
+            }
+            trigger.addEventListener('click', () => {
+                if (expanded?.trigger === trigger) close();
+                else open();
+            });
+            trigger.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowDown') return;
+                event.preventDefault();
+                if (expanded?.trigger !== trigger) open();
+                (menu.querySelector('input:checked') || menu.querySelector('input'))?.focus();
+            });
+            menu.addEventListener('input', updateSummary);
+            menu.addEventListener('click', event => {
+                if (event.target.matches('.wheel-dropdown-clear')) {
+                    for (const input of menu.querySelectorAll('input:checked')) input.checked = false;
+                    updateSummary();
+                    applyFilters();
+                } else if (!multiple && event.target.matches('input')) {
+                    close(true);
+                }
+            });
+        }
+        document.addEventListener('pointerdown', event => {
+            if (expanded && !expanded.dropdown.contains(event.target)) close();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !expanded) return;
+            event.preventDefault();
+            close(true);
         });
     }
 
@@ -275,13 +321,14 @@
         const control = id => form.querySelector('#wheel-' + id);
         const empty = container.querySelector('.wheel-empty');
         const timeline = timelineSlider.closest('.osu-timeline');
+        const selectedValues = name => Array.from(form.querySelectorAll(`input[name="${name}"]:checked`), input => input.value);
         function applyFilters() {
             const current = sourceTracks[clampOffset(Math.round(targetOffset))];
             sourceTracks = filterTracks(allTracks, {
                 query: control('search').value,
-                group: control('group').value,
-                tag: control('collection').value,
-                sort: control('sort').value
+                groups: selectedValues('group'),
+                tags: selectedValues('collection'),
+                sort: selectedValues('sort')[0]
             });
             control('matches').value = sourceTracks.length + ' matches';
             empty.hidden = Boolean(sourceTracks.length);
@@ -293,15 +340,22 @@
             const same = sourceTracks.indexOf(current);
             offset = targetOffset = same >= 0 ? same : Math.floor(sourceTracks.length / 2);
             selectedIndex = -2;
-            sourceSignatures = sourceTracks.map(buildTrackSignature);
-            poolInitialized = false;
+            const matching = new Set(sourceTracks);
+            for (const post of allTracks) {
+                if (!matching.has(post)) {
+                    post.element.hidden = true;
+                    post.element.classList.remove('active');
+                }
+            }
+            indexTracks();
+            trackVisualStates = new WeakMap();
             lastTimelineValue = NaN;
             if (sourceTracks.length) render();
             else {
-                for (const slot of trackPool) slot.style.display = 'none';
                 syncHeroSelection(-1);
             }
         }
+        bindDropdowns(form, applyFilters);
         form.addEventListener('input', applyFilters);
         form.addEventListener('submit', event => {
             event.preventDefault();
@@ -309,233 +363,17 @@
         });
     }
 
-    function buildTrackSignature(trackData) {
-        if (!trackData) return '';
-        return [
-            trackData.link || '',
-            trackData.html || ''
-        ].join('\u0001');
+    function initTracks() {
+        allTracks = sourceTracks = Array.from(osuWheel.querySelectorAll('.track'), captureTrackData);
+        indexTracks();
     }
 
-    function clearDataset(el) {
-        Object.keys(el.dataset).forEach((key) => {
-            delete el.dataset[key];
+    function indexTracks() {
+        sourceTracks.forEach(({ element }, index) => {
+            element.dataset.trackIndex = String(index);
         });
     }
 
-    function applyTrackDataToSlot(slot, trackData, sourceIndex, slotIndex = -1) {
-        clearDataset(slot);
-        slot.innerHTML = trackData.html;
-        slot.dataset.trackIndex = String(sourceIndex);
-        slot.dataset.height = String(trackData.height || 0);
-        slot.dataset.emptyCard = '0';
-        if (slotIndex >= 0) {
-            slotRenderedSourceIndex[slotIndex] = sourceIndex;
-            slotIsEmptyCard[slotIndex] = false;
-            slotHeights[slotIndex] = Number(trackData.height || 0);
-            slotRenderedSignature[slotIndex] = sourceSignatures[sourceIndex] || '';
-            slotDirty[slotIndex] = false;
-        }
-    }
-
-    function applyEmptySlot(slot, slotIndex = -1) {
-        clearDataset(slot);
-        slot.innerHTML = '';
-        slot.dataset.trackIndex = '-1';
-        slot.dataset.height = '0';
-        if (slotIndex >= 0) {
-            slotRenderedSourceIndex[slotIndex] = -1;
-            slotIsEmptyCard[slotIndex] = false;
-            slotHeights[slotIndex] = 0;
-            slotRenderedSignature[slotIndex] = '';
-            slotDirty[slotIndex] = false;
-        }
-    }
-
-    function clearSlotPending(slotIndex) {
-        slotPendingSourceIndex[slotIndex] = null;
-        slotPendingToken[slotIndex] = 0;
-    }
-
-    function isSlotInRefreshZone(slotIndex) {
-        // One fixed hidden buffer slot only.
-        return slotIndex === 0;
-    }
-
-    function cancelSlotRenderQueue() {
-        // Queue is driven directly from render(); keep only state reset here.
-        slotRenderUnlockAt = 0;
-        slotRenderCursor = 0;
-    }
-
-    function bindSlotSourceAsync(slotIndex, sourceIndex) {
-        const slot = trackPool[slotIndex];
-        if (!slot) return;
-
-        const token = (slotUpdateTokens[slotIndex] || 0) + 1;
-        slotUpdateTokens[slotIndex] = token;
-        slotPendingSourceIndex[slotIndex] = sourceIndex;
-        slotPendingToken[slotIndex] = token;
-        poolAssignments[slotIndex] = sourceIndex;
-        slotDirty[slotIndex] = true;
-
-        if (!isValidSourceIndex(sourceIndex)) {
-            applyEmptySlot(slot, slotIndex);
-            slot.classList.remove('is-content-hidden');
-            slotDirty[slotIndex] = false;
-        }
-    }
-
-    function bindSlotSourceSync(slotIndex, sourceIndex) {
-        const slot = trackPool[slotIndex];
-        if (!slot) return;
-
-        clearSlotPending(slotIndex);
-        poolAssignments[slotIndex] = sourceIndex;
-        slotUpdateTokens[slotIndex] = (slotUpdateTokens[slotIndex] || 0) + 1;
-
-        if (isValidSourceIndex(sourceIndex)) {
-            applyTrackDataToSlot(slot, sourceTracks[sourceIndex], sourceIndex, slotIndex);
-            slot.classList.remove('is-content-hidden');
-        } else {
-            applyEmptySlot(slot, slotIndex);
-            slot.classList.remove('is-content-hidden');
-        }
-        // 首屏同步渲染不做淡入，直接完整显示
-    }
-
-    const hasPendingSlotRenders = () => slotPendingSourceIndex.some((idx) => idx !== null);
-    const hasDirtySlots = () => slotDirty.some(Boolean);
-
-    function processOneSlotRender(slotIndex) {
-        const sourceIndex = slotPendingSourceIndex[slotIndex];
-        if (sourceIndex === null || sourceIndex === undefined) return;
-        const token = slotPendingToken[slotIndex] || 0;
-        if (token <= 0) return;
-
-        const slot = trackPool[slotIndex];
-        if (!slot) return;
-
-        // 只按“应该渲染的文章 index”判定是否需要渲染。
-        const expectedIndex = poolAssignments[slotIndex];
-        const renderedIndex = slotRenderedSourceIndex[slotIndex] ?? -1;
-        const isEmptyCard = Boolean(slotIsEmptyCard[slotIndex]);
-        const isDirty = Boolean(slotDirty[slotIndex]);
-
-        // 若 pending 已过期（不是当前应该渲染的 index），直接丢弃，等待新任务。
-        if (sourceIndex !== expectedIndex) {
-            slot.classList.remove('is-content-hidden');
-            clearSlotPending(slotIndex);
-            return;
-        }
-
-        // 仅保留该 slot 最新一次 async 请求结果
-        if (token !== slotUpdateTokens[slotIndex]) {
-            slot.classList.remove('is-content-hidden');
-            clearSlotPending(slotIndex);
-            return;
-        }
-
-        if (!isDirty) {
-            slot.classList.remove('is-content-hidden');
-            clearSlotPending(slotIndex);
-            return;
-        }
-
-        // 已经是正确 index 且不是空卡，直接跳过，不重复渲染。
-        if (renderedIndex === expectedIndex && !isEmptyCard) {
-            const nextSignature = sourceSignatures[sourceIndex] || '';
-            const currentSignature = slotRenderedSignature[slotIndex] || '';
-            if (nextSignature === currentSignature) {
-                slotDirty[slotIndex] = false;
-                slot.classList.remove('is-content-hidden');
-                clearSlotPending(slotIndex);
-                return;
-            }
-        }
-
-        if (isValidSourceIndex(sourceIndex)) {
-            applyTrackDataToSlot(slot, sourceTracks[sourceIndex], sourceIndex, slotIndex);
-            // Synchronous reveal guarantees convergence (no stale rAF reveal loss).
-            slot.classList.remove('is-content-hidden');
-        } else {
-            applyEmptySlot(slot, slotIndex);
-            slot.classList.remove('is-content-hidden');
-        }
-        clearSlotPending(slotIndex);
-    }
-
-    function processSlotRenderQueue(timestamp) {
-        if (!trackPool.length || !getTrackCount()) return;
-
-        // 当前内容淡入尚未结束，延后处理下一个 slot，避免抢 wheel 动画帧。
-        if (timestamp < slotRenderUnlockAt) return;
-
-        const count = trackPool.length;
-        let picked = -1;
-        for (let step = 0; step < count; step++) {
-            const idx = (slotRenderCursor + step) % count;
-            if (slotPendingSourceIndex[idx] !== null && slotPendingSourceIndex[idx] !== undefined) {
-                picked = idx;
-                break;
-            }
-        }
-
-        if (picked >= 0) {
-            processOneSlotRender(picked);
-            slotRenderCursor = (picked + 1) % count;
-            slotRenderUnlockAt = timestamp + Math.max(1, CONFIG.asyncRenderInternal);
-        }
-
-    }
-
-    // ================================
-    // 初始化 track 池
-    // ================================
-    function initTracks() {
-        const rawTracks = Array.from(osuWheel.querySelectorAll('.track'));
-
-        allTracks = sourceTracks = rawTracks.map(captureTrackData);
-        sourceSignatures = sourceTracks.map(buildTrackSignature);
-
-        const poolSize = getPoolSize();
-        trackPool = [];
-        trackVisualStates = new WeakMap();
-        poolAssignments = new Array(poolSize).fill(-1);
-        slotUpdateTokens = new Array(poolSize).fill(0);
-        slotPendingSourceIndex = new Array(poolSize).fill(null);
-        slotPendingToken = new Array(poolSize).fill(0);
-        slotRenderedSourceIndex = new Array(poolSize).fill(-1);
-        slotIsEmptyCard = new Array(poolSize).fill(false);
-        slotHeights = new Array(poolSize).fill(0);
-        slotDirty = new Array(poolSize).fill(false);
-        slotRenderedSignature = new Array(poolSize).fill('');
-        poolInitialized = false;
-        slotRenderCursor = 0;
-        slotRenderUnlockAt = 0;
-        currentPoolHeadSource = -getLeadSlotCount();
-        cancelSlotRenderQueue();
-
-        osuWheel.innerHTML = '';
-
-        for (let i = 0; i < poolSize; i++) {
-            const slot = document.createElement('div');
-            slot.className = 'track';
-            slot.dataset.slotIndex = String(i);
-            slot.style.position = 'absolute';
-            slot.style.right = '0';
-            slot.style.top = '0';
-            slot.style.transformOrigin = 'right center';
-            slot.style.willChange = 'transform, opacity';
-            resetTrackVisualState(slot);
-            trackPool.push(slot);
-            osuWheel.appendChild(slot);
-        }
-    }
-
-    // ================================
-    // track 点击 / 触摸激活
-    // ================================
     function isNavigableAnchorTarget(target) {
         if (!(target instanceof Element)) return false;
         const anchor = target.closest('a');
@@ -545,15 +383,11 @@
     }
 
     function initTrackInteraction() {
-        trackPool.forEach((track) => {
+        allTracks.forEach(({ element: track }) => {
             let touchMoved = false;
             const activate = (event) => {
                 if (event && isNavigableAnchorTarget(event.target)) return;
-                const slotIndex = trackPool.indexOf(track);
-                const idx = Number(track.dataset.trackIndex || '-1');
-                // Prefer cached rendered index if available to avoid dataset parse.
-                const cachedIdx = slotIndex >= 0 ? slotRenderedSourceIndex[slotIndex] : -1;
-                const resolvedIdx = Number.isInteger(cachedIdx) && cachedIdx >= 0 ? cachedIdx : idx;
+                const resolvedIdx = Number(track.dataset.trackIndex);
                 if (isValidSourceIndex(resolvedIdx)) {
                     setForcedActiveIndex(resolvedIdx);
                     setWheelTargetOffset(resolvedIdx);
@@ -577,25 +411,12 @@
         });
     }
 
-    // ================================
-    // 监听 track 高度变化
-    // ================================
-    function observeTrackHeights() {
+    function observeWheelGeometry() {
+        resizeObserver = new ResizeObserver(handleResize);
         const waves = document.getElementById('waves');
-        resizeObserver = new ResizeObserver(entries => {
-            for (const entry of entries) {
-                if (entry.target === waves) {
-                    handleResize();
-                    continue;
-                }
-                const h = entry.target.offsetHeight;
-                entry.target.dataset.height = h;
-                const idx = trackPool.indexOf(entry.target);
-                if (idx >= 0) slotHeights[idx] = h;
-            }
-        });
         if (waves) resizeObserver.observe(waves);
-        trackPool.forEach(track => resizeObserver.observe(track));
+        resizeObserver.observe(osuWheel);
+        resizeObserver.observe(container.querySelector('.wheel-controls'));
     }
 
     // ================================
@@ -682,8 +503,8 @@
 
         timeline.addEventListener('touchmove', (e) => {
             e.stopPropagation();
-            if (!isTimelineTouchDragging || !isPortraitMode() || e.touches.length !== 1 || !getTrackCount()) return;
             e.preventDefault();
+            if (!isTimelineTouchDragging || !isPortraitMode() || e.touches.length !== 1 || !getTrackCount()) return;
             const deltaY = e.touches[0].clientY - timelineTouchStartY;
             const touchDirection = CONFIG.touchDirection;
             const nextOffset = clampOffset(startOffset + deltaY * CONFIG.touchMoveFactor * touchDirection);
@@ -708,244 +529,78 @@
     }
 
     // ================================
-    // 更新轮盘可见条目
-    // ================================
-    function syncPoolAssignments() {
-        if (!trackPool.length) return;
-
-        const base = Math.floor(offset);
-        const desiredHead = base - getLeadSlotCount();
-
-        if (!poolInitialized) {
-            currentPoolHeadSource = desiredHead;
-            for (let i = 0; i < trackPool.length; i++) {
-                bindSlotSourceSync(i, currentPoolHeadSource + i);
-            }
-            poolInitialized = true;
-            return;
-        }
-        if (currentPoolHeadSource === desiredHead) return;
-
-        while (currentPoolHeadSource < desiredHead) {
-            // 向前滚动时，复用左侧最底部离场槽位（index 0）到末尾
-            const firstTrack = trackPool.shift();
-            const firstAssign = poolAssignments.shift();
-            const firstToken = slotUpdateTokens.shift();
-            const firstPendingSource = slotPendingSourceIndex.shift();
-            const firstPendingToken = slotPendingToken.shift();
-            const firstRenderedSource = slotRenderedSourceIndex.shift();
-            const firstEmptyCard = slotIsEmptyCard.shift();
-            const firstHeight = slotHeights.shift();
-            const firstDirty = slotDirty.shift();
-            const firstRenderedSig = slotRenderedSignature.shift();
-            if (!firstTrack || firstAssign === undefined || firstToken === undefined) break;
-
-            trackPool.push(firstTrack);
-            poolAssignments.push(firstAssign);
-            slotUpdateTokens.push(firstToken);
-            slotPendingSourceIndex.push(firstPendingSource);
-            slotPendingToken.push(firstPendingToken);
-            slotRenderedSourceIndex.push(firstRenderedSource);
-            slotIsEmptyCard.push(firstEmptyCard);
-            slotHeights.push(firstHeight);
-            slotDirty.push(firstDirty);
-            slotRenderedSignature.push(firstRenderedSig);
-            resetTrackVisualState(firstTrack);
-
-            currentPoolHeadSource += 1;
-            const tailIndex = trackPool.length - 1;
-            poolAssignments[tailIndex] = currentPoolHeadSource + tailIndex;
-            slotUpdateTokens[tailIndex] = (slotUpdateTokens[tailIndex] || 0) + 1;
-            slotDirty[tailIndex] = true;
-            clearSlotPending(tailIndex);
-        }
-
-        while (currentPoolHeadSource > desiredHead) {
-            const lastTrack = trackPool.pop();
-            const lastAssign = poolAssignments.pop();
-            const lastToken = slotUpdateTokens.pop();
-            const lastPendingSource = slotPendingSourceIndex.pop();
-            const lastPendingToken = slotPendingToken.pop();
-            const lastRenderedSource = slotRenderedSourceIndex.pop();
-            const lastEmptyCard = slotIsEmptyCard.pop();
-            const lastHeight = slotHeights.pop();
-            const lastDirty = slotDirty.pop();
-            const lastRenderedSig = slotRenderedSignature.pop();
-            if (!lastTrack || lastAssign === undefined || lastToken === undefined) break;
-
-            trackPool.unshift(lastTrack);
-            poolAssignments.unshift(lastAssign);
-            slotUpdateTokens.unshift(lastToken);
-            slotPendingSourceIndex.unshift(lastPendingSource);
-            slotPendingToken.unshift(lastPendingToken);
-            slotRenderedSourceIndex.unshift(lastRenderedSource);
-            slotIsEmptyCard.unshift(lastEmptyCard);
-            slotHeights.unshift(lastHeight);
-            slotDirty.unshift(lastDirty);
-            slotRenderedSignature.unshift(lastRenderedSig);
-            resetTrackVisualState(lastTrack);
-
-            currentPoolHeadSource -= 1;
-            poolAssignments[0] = currentPoolHeadSource;
-            slotUpdateTokens[0] = (slotUpdateTokens[0] || 0) + 1;
-            slotDirty[0] = true;
-            clearSlotPending(0);
-        }
-    }
-
-    // ================================
     // 渲染函数
     // ================================
     function render(deltaSec = 0) {
-        if (!getTrackCount() || !trackPool.length) return;
+        if (!getTrackCount()) return;
 
         const frameNow = performance.now();
-        const centerY = cachedWheelCenterY || osuWheel.clientHeight / 2;
-        const computedActiveIndex = clampOffset(Math.round(offset));
-        const activeIndex = isValidSourceIndex(forcedActiveIndex) ? forcedActiveIndex : computedActiveIndex;
+        const activeIndex = isValidSourceIndex(forcedActiveIndex) ? forcedActiveIndex : clampOffset(Math.round(offset));
         const shouldSnapSelectionVisual = frameNow < forceSelectionVisualUntil;
-        const frac = offset - Math.floor(offset);
         const portrait = isPortraitMode();
         const spacing = portrait ? CONFIG.mobileSpacing : CONFIG.spacing;
         const stagger = portrait ? CONFIG.mobileStagger : CONFIG.stagger;
         const wheelMoving = isWheelMoving();
         const followFactor = getTransformFollowFactor(deltaSec);
-        const visualHighlightIndex = activeIndex;
 
         if (wheelMoving !== lastWheelMovingState) {
-            container?.classList.toggle('is-wheel-moving', wheelMoving);
+            container.classList.toggle('is-wheel-moving', wheelMoving);
             lastWheelMovingState = wheelMoving;
         }
 
-        syncPoolAssignments();
-
-        for (let i = 0; i < trackPool.length; i++) {
-            const track = trackPool[i];
-            const sourceIndex = poolAssignments[i];
-            const sourceDiff = sourceIndex - offset;
-
-            const logicalSlot = (i - frac) - getLeadSlotCount();
-            const trackHeight = slotHeights[i] || 0;
-
-            const x = Math.abs(logicalSlot) * stagger;
-            const y = centerY - trackHeight / 2 + logicalSlot * spacing;
-
-            const isValidSource = isValidSourceIndex(sourceIndex);
-            const isSelected = isValidSource && sourceIndex === activeIndex;
-            const isHighlighted = isValidSource && sourceIndex === visualHighlightIndex;
-            const scale = isSelected ? 1 : .97;
-            const shouldRefreshHere = isSlotInRefreshZone(i);
-            // One hidden buffer slot (opposite center) + visibleCount visible slots.
-            const isBufferSlot = shouldRefreshHere;
-            const isInVisibleRange = logicalSlot >= -halfVisible && logicalSlot <= halfVisible;
-            const shouldRender = isValidSource && !isBufferSlot && isInVisibleRange;
-
-            if (shouldRender) {
-                const renderedIndex = slotRenderedSourceIndex[i] ?? -1;
-                const isEmptyCard = Boolean(slotIsEmptyCard[i]);
-                const hasPendingSameSource = slotPendingSourceIndex[i] === sourceIndex;
-                const signatureChanged = (slotRenderedSignature[i] || '') !== (sourceSignatures[sourceIndex] || '');
-                if (renderedIndex !== sourceIndex || isEmptyCard || signatureChanged) {
-                    slotDirty[i] = true;
-                }
-                if (slotDirty[i]) {
-                    track.classList.add('is-content-hidden');
-                }
-                if (slotDirty[i] && shouldRefreshHere && !hasPendingSameSource) {
-                    bindSlotSourceAsync(i, sourceIndex);
-                }
-                // Keep feeding dirty queue even while wheel is moving.
-                if (slotDirty[i] && !hasPendingSameSource) {
-                    bindSlotSourceAsync(i, sourceIndex);
-                }
-            }
-
-            if (isBufferSlot) {
-                if (track.style.display !== 'none') track.style.display = 'none';
-                track.style.visibility = 'hidden';
-                track.style.pointerEvents = 'none';
-                continue;
-            }
-
-            const nextVisibility = shouldRender ? 'visible' : 'hidden';
-            const nextPointerEvents = shouldRender ? 'auto' : 'none';
-            const nextDisplay = shouldRender ? '' : 'none';
-
+        sourceTracks.forEach(({ element: track, link }, index) => {
+            const distance = index - offset;
+            const x = Math.abs(distance) * stagger;
+            const y = cachedWheelCenterY - cardHeight / 2 + distance * spacing;
+            const active = index === activeIndex;
+            const scale = active ? 1 : .97;
             let visual = trackVisualStates.get(track);
-            if (!visual || track.dataset.visualReset === '1' || !shouldRender || shouldSnapSelectionVisual) {
+            if (!visual) {
                 visual = { x, y, scale };
                 trackVisualStates.set(track, visual);
-                delete track.dataset.visualReset;
+            } else if (shouldSnapSelectionVisual) {
+                Object.assign(visual, { x, y, scale });
             } else {
                 visual.x += (x - visual.x) * followFactor;
                 visual.y += (y - visual.y) * followFactor;
                 visual.scale += (scale - visual.scale) * followFactor;
             }
 
-            if (visual.visibility !== nextVisibility) {
-                track.style.visibility = nextVisibility;
-                visual.visibility = nextVisibility;
-            }
-            if (visual.pointerEvents !== nextPointerEvents) {
-                track.style.pointerEvents = nextPointerEvents;
-                visual.pointerEvents = nextPointerEvents;
-            }
-            if (track.style.display !== nextDisplay) {
-                track.style.display = nextDisplay;
+            const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, active ? 0 : cardIndent);
+            if (track.hidden === visible) track.hidden = !visible;
+            if (!visible) {
+                if (visual.active) {
+                    track.classList.remove('active');
+                    visual.active = undefined;
+                }
+                return;
             }
 
-            const transformChanged =
-                visual.appliedX !== visual.x ||
-                visual.appliedY !== visual.y ||
-                visual.appliedScale !== visual.scale;
-            if (transformChanged) {
-                const transformValue = `translate3d(${visual.x}px, ${visual.y}px, 0px) scale(${visual.scale})`;
-                track.style.transform = transformValue;
+            if (visual.appliedX !== visual.x || visual.appliedY !== visual.y || visual.appliedScale !== visual.scale) {
+                track.style.transform = `translate3d(${visual.x}px, ${visual.y}px, 0) scale(${visual.scale})`;
                 visual.appliedX = visual.x;
                 visual.appliedY = visual.y;
                 visual.appliedScale = visual.scale;
             }
-            if (visual.isHighlighted !== isHighlighted) {
-                track.classList.toggle('active', isHighlighted);
-                visual.isHighlighted = isHighlighted;
+            if (visual.active !== active) {
+                track.classList.toggle('active', active);
+                link.tabIndex = active ? 0 : -1;
+                visual.active = active;
             }
-            const tabIndex = shouldRender && isHighlighted && slotRenderedSourceIndex[i] === sourceIndex ? 0 : -1;
-            if (visual.tabIndex !== tabIndex || visual.renderedIndex !== slotRenderedSourceIndex[i]) {
-                const link = track.querySelector('a');
-                if (link) link.tabIndex = tabIndex;
-                visual.tabIndex = tabIndex;
-                visual.renderedIndex = slotRenderedSourceIndex[i];
+            const zIndex = CONFIG.activeZIndex - Math.round(Math.abs(distance));
+            if (visual.zIndex !== zIndex) {
+                track.style.zIndex = String(zIndex);
+                visual.zIndex = zIndex;
             }
-
-            const nextZIndex = CONFIG.activeZIndex - Math.round(Math.abs(sourceDiff));
-            if (visual.zIndex !== nextZIndex) {
-                track.style.zIndex = String(nextZIndex);
-                visual.zIndex = nextZIndex;
-            }
-            const opacity = .84 + .16 * getTrackOpacity(logicalSlot);
+            const opacity = .84 + .16 * getTrackOpacity(distance);
             if (visual.opacity !== opacity) {
                 track.style.opacity = String(opacity);
                 visual.opacity = opacity;
             }
+        });
 
-            // 兜底：只要可见且真实内容已写入，不允许残留 hidden
-            if (shouldRender && !slotIsEmptyCard[i] && !slotDirty[i] && slotPendingSourceIndex[i] === null) {
-                track.classList.remove('is-content-hidden');
-            }
-        }
-
-        const nowMs = frameNow;
         if (isValidSourceIndex(forcedActiveIndex) && Math.abs(offset - targetOffset) <= CONFIG.gapThreshold) {
             setForcedActiveIndex(-1);
-        }
-        processSlotRenderQueue(nowMs);
-        if (!hasPendingSlotRenders() && hasDirtySlots()) {
-            for (let i = 0; i < trackPool.length; i++) {
-                const sourceIndex = poolAssignments[i];
-                if (!isValidSourceIndex(sourceIndex) || !slotDirty[i]) continue;
-                bindSlotSourceAsync(i, sourceIndex);
-                break;
-            }
         }
         syncHeroSelection(clampOffset(Math.round(targetOffset)));
 
@@ -962,12 +617,12 @@
     // 鼠标滚轮事件（统一 scrollUnit）
     // ================================
     function handleWheel(e) {
+        e.preventDefault();
+        e.stopPropagation();
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         const deltaOffset = (e.deltaY / CONFIG.scrollUnit) * CONFIG.scrollDirection;
         const nextOffset = clampOffset(targetOffset + deltaOffset);
         if (!setWheelTargetOffset(nextOffset, { markInput: true })) return;
-        e.preventDefault();
-        e.stopPropagation();
         setForcedActiveIndex(-1);
         startSnapTimer();
     }
@@ -983,7 +638,7 @@
             case 'End': next = getMaxOffset(); break;
             case 'Enter':
                 if (e.target === osuWheel) {
-                    heroSummary.querySelector('a')?.click();
+                    sourceTracks[selected]?.link.click();
                     e.preventDefault();
                 }
                 return;
@@ -1012,10 +667,9 @@
     }
 
     function handleTouchMove(e) {
-        if (e.touches.length !== 1) return;
         e.preventDefault();
         e.stopPropagation();
-        if (!isTouchDragging) return;
+        if (!isTouchDragging || e.touches.length !== 1) return;
 
         const deltaY = e.touches[0].clientY - startY;
         const touchDirection = CONFIG.touchDirection;
@@ -1056,9 +710,6 @@
     // ================================
     function initOsuWheel() {
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
-        cancelSlotRenderQueue();
-        slotRenderUnlockAt = 0;
-        slotRenderCursor = 0;
         resetWheelRuntimeState();
         container = document.querySelector('.osu-container');
         osuWheel = document.querySelector('.osu-wheel');
@@ -1129,8 +780,7 @@
         }
 
         initTrackInteraction();
-        observeTrackHeights();
-        syncPoolAssignments();
+        observeWheelGeometry();
         titleResizeHandler = handleResize;
         window.addEventListener('resize', titleResizeHandler);
 

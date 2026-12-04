@@ -295,9 +295,11 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
   const track = theme('layout/_partials/third-party/track.pug');
-  for (const selector of ['.wheel-post-summary', '.wheel-controls', '#wheel-search', '#wheel-sort', '#wheel-group', '#wheel-collection', '.wheel-card-meta', 'i.ic.i-clock', 'i.ic.i-calendar', 'i.ic.i-pen']) {
+  for (const selector of ['.wheel-post-summary', '.wheel-controls', '#wheel-search', "+dropdown('sort'", "+dropdown('group'", "+dropdown('collection'", '.wheel-card-meta', 'i.ic.i-clock', 'i.ic.i-calendar', 'i.ic.i-pen']) {
     assert.ok(track.includes(selector), selector);
   }
+  assert.match(track, /input\(type=multiple \? 'checkbox' : 'radio'/);
+  assert.doesNotMatch(track, /select#wheel-/);
   assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 

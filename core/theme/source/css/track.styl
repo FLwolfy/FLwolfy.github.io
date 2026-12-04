@@ -74,6 +74,9 @@ $wheel-hero-inset = grid-units(7);
   text-shadow: none;
   pointer-events: none;
   --wheel-card-height: grid-units(11.5);
+  --wheel-card-indent: 15%;
+  --wheel-viewport-top: grid-units(10);
+  --wheel-timeline-inset: grid-units(2);
   --wheel-surface: var(--grey-1);
   --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
   --wheel-line: var(--color-purple);
@@ -90,18 +93,31 @@ $wheel-hero-inset = grid-units(7);
 .wheel-post-summary, .wheel-controls {
   position: absolute;
   top: -($wheel-hero-inset);
+}
+
+.wheel-post-summary::before, .wheel-panel-backdrop::before {
+  content: '';
+  position: absolute;
   border-radius: $space-8;
   background: var(--wheel-preview);
   backdrop-filter: blur(grid-units(2));
+  transform: skewX(-11deg);
+  pointer-events: none;
 }
 
 .wheel-post-summary {
   left: 0;
   width: 50%;
-  padding: ($wheel-hero-inset + grid-units(2)) 9% grid-units(2) grid-units(2.5);
+  padding: ($wheel-hero-inset + grid-units(2)) 7% grid-units(2) grid-units(2.5);
   z-index: 2;
-  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  overflow: hidden;
   pointer-events: auto;
+
+  &::before {
+    inset: 0 0 0 -100%;
+    transform-origin: top right;
+    z-index: -1;
+  }
 
   h1 {
     margin: 0;
@@ -147,13 +163,12 @@ $wheel-hero-inset = grid-units(7);
 .wheel-controls {
   right: 0;
   width: 43%;
-  padding: ($wheel-hero-inset + $grid-half) $space-8 $space-8 3%;
+  padding: ($wheel-hero-inset + $grid-half) $space-8 $space-8 $space-8;
   z-index: 3;
   display: grid;
   gap: $grid-half;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 6% 100%);
 
-  :is(input, select, button) {
+  :is(input, button) {
     border: 0;
     border-radius: $space-8;
     color: inherit;
@@ -162,8 +177,21 @@ $wheel-hero-inset = grid-units(7);
     line-height: 1.15;
   }
 
-  :is(button, select) {
+  button {
     cursor: pointer;
+  }
+}
+
+.wheel-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  left: -(grid-units(6));
+  overflow: hidden;
+  z-index: -1;
+
+  &::before {
+    inset: 0 -100% 0 grid-units(6);
+    transform-origin: top left;
   }
 }
 
@@ -176,7 +204,7 @@ $wheel-hero-inset = grid-units(7);
   gap: $grid-half;
 }
 
-.wheel-search-row, .wheel-dropdown-row label {
+.wheel-search-row, .wheel-dropdown-trigger, .wheel-dropdown-menu {
   background: var(--wheel-surface);
   border-radius: $space-8;
 }
@@ -210,28 +238,110 @@ $wheel-hero-inset = grid-units(7);
   width: grid-units(5);
 }
 
-.wheel-dropdown-row label {
-  display: flex;
-  align-items: center;
-  flex: 1;
+.wheel-dropdown {
+  position: relative;
+  flex: 1 1 0;
   min-width: 0;
+}
+
+.wheel-dropdown-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
   padding: $grid-half grid-units(1);
   gap: $grid-half;
+  text-align: start;
+}
+
+.wheel-dropdown-name, .wheel-dropdown-value {
   font-size: $type-wheel-84;
+}
 
-  span {
-    color: var(--wheel-muted);
-  }
+.wheel-dropdown-name {
+  color: var(--wheel-muted);
+}
 
-  select {
-    flex: 1;
-    background: var(--wheel-surface);
+.wheel-dropdown-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wheel-dropdown-arrow {
+  width: $grid-half;
+  height: $grid-half;
+  border-right: $hairline solid currentColor;
+  border-bottom: $hairline solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.wheel-dropdown-trigger[aria-expanded="true"] .wheel-dropdown-arrow {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.wheel-dropdown-menu {
+  position: absolute;
+  top: calc(100% + $grid-half);
+  inset-inline: 0;
+  min-width: 0;
+  max-height: ($viewport-height-10 * 4);
+  padding: $grid-half;
+  margin: 0;
+  border: $hairline solid var(--wheel-line);
+  box-shadow: 0 $grid-half grid-units(2) var(--box-bg-shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.wheel-dropdown-option, .wheel-dropdown-clear {
+  padding: $grid-half;
+  border-radius: $space-8;
+  font-size: $type-wheel-84;
+  cursor: pointer;
+
+  &:hover, &:focus-within {
+    background: unquote('color-mix(in srgb, var(--wheel-line) 16%, transparent)');
   }
+}
+
+.wheel-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: $grid-half;
+  overflow-wrap: anywhere;
+
+  input {
+    appearance: none;
+    flex: 0 0 grid-units(2);
+    height: grid-units(2);
+    margin: 0;
+    border: $hairline solid var(--wheel-line);
+    border-radius: $grid-half;
+    cursor: pointer;
+
+    &[type="radio"] {
+      border-radius: 50%;
+    }
+
+    &:checked {
+      background: var(--wheel-line);
+      box-shadow: inset 0 0 0 $grid-half var(--wheel-surface);
+    }
+  }
+}
+
+.wheel-dropdown-clear {
+  width: 100%;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
 }
 
 .osu-wheel {
   position: absolute;
-  top: grid-units(10);
+  top: var(--wheel-viewport-top);
   bottom: var(--wheel-viewport-bottom, 0);
   right: 0;
   width: 46%;
@@ -239,6 +349,8 @@ $wheel-hero-inset = grid-units(7);
   overflow: hidden;
   pointer-events: auto;
   outline-offset: -($grid-half);
+  touch-action: none;
+  overscroll-behavior: contain;
 
   &:not(.is-wheel-ready) {
     display: grid;
@@ -247,13 +359,15 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
+.osu-wheel.is-wheel-ready .track {
+  position: absolute;
+  inset: 0 0 auto auto;
+  transform-origin: right center;
+}
+
 .track {
   width: 100%;
   height: var(--wheel-card-height);
-
-  &.is-content-hidden .track-content {
-    visibility: hidden;
-  }
 }
 
 .wheel-card {
@@ -264,7 +378,7 @@ $wheel-hero-inset = grid-units(7);
   height: var(--wheel-card-height);
   display: flex;
   align-items: center;
-  margin-left: 15%;
+  margin-left: var(--wheel-card-indent);
   border-radius: $space-8;
   background: $ink-wheel-cover-base;
   box-shadow: 0 $grid-half grid-units(1.75) $ink-wheel-cover-veil;
@@ -323,6 +437,7 @@ $wheel-hero-inset = grid-units(7);
     align-self: stretch;
     flex: 0 0 grid-units(4);
     article-more-face(true);
+    border-bottom-left-radius: 0;
     font-size: $type-2;
     line-height: 1;
     font-weight: 800;
@@ -333,10 +448,11 @@ $wheel-hero-inset = grid-units(7);
   position: absolute;
   z-index: 2;
   right: grid-units(2.5);
-  top: 27%;
-  bottom: 12%;
+  top: calc(var(--wheel-viewport-top) + var(--wheel-timeline-inset));
+  bottom: calc(var(--wheel-viewport-bottom, 0%) + var(--wheel-timeline-inset));
   display: flex;
   pointer-events: auto;
+  touch-action: none;
 
   &[hidden] {
     display: none;
@@ -384,44 +500,33 @@ $wheel-hero-inset = grid-units(7);
   .osu-container {
     bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
+    --wheel-viewport-top: var(--wheel-mobile-top, grid-units(15));
   }
 
   .wheel-post-summary {
-    inset-inline: grid-units(1);
-    width: auto;
-    padding: ($wheel-hero-inset + grid-units(1)) 9% grid-units(1) grid-units(2);
-    z-index: 4;
-
-    h1 {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: grid-units(2);
-    }
-  }
-
-  .wheel-byline, .wheel-metrics {
-    font-size: $type-wheel-72;
-    margin-top: $grid-half;
-  }
-
-  .wheel-metrics {
-    padding-top: $grid-half;
+    display: none;
   }
 
   .wheel-controls {
     left: 0;
     width: auto;
-    padding-top: $wheel-hero-inset + grid-units(14);
-    padding-left: 7%;
+    padding-inline: 0;
   }
 
-  .wheel-dropdown-row label {
-    display: grid;
-    gap: 0;
+  .wheel-panel-backdrop::before {
+    inset: 0;
+    transform: none;
+  }
 
-    select {
-      width: 100%;
+  .wheel-panel-backdrop {
+    left: 0;
+  }
+
+  .wheel-dropdown-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    .wheel-dropdown-name {
+      grid-column: 1 / -1;
     }
   }
 
@@ -438,12 +543,7 @@ $wheel-hero-inset = grid-units(7);
   }
 
   .osu-wheel {
-    top: grid-units(25);
     width: 100%;
-  }
-
-  .osu-timeline {
-    top: 55%;
   }
 
   .wheel-empty {

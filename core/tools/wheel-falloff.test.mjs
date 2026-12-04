@@ -76,7 +76,23 @@ test('post selection combines text, category and tag filters before sorting by r
   const second = { ...post, title: 'Another Night', cover: '/second', minutes: 2 };
   const withoutCover = { ...post, cover: '', minutes: 9 };
   const tracks = [post, second, withoutCover, { ...post, groups: ['Travel'] }, { ...post, tags: ['city'] }];
-  const controls = { query: 'night ARI', group: 'Photography', tag: 'stars', sort: 'time' };
+  const controls = { query: 'night ARI', groups: ['Photography'], tags: ['stars'], sort: 'time' };
   assert.deepEqual(Array.from(window.filterTracks(tracks, controls)), [second, post, withoutCover]);
+  const combined = { ...controls, groups: ['Photography', 'Travel'], tags: ['stars', 'city'] };
+  assert.equal(window.filterTracks(tracks, combined).length, 5);
   assert.equal(window.filterTracks(tracks, { ...controls, query: 'missing' }).length, 0);
+});
+
+test('card culling follows the scaled card edges and current viewport dimensions', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = {};
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.intersects = cardIntersectsViewport; })();'), { window, document: {} });
+  const visible = (x, y, height = 400, width = 300) => window.intersects({ x, y, scale: .97 }, width, height, 80, .15);
+  assert.ok(visible(100, 398));
+  assert.ok(!visible(100, 399));
+  assert.ok(visible(100, 399, 401));
+  assert.ok(visible(100, -78));
+  assert.ok(!visible(100, -79));
+  assert.ok(!visible(100, 30, 400, 120));
+  assert.ok(visible(100, 30, 400, 130));
 });

@@ -27,7 +27,7 @@ mixin card(post)
     - var author = post.author || config.author
     - var minutes = readingMinutes(post)
     - var link = url_for(post.link || post.path)
-    .track(data-cover=coverUrl data-link=link data-title=title data-author=author data-minutes=minutes data-date=post.date.toISOString() data-groups=JSON.stringify(categories) data-tags=JSON.stringify(tags))
+    .track(data-cover=coverUrl data-title=title data-author=author data-minutes=minutes data-date=post.date.toISOString() data-groups=JSON.stringify(categories) data-tags=JSON.stringify(tags))
         .track-content
             .wheel-card
                 if coverUrl
@@ -47,6 +47,20 @@ mixin card(post)
         template.wheel-post-template
             +summary(post)
 
+mixin dropdown(id, name, options, multiple)
+    .wheel-dropdown(data-multiple=multiple ? 'true' : 'false')
+        button.wheel-dropdown-trigger(id='wheel-' + id type="button" aria-expanded="false" aria-controls='wheel-options-' + id)
+            span.wheel-dropdown-name= name
+            span.wheel-dropdown-value= multiple ? 'All' : options[0][1]
+            span.wheel-dropdown-arrow(aria-hidden="true")
+        fieldset.wheel-dropdown-menu(id='wheel-options-' + id aria-label=name hidden)
+            if multiple
+                button.wheel-dropdown-clear(type="button") Clear selection
+            each option, index in options
+                label.wheel-dropdown-option
+                    input(type=multiple ? 'checkbox' : 'radio' name=id value=option[0] checked=!multiple && index === 0)
+                    span= option[1]
+
 - var readingMinutes = post => Math.max(1, Math.round((post.length || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
 - var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
 - var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
@@ -54,6 +68,7 @@ mixin card(post)
     .wheel-post-summary
         +summary(initialPost)
     form.wheel-controls(role="search" aria-label="Find posts")
+        .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row
             label.wheel-search
                 input#wheel-search(type="search" placeholder="search..." aria-label="Search posts")
@@ -61,24 +76,9 @@ mixin card(post)
             button.wheel-search-button(type="submit" aria-label="Search")
                 i.ic.i-search(aria-hidden="true")
         .wheel-dropdown-row
-            label
-                span Sort
-                select#wheel-sort(aria-label="Sort posts")
-                    option(value="date") Newest
-                    option(value="title") Title
-                    option(value="time") Reading time
-            label
-                span Category
-                select#wheel-group(aria-label="Filter by category")
-                    option(value="") All
-                    each category in allCategories
-                        option(value=category)= category
-            label
-                span Tag
-                select#wheel-collection(aria-label="Filter by tag")
-                    option(value="") All
-                    each tag in allTags
-                        option(value=tag)= tag
+            +dropdown('sort', 'Sort', [['date', 'Newest'], ['title', 'Title'], ['time', 'Reading time']], false)
+            +dropdown('group', 'Category', allCategories.map(category => [category, category]), true)
+            +dropdown('collection', 'Tag', allTags.map(tag => [tag, tag]), true)
     .osu-wheel(tabindex="0" aria-label="Post selection")
         each post in posts
             +card(post)

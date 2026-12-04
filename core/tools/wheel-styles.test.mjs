@@ -37,6 +37,7 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const tab = css.match(/\.track\.active \.wheel-card::before \{([^}]+)\}/)[1];
   const more = pageCss.match(/\.segments > \.item:nth-child\(even\) \.btn \{([^}]+)\}/)[1];
   assert.match(tab, /content: '›';[^}]*font-size: 2em;/);
+  assert.match(tab, /border-bottom-left-radius: 0;/);
   for (const property of ['color', 'border-radius', 'background-image']) {
     const declaration = new RegExp(`\\n  ${property}: ([^;]+);`);
     assert.equal(tab.match(declaration)[1], more.match(declaration)[1]);
@@ -58,14 +59,18 @@ test('the wheel extends independently to the main edge below the fish and waves'
   assert.match(fishCss, /\.blog-wheel-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
 });
 
-test('the hero panels use mirrored frosted wedges behind the nav and matching 8px corners', () => {
+test('desktop wedges use the same slant and rounded corners; mobile only shows full-width controls', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
-  assert.match(css, /\.wheel-post-summary,\s*\.wheel-controls \{[^}]*top: -56px;[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\)/);
-  assert.match(css, /\.wheel-post-summary \{[^}]*clip-path: polygon\(0 0, 100% 0, 94% 100%, 0 100%\)/);
+  assert.match(css, /\.wheel-post-summary,\s*\.wheel-controls \{[^}]*top: -56px;/);
+  assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: skewX\(-11deg\)/);
+  assert.match(css, /\.wheel-post-summary::before \{[^}]*transform-origin: top right;/);
   assert.match(css, /\.wheel-controls \{[^}]*right: 0;/);
-  assert.match(css, /\.wheel-controls \{[^}]*clip-path: polygon\(0 0, 100% 0, 100% 100%, 6% 100%\)/);
-  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-row label \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
+  assert.match(css, /\.wheel-panel-backdrop::before \{[^}]*transform-origin: top left;/);
+  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-trigger,\s*\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
+  assert.match(css, /\.wheel-post-summary \{\s*display: none;\s*\}/);
+  assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
+  assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });
