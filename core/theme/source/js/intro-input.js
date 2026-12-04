@@ -20,6 +20,7 @@
   }
 
   new MutationObserver(updateInert).observe(root, { attributes: true, attributeFilter: ['class'] });
+  updateInert();
   document.addEventListener('readystatechange', updateInert, { once: true });
   motion.addEventListener('change', updateInert);
 

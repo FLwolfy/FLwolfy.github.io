@@ -1,9 +1,4 @@
 #page-transition {
-  display: none;
-  position: fixed;
-  z-index: $zindex-5;
-  inset: 0;
-
   .hero-ink {
     position: absolute;
     inset: 0;
@@ -11,65 +6,11 @@
     height: 100%;
     pointer-events: none;
   }
-
-  .page-transition-loader {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
-    color: var(--header-text-color);
-  }
-
-  .page-transition-heading {
-    position: relative;
-    z-index: $zindex-1;
-    text-align: center;
-  }
-
-  .page-transition-title {
-    font-family: $font-family-logo;
-    font-size: $font-size-logo * 1.35;
-    line-height: 1.2;
-
-    +mobile() {
-      font-size: clamp($font-size-title * 1.25, $viewport-width-100 * .12, $font-size-logo * 1.35);
-    }
-
-    &[data-await-font="true"] {
-      font-family: 'Page Transition Logo';
-    }
-  }
-
-  .page-transition-braid {
-    display: block;
-    position: absolute;
-    top: 100%;
-    left: 6%;
-    width: 88%;
-    aspect-ratio: 180 / 34;
-    overflow: hidden;
-    clip-path: inset(0);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-
-  .braid-strip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: auto;
-  }
 }
 
 [data-theme="dark"] #page-transition .hero-ink {
   filter: brightness(var(--landing-ink-brightness));
 }
-
 @media (prefers-reduced-motion: no-preference) {
   .page-transition-pending,
   .page-transition-leaving,
@@ -81,7 +22,7 @@
     }
   }
 
-  .page-transition-leaving {
+  .page-transition-leaving:not(.page-transition-navigating) {
     background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%) fixed;
 
     body {
@@ -90,9 +31,8 @@
     }
   }
 
-  .page-transition-pending #page-transition,
-  #page-transition.page-transition-revealed:has(.hero-ink, .page-transition-loader:not([hidden])) {
-    display: block;
+  .page-transition-navigating body > :not(#page-transition) {
+    opacity: 0 !important;
   }
 
   #page-transition.page-transition-revealed {
@@ -113,29 +53,6 @@
     transition: opacity .26s ease-out;
   }
 
-  #page-transition {
-    .page-transition-title {
-      animation: landing-fade-in .4s $landing-rise-easing both;
-    }
-
-    .page-transition-braid {
-      animation: landing-fade-in .4s $landing-rise-easing .1s both;
-    }
-  }
-
-  :root:not(.page-transition-font-ready) #page-transition .page-transition-title[data-await-font="true"] {
-    visibility: hidden;
-    animation: none;
-  }
-
-  .page-transition-pending #page-transition,
-  #page-transition.page-transition-revealed {
-    .braid-strip {
-      animation: braid-travel .9s steps(var(--braid-steps)) infinite alternate;
-      will-change: transform;
-    }
-  }
-
   .page-transition-arriving:not(.landing-only) {
     #nav {
       animation: landing-nav-in $landing-rise-duration $landing-rise-easing;
@@ -153,8 +70,4 @@
       animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
     }
   }
-}
-
-@keyframes braid-travel {
-  to { transform: translate3d(0, var(--braid-offset), 0); }
 }

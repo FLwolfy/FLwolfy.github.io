@@ -391,28 +391,32 @@ test('page transitions only delay eligible links and clear the leave state on bf
   const classes = new Set();
   const values = new Map();
   const timers = new Map();
+  const frames = [];
   const listeners = {};
   const motion = { matches: true };
   const origin = 'https://site.example';
   const opened = [];
+  const loader = { hidden: true };
+  const braid = { getAnimations: () => [{ startTime: 20 }] };
   runInNewContext(source, {
     URL, matchMedia: () => motion,
     location: { origin, href: origin + '/', assign: url => opened.push(url) },
-    performance: { getEntriesByType: () => [{ type: 'navigate' }] },
+    performance: { timeOrigin: 1000 },
     window: { addEventListener: (name, handler) => { listeners[name] = handler; } },
     document: {
       documentElement: {
         classList: { add: name => classes.add(name), contains: name => classes.has(name),
           remove: (...names) => names.forEach(name => classes.delete(name)) },
-        style: { setProperty() {} },
+        style: { setProperty() {}, removeProperty() {} },
       },
       querySelector: () => null,
-      getElementById: () => null,
+      getElementById: () => ({ classList: { remove() {} },
+        querySelector: name => name === '.braid-strip' ? braid : loader }),
       addEventListener: (name, handler) => { listeners[name] = handler; },
     },
     sessionStorage: { getItem: key => values.get(key) ?? null, removeItem: key => values.delete(key),
       setItem: (key, value) => values.set(key, value) },
-    cancelAnimationFrame() {},
+    requestAnimationFrame: callback => frames.push(callback),
     setTimeout: (callback, ms) => { timers.set(ms, callback); return ms; },
     clearTimeout: timer => timers.delete(timer),
   });
@@ -437,12 +441,28 @@ test('page transitions only delay eligible links and clear the leave state on bf
   motion.matches = true;
   assert.equal(click({ href: '/blog/#section' }), true);
   assert.equal(classes.has('page-transition-leaving'), true);
-  assert.equal(JSON.parse(values.get('page-transition')).url, origin + '/blog/');
   assert.deepEqual(opened, []);
   timers.get(200)();
+  assert.equal(classes.has('page-transition-navigating'), true);
+  assert.equal(loader.hidden, false);
+  assert.deepEqual(opened, []);
+  frames.shift()();
+  assert.deepEqual(opened, []);
+  frames.shift()();
+  assert.deepEqual(JSON.parse(values.get('page-transition')), { url: origin + '/blog/', time: 1020 });
   assert.deepEqual(opened, [origin + '/blog/#section']);
+  let skips = 0;
+  const swap = navigationType => listeners.pageswap({
+    activation: { navigationType }, viewTransition: { skipTransition: () => skips++ },
+  });
+  swap('push');
+  assert.equal(skips, 0);
+  swap('traverse');
+  assert.equal(skips, 1);
   listeners.pageshow({ persisted: true });
   assert.equal(classes.size, 0);
+  swap('push');
+  assert.equal(skips, 2);
 });
 
 test('a ready destination dismisses the loader heading just before ink and unlocks at the burst', async () => {
@@ -468,7 +488,7 @@ test('a ready destination dismisses the loader heading just before ink and unloc
     runInNewContext(source, {
       matchMedia: () => motion,
       document: {
-        documentElement: { classList: root },
+        documentElement: { classList: root, style: { removeProperty() {} } },
         getElementById: () => scene,
         addEventListener: (name, callback) => { listeners[name] = callback; },
         dispatchEvent: event => calls.push(event.type),
@@ -517,26 +537,29 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(loader, /svg\.braid-strip\(viewBox=[\s\S]*?--braid-steps: [\s\S]*each base, strand in \[10, 17, 24\][\s\S]*path\(d=curve\)/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /root\.classList\.add\('page-transition-pending'\)[\s\S]*script\(src=.*\/page-transition\.js'\) defer onerror="[^"]*classList\.remove\('page-transition-pending'\)/);
+  assert.match(layout, /style!= _page_transition_styles\(\)[\s\S]*root\.dataset\.pageTransitionStart = mark\.time;[\s\S]*_partials\/page-transition\.pug[\s\S]*--page-transition-braid-delay', Math\.min\(0, start - now\)/);
+  assert.match(layout, /sync\(Date\.now\(\)\);[\s\S]*sync\(Date\.now\(\) - \(animation\?\.currentTime \?\? 0\)\);[\s\S]*addEventListener\('pagereveal', align/);
   const client = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
   assert.doesNotMatch(client, /setAttribute\('d'|animateBraid/);
-  assert.match(layout, /link\(rel="preload" as="font" type="font\/woff2" href=url_for\(transitionFont\) crossorigin="anonymous"\)[\s\S]*font-display: block;/);
-  assert.match(client, /document\.fonts\?\.load\('16px "Page Transition Logo"', title\.textContent\)[\s\S]*face\.status === 'loaded'[\s\S]*root\.classList\.add\('page-transition-font-ready'\)/);
+  assert.match(layout, /link\(rel="preload" as="font" type="font\/woff2" href=url_for\(transitionFont\) crossorigin="anonymous"\)[\s\S]*font-display: swap;/);
   const analytics = readFileSync(new URL('../theme/layout/_partials/third-party/google-analytics.pug', import.meta.url), 'utf8');
   assert.match(analytics, /classList\.contains\('page-transition-pending'\)\) \{\s*document\.addEventListener\('page-transition-reveal', load, \{ once: true \}\);/);
   const defaults = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
   assert.equal(defaults.widgets.pageTransition, false);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
-  assert.match(css, /#page-transition \{\s*display: none;/);
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition/);
-  assert.match(css, /#page-transition \.page-transition-title \{\s*animation: landing-fade-in 0\.4s .* both;/);
-  assert.match(css, /#page-transition \.page-transition-braid \{\s*animation: landing-fade-in 0\.4s .* 0\.1s both;/);
-  assert.match(css, /#page-transition \.page-transition-braid \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
-  assert.match(css, /#page-transition \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
+  const critical = stylus("@import '_page-transition-loader'").include(cssDir).render();
+  assert.match(critical, /#page-transition \{[^}]*display: none;/);
+  assert.match(critical, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition,\s*\.page-transition-navigating #page-transition/);
+  assert.match(critical, /@view-transition \{\s*navigation: auto;/);
+  assert.match(critical, /\.page-transition-navigating #page-transition \{\s*view-transition-name: page-loader;/);
+  assert.match(critical, /::view-transition-new\(root\),\s*::view-transition-group\(page-loader\) \{\s*animation: none;/);
+  assert.doesNotMatch(critical, /landing-fade-in|visibility: hidden;/);
+  assert.match(critical, /#page-transition \.page-transition-braid \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
+  assert.match(critical, /#page-transition \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
   assert.match(css, /#page-transition\.page-transition-heading-leaving \.page-transition-heading \{\s*opacity: 0;\s*transition: opacity 0\.26s ease-out;/);
-  assert.match(css, /:root:not\(\.page-transition-font-ready\) #page-transition \.page-transition-title\[data-await-font="true"\] \{\s*visibility: hidden;\s*animation: none;/);
-  assert.match(css, /\.page-transition-pending #page-transition \.braid-strip,[\s\S]*?animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) infinite alternate;\s*will-change: transform;/);
-  assert.match(css, /@keyframes braid-travel \{\s*to \{\s*transform: translate3d\(0, var\(--braid-offset\), 0\);/);
+  assert.match(critical, /\.page-transition-pending #page-transition \.braid-strip,[\s\S]*?animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) var\(--page-transition-braid-delay, 0ms\) infinite alternate;\s*will-change: transform;/);
+  assert.match(critical, /@keyframes braid-travel \{\s*to \{\s*transform: translate3d\(0, var\(--braid-offset\), 0\);/);
   assert.match(css, /\.page-transition-pending body \*,[\s\S]*?\.home-intro:not\(\.home-intro-arriving\) body \* \{\s*pointer-events: none !important;/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.match(typing, /if \(!motion.matches \|\| root.classList.contains\('page-transition-pending'\)\) return;/);

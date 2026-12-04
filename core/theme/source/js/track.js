@@ -63,7 +63,7 @@
     let selectedPost;
     let summaryTemplate, cardTemplate, openPostLink;
     let indexedMatches;
-    let previewPost, previewRequest, previewBlocks, failedPreview;
+    let previewPost, previewRequest, previewBlocks, failedPreview, summaryHeightAnimation;
     const previewCache = new Map();
     const slots = new Map();
     const spareSlots = [];
@@ -214,11 +214,14 @@
     function syncHeroSelection(post) {
         if (post === selectedPost) return;
         selectedPost = post;
+        const current = heroSummary.firstElementChild;
+        const previousHeight = current?.getBoundingClientRect().height;
+        summaryHeightAnimation?.cancel();
         if (!post) {
             heroSummary.replaceChildren();
             return;
         }
-        const summary = heroSummary.firstElementChild || heroSummary.appendChild(summaryTemplate.cloneNode(true));
+        const summary = current || heroSummary.appendChild(summaryTemplate.cloneNode(true));
         const title = summary.querySelector('h1 a');
         title.href = post.href;
         title.textContent = post.title;
@@ -229,6 +232,18 @@
             el.lastChild.textContent = values[i];
         });
         summary.querySelector('.wheel-byline').textContent = [post.author, post.groups.join(' / ')].filter(Boolean).join(' · ');
+        if (previousHeight && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            const height = summary.getBoundingClientRect().height;
+            if (height !== previousHeight) {
+                summaryHeightAnimation = summary.animate(
+                    [{ height: previousHeight + 'px' }, { height: height + 'px' }],
+                    { duration: 240, easing: 'ease-out' }
+                );
+                summaryHeightAnimation.onfinish = () => {
+                    if (heroPreview.classList.contains('is-preview-visible')) fillPreview();
+                };
+            }
+        }
     }
 
     async function syncHeroCover(cover) {

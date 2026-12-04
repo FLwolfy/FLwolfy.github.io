@@ -7,9 +7,12 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const pending = 'page-transition-pending';
   const leaving = 'page-transition-leaving';
+  const navigating = 'page-transition-navigating';
   const arriving = 'page-transition-arriving';
   let leaveTimer, safetyTimer;
   const overlay = document.getElementById('page-transition');
+  const loader = overlay?.querySelector('.page-transition-loader');
+  const braid = overlay?.querySelector('.braid-strip');
 
   const address = href => {
     const url = new URL(href);
@@ -21,13 +24,20 @@
     clearTimeout(leaveTimer);
     clearTimeout(safetyTimer);
     const wasPending = root.classList.contains(pending);
-    root.classList.remove(leaving, pending, arriving);
+    root.classList.remove(leaving, navigating, pending, arriving);
+    root.style.removeProperty('--page-transition-braid-delay');
     overlay?.classList.remove('page-transition-heading-leaving', 'page-transition-revealed');
     if (wasPending) document.dispatchEvent(new Event('page-transition-reveal'));
   }
 
   window.addEventListener('pageshow', event => {
     if (event.persisted) reset();
+  });
+
+  window.addEventListener('pageswap', event => {
+    if (!root.classList.contains(navigating) || event.activation?.navigationType !== 'push') {
+      event.viewTransition?.skipTransition();
+    }
   });
 
   document.addEventListener('click', event => {
@@ -44,15 +54,30 @@
       event.preventDefault();
       return;
     }
-    const mark = JSON.stringify({ url: address(url.href), time: Date.now() });
-    try {
-      sessionStorage.setItem(storageKey, mark);
-    } catch { return; }
+    if (!loader || !braid) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     root.style.setProperty('--page-transition-leave-duration', `${fade}ms`);
     root.classList.add(leaving);
-    leaveTimer = setTimeout(() => location.assign(url.href), fade);
+    leaveTimer = setTimeout(() => {
+      loader.hidden = false;
+      overlay.classList.remove('page-transition-heading-leaving', 'page-transition-revealed');
+      root.classList.remove(arriving);
+      root.style.removeProperty('--page-transition-braid-delay');
+      root.classList.add(navigating);
+      const navigate = () => {
+        if (!root.classList.contains(navigating)) return;
+        clearTimeout(leaveTimer);
+        const animation = braid.getAnimations()[0];
+        const time = animation?.startTime == null ? Date.now() : performance.timeOrigin + animation.startTime;
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify({ url: address(url.href), time }));
+        } catch {}
+        location.assign(url.href);
+      };
+      leaveTimer = setTimeout(navigate, fade);
+      requestAnimationFrame(() => requestAnimationFrame(navigate));
+    }, fade);
   });
 
   if (!root.classList.contains(pending)) return;
@@ -60,17 +85,7 @@
 
   function startArrival() {
     const title = overlay?.querySelector('.page-transition-title span');
-    const loader = overlay?.querySelector('.page-transition-loader');
     if (!title || !motion.matches || !root.classList.contains(pending)) return reset();
-
-    if (title.parentElement.dataset.awaitFont === 'true') {
-      document.fonts?.load('16px "Page Transition Logo"', title.textContent).then(faces => {
-        if (faces.some(face => face.status === 'loaded') && root.classList.contains(pending) &&
-            !overlay.classList.contains('page-transition-heading-leaving')) {
-          root.classList.add('page-transition-font-ready');
-        }
-      }, () => {});
-    }
 
     const home = root.classList.contains('landing-only');
     const reveal = () => {

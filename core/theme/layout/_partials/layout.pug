@@ -29,13 +29,17 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             style.
                 @font-face {
                     font-family: 'Page Transition Logo';
-                    font-display: block;
+                    font-display: swap;
                     src: url("#{url_for(transitionFont)}") format('woff2');
                 }
         if transitionEnabled
+            style!= _page_transition_styles()
             script(data-dark=String(theme.darkmode)).
                 (() => {
                     const root = document.documentElement;
+                    window.addEventListener('pagereveal', event => {
+                        if (!root.classList.contains('page-transition-pending')) event.viewTransition?.skipTransition();
+                    });
                     try {
                         const mark = JSON.parse(sessionStorage.getItem('page-transition'));
                         sessionStorage.removeItem('page-transition');
@@ -45,6 +49,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                             !matchMedia('(prefers-reduced-motion: no-preference)').matches ||
                             performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
                         root.classList.add('page-transition-pending');
+                        root.dataset.pageTransitionStart = mark.time;
                         const theme = localStorage.getItem('theme');
                         if (theme === 'dark' || (!theme && document.currentScript.dataset.dark === 'true')) {
                             root.setAttribute('data-theme', 'dark');
@@ -53,7 +58,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 })();
             script(src=url_for(theme.statics + theme.js + '/page-transition.js') defer onerror="document.documentElement.classList.remove('page-transition-pending'); document.dispatchEvent(new Event('page-transition-reveal'));")
         if transitionEnabled || (page.landingOnly && theme.widgets.titleTyping)
-            script(src=url_for(theme.statics + theme.js + '/intro-input.js'))
+            script(src=url_for(theme.statics + theme.js + '/intro-input.js') defer)
         if transitionInk && (transitionEnabled || (page.landingOnly && theme.widgets.titleTyping))
             script(src=url_for(theme.statics + theme.js + '/vendor/aquainkgl/renderer.js') defer)
             script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
@@ -70,6 +75,24 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
     body(itemscope itemtype="http://schema.org/WebPage")
         if transitionEnabled
             != partial('_partials/page-transition.pug', { ink: transitionInk, awaitFont: Boolean(transitionFont), label: (transitionHome && transitionHome.title) || theme.alternate || config.title })
+            script.
+                (() => {
+                    const root = document.documentElement;
+                    const start = Number(root.dataset.pageTransitionStart);
+                    if (!start) return;
+                    const sync = now => root.style.setProperty('--page-transition-braid-delay', Math.min(0, start - now) + 'ms');
+                    sync(Date.now());
+                    const align = () => {
+                        const braid = document.querySelector('#page-transition .braid-strip');
+                        const animation = braid?.getAnimations()[0];
+                        if (root.classList.contains('page-transition-pending')) {
+                            sync(Date.now() - (animation?.currentTime ?? 0));
+                        }
+                    };
+                    window.addEventListener('pagereveal', align, { once: true });
+                    requestAnimationFrame(align);
+                    delete root.dataset.pageTransitionStart;
+                })();
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")
                 div(class="inner")

@@ -171,3 +171,42 @@ test('reaching a card during motion does not move its selection glow until the s
   assert.equal(summary.current, posts[1]);
   assert.deepEqual(selected(), [false, true]);
 });
+
+test('summary height retargets from the displayed height and skips motion when reduced', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = { matchMedia: () => ({ matches: true }) };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.select = (summary, post) => {
+      heroSummary = { firstElementChild: summary };
+      container = { dataset: {} };
+      syncHeroSelection(post);
+    };
+  })();`), { window, document: {} });
+  const animations = [];
+  const description = { textContent: 'Two lines' };
+  let displayedHeight;
+  const summary = {
+    querySelector: selector => selector === '.wheel-description' ? description : {},
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ height: displayedHeight ?? ({ 'Two lines': 180, Short: 148, '': 112 })[description.textContent] }),
+    animate(frames, { duration }) {
+      const animation = { frames, duration, cancel() { this.cancelled = true; displayedHeight = undefined; } };
+      animations.push(animation);
+      return animation;
+    }
+  };
+  window.select(summary, { description: 'Short', groups: [] });
+  assert.equal(animations[0].frames[0].height, '180px');
+  assert.equal(animations[0].frames[1].height, '148px');
+  assert.equal(animations[0].duration, 240);
+  displayedHeight = 165;
+  window.select(summary, { description: '', groups: [] });
+  assert.equal(animations[0].cancelled, true);
+  assert.equal(animations[1].frames[0].height, '165px');
+  assert.equal(animations[1].frames[1].height, '112px');
+  window.matchMedia = () => ({ matches: false });
+  window.select(summary, { description: 'Two lines', groups: [] });
+  assert.equal(animations[1].cancelled, true);
+  assert.equal(animations.length, 2);
+  assert.equal(summary.getBoundingClientRect().height, 180);
+});

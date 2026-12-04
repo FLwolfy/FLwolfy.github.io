@@ -2,12 +2,12 @@ $purple-deep = #9d5b8b;
 $purple-pale = lighten($purple-deep, 50%);
 
 :root {
-  --landscape-sky: #291738;
-  --landscape-mist: #b394ab;
+  --landscape-sky: $landscape-sky-light;
+  --landscape-mist: $landscape-mist-light;
   --landscape-ink: #432b4f;
   --landscape-glow: #ffdbff;
   --petal-brightness: 1;
-  --grey-0: #fceded;
+  --grey-0: $landscape-text-light;
   --grey-1: #faedf6;
   --grey-2: #f0ddea;
   --grey-3: #efd0f1;
@@ -124,8 +124,8 @@ for $property in $theme-color-properties {
 
 [data-theme="dark"] {
   &:root {
-    --landscape-sky: #1d111f;
-    --landscape-mist: #4d3b50;
+    --landscape-sky: $landscape-sky-dark;
+    --landscape-mist: $landscape-mist-dark;
     --landscape-ink: #1b1325;
     --landscape-glow: #d7a8f2;
     --petal-brightness: .58;
@@ -138,7 +138,7 @@ for $property in $theme-color-properties {
     --grey-6: #c6a28e;
     --grey-7: #c0afd2;
     --grey-8: #e4a5e9;
-    --grey-9: #f5decf;
+    --grey-9: $landscape-text-dark;
 
     --grey-0-a7: alpha(#210011, .7)
     --grey-0-a5: alpha(#210011, .5)

@@ -79,7 +79,9 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
   assert.match(css, /\.osu-container \{[^}]*--wheel-bottom-inset: calc\(100% \+ 56px - 100vh \+ 24px\);/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: var\(--wheel-viewport-bottom, 0\);/);
-  assert.match(css, /\.wheel-description \{[^}]*min-block-size: 4em;[^}]*-webkit-line-clamp: 2;/);
+  assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
+  assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
+  assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
   assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-bottom: 0;[^}]*border-radius: 0 8px 0 0;/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;[^}]*transform: translateX\(-101%\);/);
   assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);

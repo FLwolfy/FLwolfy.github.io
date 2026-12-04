@@ -210,14 +210,21 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
+.wheel-info {
+  overflow: clip;
+}
+
 .wheel-description {
   margin: $grid-half 0 0;
-  min-block-size: unit(2 * $line-height-base, 'em');
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .wheel-byline {
