@@ -1,3 +1,6 @@
+$purple-deep = #9d5b8b;
+$purple-pale = lighten($purple-deep, 50%);
+
 :root {
   --landscape-sky: #291738;
   --landscape-mist: #b394ab;
@@ -43,7 +46,8 @@
   --color-green: #0a7426;
   --color-aqua: #3e999f;
   --color-blue: #38a1db;
-  --color-purple: #9d5b8b;
+  --color-purple: $purple-deep;
+  --color-purple-inverse: $purple-pale;
   --color-grey: #869194;
 
   --color-red-a1: alpha(#e9546b, .1);
@@ -65,7 +69,7 @@
 
 }
 
-$theme-color-properties = --grey-0 --grey-1 --grey-2 --grey-3 --grey-4 --grey-5 --grey-6 --grey-7 --grey-8 --grey-9 --grey-0-a7 --grey-0-a5 --grey-0-a3 --grey-1-a0 --grey-1-a7 --grey-1-a5 --grey-1-a3 --grey-3-a6 --grey-6-a2 --grey-9-a6 --grey-9-a3 --grey-9-a1 --grey-2-a6 --grey-2-a0 --color-pink-light --color-cyan-light --color-red --color-pink --color-orange --color-yellow --color-green --color-aqua --color-blue --color-purple --color-grey --body-bg-shadow --box-bg-shadow --text-color --text-heading-color --header-text-color --landscape-sky --landscape-mist --landscape-ink --landscape-glow;
+$theme-color-properties = --grey-0 --grey-1 --grey-2 --grey-3 --grey-4 --grey-5 --grey-6 --grey-7 --grey-8 --grey-9 --grey-0-a7 --grey-0-a5 --grey-0-a3 --grey-1-a0 --grey-1-a7 --grey-1-a5 --grey-1-a3 --grey-3-a6 --grey-6-a2 --grey-9-a6 --grey-9-a3 --grey-9-a1 --grey-2-a6 --grey-2-a0 --color-pink-light --color-cyan-light --color-red --color-pink --color-orange --color-yellow --color-green --color-aqua --color-blue --color-purple --color-purple-inverse --color-grey --body-bg-shadow --box-bg-shadow --text-color --text-heading-color --header-text-color --landscape-sky --landscape-mist --landscape-ink --landscape-glow;
 
 for $property in $theme-color-properties {
   @property {$property} {
@@ -161,7 +165,8 @@ for $property in $theme-color-properties {
     --color-green: lighten(#316745, 50%);
     --color-aqua: lighten(#3e999f, 50%);
     --color-blue: lighten(#38a1db, 50%);
-    --color-purple: lighten(#9d5b8b, 50%);
+    --color-purple: $purple-pale;
+    --color-purple-inverse: $purple-deep;
     --color-grey: lighten(#869194, 50%);
 
     --body-bg-shadow: #000;

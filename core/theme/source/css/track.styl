@@ -172,63 +172,10 @@ $wheel-hero-inset = grid-units(7);
   background: var(--grey-0-a7);
 }
 
-.track-cover {
-  position: relative;
-  flex: 0 0 30%;
-  overflow: hidden;
-  background: var(--landscape-ink);
-  mask-image: linear-gradient(to bottom, $ink-site-wheel-10 90%, $ink-site-wheel-6);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .track-info-title {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 95%;
-    margin: 0;
-    transform: translate(-50%, -50%);
-    color: var(--header-text-color);
-    font-size: grid-units(4);
-    line-height: 1.12;
-    font-weight: bold;
-    text-align: center;
-    -webkit-text-stroke: $grid-half $ink-wheel-black;
-    paint-order: stroke fill;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-  }
-}
-
-.track-card {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: grid-units(1);
-}
-
-.track-info-meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: ($grid-half * 5);
-  color: var(--grey-5);
-  font-size: ($grid-half * 3);
-}
-
 .track-preview-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: grid-units(2);
+  padding: grid-units(1);
   padding-bottom: grid-units(5);
   overflow: auto;
   mask-image: linear-gradient(to bottom, $ink-site-wheel-3 78%, transparent);
@@ -254,26 +201,18 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
-.track-info-readmore {
-  position: absolute;
-  right: -(grid-units(1));
-  bottom: -($grid-half);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: grid-units(14);
-  height: grid-units(4);
-  padding: $grid-half grid-units(2);
-  font-size: grid-units(2);
-  font-weight: 600;
-  letter-spacing: $type-wheel-02;
-  box-shadow: 0 0 $space-12 var(--color-pink-a3);
-  article-more-face();
+.wheel-description {
+  margin: $grid-half 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .wheel-byline {
   color: var(--wheel-muted);
-  margin-top: $grid-half;
+  margin: $grid-half 0 0;
 }
 
 .wheel-metrics, .wheel-card-meta {
@@ -535,7 +474,7 @@ $wheel-hero-inset = grid-units(7);
   bottom: var(--wheel-viewport-bottom, 0);
   inset-inline: 58% 0;
   clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%, 0 45%);
-  background: unquote('color-mix(in srgb, var(--wheel-line) 14%, transparent)');
+  background: unquote('color-mix(in srgb, var(--color-purple-inverse) 14%, transparent)');
   backdrop-filter: blur($grid-half);
   pointer-events: auto;
   touch-action: none;

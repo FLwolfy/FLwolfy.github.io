@@ -13,30 +13,25 @@ mixin summary(post)
     - var categories = post.categories.toArray()
     - var byline = post.author || config.author
     - var category = categories.map(item => item.name).join(' / ')
+    - var description = _striptags(String(post.description || '')).trim() || _striptags(String(post.excerpt || '')).trim()
     .wheel-info
         h1
             a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
-        p.wheel-byline= category ? byline + ' · ' + category : byline
+        if description
+            p.wheel-description= description
         .wheel-metrics
             +metrics(post)
+        p.wheel-byline= [byline, category].filter(Boolean).join(' · ')
 
-mixin preview(post, coverUrl)
+mixin preview(post)
     - var html = String(post.content || '')
     - var blocks = (html.match(/<(p|h[1-6]|ul|ol|blockquote|pre|table|figure)\b[^>]*>[\s\S]*?<\/\1>/gi) || []).filter(block => _striptags(block).trim())
-    .track-cover
-        if coverUrl
-            img(src=coverUrl alt="" decoding="async" loading="lazy")
-        h3.track-info-title= post.title || __('post.untitled')
-    .track-card
-        .track-info-meta.wheel-metrics
-            +metrics(post)
-        .track-preview-scroll(tabindex="0" role="region" aria-label=post.title || __('post.untitled'))
-            .track-info-description.track-md.md(inert)
-                if blocks.length
-                    != blocks.join('')
-                else if html
-                    p= _truncate(_striptags(html), 600)
-        a.track-info-readmore(href=url_for(post.link || post.path))= __('post.read_more')
+    .track-preview-scroll(tabindex="0" role="region" aria-label=post.title || __('post.untitled'))
+        .track-info-description.track-md.md(inert)
+            if blocks.length
+                != blocks.join('')
+            else if html
+                p= _truncate(_striptags(html), 600)
 
 mixin card(post)
     - var categories = post.categories.toArray().map(item => item.name)
@@ -68,7 +63,7 @@ mixin card(post)
         template.wheel-post-template
             +summary(post)
         template.wheel-preview-template
-            +preview(post, coverUrl)
+            +preview(post)
 
 mixin dropdown(id, name, options, multiple)
     .wheel-dropdown(data-multiple=multiple ? 'true' : 'false')

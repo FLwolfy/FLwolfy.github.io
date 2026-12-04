@@ -309,6 +309,15 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 
+test('wheel summary places the description before stats, and the preview contains only article content', () => {
+  const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
+  const [, summary, preview] = track.split(/^mixin /m).slice(1, 4);
+  assert.match(summary, /post\.description[^\n]*post\.excerpt/);
+  assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
+  assert.match(preview, /\.track-preview-scroll[^\n]*\n\s+\.track-info-description[^\n]*\n\s+if blocks.length\s+!= blocks.join/);
+  assert.doesNotMatch(preview, /track-cover|track-info-title|metrics|read_more|readmore/);
+});
+
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
   const workflow = yaml.load(readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8'));
   assert.ok(workflow.on.push.branches.includes('main'));

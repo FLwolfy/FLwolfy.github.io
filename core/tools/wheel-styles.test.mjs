@@ -87,6 +87,7 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
+  assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--color-purple-inverse\) 14%, transparent\);/);
   assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
   assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
