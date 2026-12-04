@@ -30,11 +30,12 @@ mixin preview(post, coverUrl)
     .track-card
         .track-info-meta.wheel-metrics
             +metrics(post)
-        .track-info-description.track-md.md(inert)
-            if blocks.length
-                != blocks.join('')
-            else if html
-                p= _truncate(_striptags(html), 600)
+        .track-preview-scroll(tabindex="0" role="region" aria-label=post.title || __('post.untitled'))
+            .track-info-description.track-md.md(inert)
+                if blocks.length
+                    != blocks.join('')
+                else if html
+                    p= _truncate(_striptags(html), 600)
         a.track-info-readmore(href=url_for(post.link || post.path))= __('post.read_more')
 
 mixin card(post)
@@ -102,6 +103,7 @@ mixin dropdown(id, name, options, multiple)
             +dropdown('sort', __('wheel.sort'), [['date', __('wheel.newest')], ['title', __('wheel.title')], ['time', __('wheel.reading_time')]], false)
             +dropdown('group', __('wheel.category'), allCategories.map(category => [category, category]), true)
             +dropdown('collection', __('wheel.tag'), allTags.map(tag => [tag, tag]), true)
+    .wheel-scroll-surface(aria-hidden="true")
     .osu-wheel(tabindex="0" aria-label=__('wheel.selection'))
         each post in posts
             +card(post)

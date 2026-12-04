@@ -74,11 +74,24 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
   assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
-  assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: calc\(var\(--wheel-fish-edge, 0%\) \+ 8px\);/);
-  assert.match(css, /\.track-detail \{[^}]*width: 80%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-radius: 0 8px 8px 0;/);
-  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 8px\);[^}]*bottom: calc\(var\(--wheel-fish-edge, 0%\) \+ 4px\);/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-bottom-inset: calc\(100% \+ 56px - 100vh \+ 24px\);/);
+  assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: var\(--wheel-bottom-inset\);/);
+  assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-radius: 0 8px 8px 0;/);
+  assert.match(css, /\.track-preview-scroll \{[^}]*overflow: auto;/);
+  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\);/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
+});
+
+test('the slanted frosted wheel surface owns pointer scrolling without clipping cards', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
+  assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
+  assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
+  const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  assert.match(script, /elementsFromPoint\(x, y\)\.includes\(scrollSurface\)/);
+  assert.match(script, /function handleWheel\(e\)[\s\S]*?if \([^;]*!isOverScrollSurface\(e\.clientX, e\.clientY\)\) return;\s*e\.preventDefault\(\)/);
 });
 
 test('hero search replaces native field decoration and highlights with themed styles', () => {

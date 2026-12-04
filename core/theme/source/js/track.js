@@ -44,6 +44,7 @@
 
     let container = null;
     let osuWheel = null;
+    let scrollSurface = null;
     let timelineSlider = null;
     let isSliderDragging = false;
     let sliderPointerId = null;
@@ -116,10 +117,6 @@
             const bottom = container.getBoundingClientRect().bottom - main.getBoundingClientRect().top;
             container.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
         }
-        const header = container.offsetParent;
-        const fish = header.querySelector('#jsi-flying-fish-container');
-        const fishEdge = fish?.getClientRects().length ? fish.offsetTop : header.clientHeight;
-        container.style.setProperty('--wheel-fish-edge', (container.offsetTop + container.clientHeight - fishEdge) + 'px');
         const controls = container.querySelector('.wheel-controls');
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
@@ -501,13 +498,6 @@
         if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
-        const header = container.offsetParent;
-        function observeFish() {
-            resizeObserver.observe(header.querySelector('#jsi-flying-fish-container'));
-            handleResize();
-        }
-        if (header.querySelector('#jsi-flying-fish-container')) observeFish();
-        else header.addEventListener('fish-ready', observeFish, { once: true });
     }
 
     // ================================
@@ -578,10 +568,6 @@
         absorbEvents.forEach((eventName) => {
             timeline.addEventListener(eventName, (e) => e.stopPropagation(), { passive: true });
         });
-
-        timeline.addEventListener('wheel', (e) => {
-            handleWheel(e);
-        }, { passive: false });
 
         timeline.addEventListener('touchstart', (e) => {
             e.stopPropagation();
@@ -703,7 +689,13 @@
     // ================================
     // 鼠标滚轮事件（统一 scrollUnit）
     // ================================
+    function isOverScrollSurface(x, y) {
+        return document.elementsFromPoint(x, y).includes(scrollSurface);
+    }
+
     function handleWheel(e) {
+        if (!e.target.closest('.osu-wheel, .osu-timeline, .wheel-scroll-surface') ||
+            !isOverScrollSurface(e.clientX, e.clientY)) return;
         e.preventDefault();
         e.stopPropagation();
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
@@ -741,19 +733,23 @@
     // ================================
     function handleTouchStart(e) {
         if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        if (!e.target.closest('.osu-wheel, .wheel-scroll-surface') ||
+            !isOverScrollSurface(touch.clientX, touch.clientY)) return;
         e.stopPropagation();
 
         isTouchDragging = true;
-        startY = e.touches[0].clientY;
+        startY = touch.clientY;
         startOffset = targetOffset;
         clearSnapTimer();
         resetWheelStopState();
     }
 
     function handleTouchMove(e) {
+        if (!isTouchDragging) return;
         e.preventDefault();
         e.stopPropagation();
-        if (!isTouchDragging || e.touches.length !== 1) return;
+        if (e.touches.length !== 1) return;
 
         const deltaY = e.touches[0].clientY - startY;
         const touchDirection = CONFIG.touchDirection;
@@ -802,6 +798,7 @@
         resetWheelRuntimeState();
         container = document.querySelector('.osu-container');
         osuWheel = document.querySelector('.osu-wheel');
+        scrollSurface = container?.querySelector('.wheel-scroll-surface');
         heroCovers = document.querySelectorAll('.wheel-hero-cover');
         heroSummary = container?.querySelector('.wheel-post-summary');
         heroPreview = container?.querySelector('.track-detail');
@@ -872,11 +869,11 @@
         titleResizeHandler = handleResize;
         window.addEventListener('resize', titleResizeHandler);
 
-        osuWheel.addEventListener('wheel', handleWheel, { passive: false });
-        osuWheel.addEventListener('touchstart', handleTouchStart, { passive: true });
-        osuWheel.addEventListener('touchmove', handleTouchMove, { passive: false });
-        osuWheel.addEventListener('touchend', handleTouchEnd);
-        osuWheel.addEventListener('touchcancel', handleTouchEnd);
+        container.addEventListener('wheel', handleWheel, { passive: false });
+        container.addEventListener('touchstart', handleTouchStart, { passive: true });
+        container.addEventListener('touchmove', handleTouchMove, { passive: false });
+        container.addEventListener('touchend', handleTouchEnd);
+        container.addEventListener('touchcancel', handleTouchEnd);
         osuWheel.addEventListener('keydown', handleKey);
 
         lastTime = null;

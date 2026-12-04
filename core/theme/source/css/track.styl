@@ -69,18 +69,24 @@ $wheel-hero-inset = grid-units(7);
 .osu-container {
   position: absolute;
   inset: $wheel-hero-inset 0 grid-units(5);
-  z-index: $zindex-1;
   color: var(--text-color);
   text-shadow: none;
   pointer-events: none;
   --wheel-card-height: grid-units(11.5);
   --wheel-card-indent: 15%;
   --wheel-viewport-top: grid-units(10);
+  --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $viewport-height-100 $space-24));
   --wheel-panel-slant: skewX(-11deg);
   --wheel-surface: var(--grey-1);
   --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
   --wheel-line: var(--color-purple);
   --wheel-muted: var(--grey-5);
+}
+
+@supports (height: $dynamic-viewport-height-100) {
+  .osu-container {
+    --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $dynamic-viewport-height-100 $space-24));
+  }
 }
 
 [data-theme="dark"] .osu-container {
@@ -97,7 +103,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-preview-column {
   left: 0;
-  bottom: unquote('calc(var(--wheel-fish-edge, 0%) + %s)' % $space-8);
+  bottom: var(--wheel-bottom-inset);
   width: 50%;
   display: flex;
   flex-direction: column;
@@ -149,7 +155,7 @@ $wheel-hero-inset = grid-units(7);
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  width: 80%;
+  width: 81.4%;
   align-self: flex-start;
   border: grid-units(1) solid var(--grey-6-a2);
   border-left: 0;
@@ -219,15 +225,19 @@ $wheel-hero-inset = grid-units(7);
   font-size: ($grid-half * 3);
 }
 
-.track-info-description.track-md.md {
+.track-preview-scroll {
   flex: 1 1 auto;
   min-height: 0;
   margin-top: grid-units(2);
-  overflow: hidden;
+  padding-bottom: grid-units(5);
+  overflow: auto;
+  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 78%, transparent);
+}
+
+.track-info-description.track-md.md {
   overflow-wrap: anywhere;
   font-size: $type-wheel-9;
   line-height: 1.42;
-  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 78%, transparent);
 
   :is(h1, h2, h3, h4, h5, h6) {
     margin-block: $grid-half;
@@ -508,16 +518,27 @@ $wheel-hero-inset = grid-units(7);
   width: 46%;
   z-index: 1;
   overflow: hidden;
-  pointer-events: auto;
+  pointer-events: none;
   outline-offset: -($grid-half);
-  touch-action: none;
-  overscroll-behavior: contain;
 
   &:not(.is-wheel-ready) {
     display: grid;
     align-content: start;
     overflow-y: auto;
+    pointer-events: auto;
   }
+}
+
+.wheel-scroll-surface {
+  position: absolute;
+  top: var(--wheel-controls-bottom, var(--wheel-viewport-top));
+  bottom: var(--wheel-viewport-bottom, 0);
+  inset-inline: 58% 0;
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%, 0 45%);
+  background: unquote('color-mix(in srgb, var(--wheel-line) 14%, transparent)');
+  backdrop-filter: blur($grid-half);
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .osu-wheel.is-wheel-ready .track {
@@ -533,6 +554,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-card {
   position: relative;
+  pointer-events: auto;
   isolation: isolate;
   overflow: hidden;
   color: $ink-wheel-cover-text;
@@ -623,9 +645,9 @@ $wheel-hero-inset = grid-units(7);
 .osu-timeline {
   position: absolute;
   z-index: 2;
-  right: grid-units(2.5);
-  top: unquote('calc(var(--wheel-controls-bottom, var(--wheel-viewport-top)) + %s)' % $space-8);
-  bottom: unquote('calc(var(--wheel-fish-edge, 0%) + %s)' % $grid-half);
+  right: 2.4%;
+  top: unquote('calc(var(--wheel-controls-bottom, var(--wheel-viewport-top)) + %s)' % $space-16);
+  bottom: unquote('max(var(--wheel-bottom-inset), var(--wheel-viewport-bottom, 0%))');
   display: flex;
   pointer-events: auto;
   touch-action: none;
@@ -721,6 +743,15 @@ $wheel-hero-inset = grid-units(7);
 
   .osu-wheel {
     width: 100%;
+  }
+
+  .osu-timeline {
+    right: grid-units(2.5);
+  }
+
+  .wheel-scroll-surface {
+    inset-inline-start: 0;
+    clip-path: none;
   }
 
   .wheel-empty {
