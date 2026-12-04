@@ -64,6 +64,7 @@
     let summaryTemplate, cardTemplate, openPostLink;
     let indexedMatches;
     let previewPost, previewRequest, previewBlocks, summaryHeightAnimation;
+    let previewTemplate, previewBody, previewLoader, previewLayer;
     const previewCache = new Map();
     const slots = new Map();
     const spareSlots = [];
@@ -145,7 +146,7 @@
         resizeRafId = requestAnimationFrame(() => {
             resizeRafId = null;
             updateWheelMetrics();
-            if (heroPreview.classList.contains('is-preview-visible')) fillPreview();
+            if (previewLayer === previewBody) fillPreview();
         });
     }
 
@@ -240,7 +241,7 @@
                     { duration: 240, easing: 'ease-out' }
                 );
                 summaryHeightAnimation.onfinish = () => {
-                    if (heroPreview.classList.contains('is-preview-visible')) fillPreview();
+                    if (previewLayer === previewBody) fillPreview();
                 };
             }
         }
@@ -269,15 +270,41 @@
         current.classList.remove('is-current');
     }
 
-    function setPreviewLoading() {
-        heroPreview.classList.remove('is-preview-visible', 'is-preview-empty');
+    function abortPreviewRequest() {
         previewRequest?.abort();
         previewRequest = null;
     }
 
+    function fadePreviewLayer(layer, visible) {
+        const opacity = Number(getComputedStyle(layer).opacity);
+        for (const animation of layer.getAnimations()) animation.cancel();
+        const target = Number(visible);
+        layer.style.opacity = target;
+        if (visible) layer.hidden = false;
+        if (layer === previewLoader) layer.setAttribute('aria-hidden', String(!visible));
+        const finish = () => {
+            if (visible) return;
+            if (layer === previewBody || layer === previewLoader) layer.hidden = true;
+            else layer.remove();
+        };
+        if (opacity === target || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            finish();
+            return;
+        }
+        layer.animate([{ opacity }, { opacity: target }], { duration: 180, easing: 'ease-out' }).onfinish = finish;
+    }
+
+    function showPreviewLayer(next) {
+        if (next === previewLayer) return;
+        const previous = previewLayer;
+        previewLayer = next;
+        if (previous) fadePreviewLayer(previous, false);
+        if (next) fadePreviewLayer(next, true);
+    }
+
     function fillPreview() {
-        if (!previewBlocks || !heroPreview.clientHeight) return;
-        const body = heroPreview.firstElementChild;
+        if (!previewBody || !previewBlocks || !heroPreview.clientHeight) return;
+        const body = previewBody;
         const limit = heroPreview.clientHeight * 1.08;
         const contents = document.createDocumentFragment();
         const block = document.createElement('template');
@@ -297,34 +324,42 @@
         }
     }
 
+    function displayPreview(post, blocks) {
+        if (previewBody?.hidden) previewBody.remove();
+        previewPost = post;
+        previewBlocks = blocks;
+        previewBody = previewTemplate.cloneNode(true);
+        heroPreview.insertBefore(previewBody, previewLoader);
+        if (blocks) fillPreview();
+        else previewBody.textContent = post.description;
+        showPreviewLayer(previewBody);
+    }
+
     async function showPreview(post) {
-        if (!post || previewPost === post && heroPreview.classList.contains('is-preview-visible') ||
-            previewRequest || !heroPreview.clientHeight) return;
+        if (!post || previewRequest) return;
+        if (previewPost === post) {
+            showPreviewLayer(previewBody);
+            return;
+        }
+        if (!heroPreview.clientHeight) return;
+        const cached = previewCache.get(post.preview);
+        if (cached) {
+            displayPreview(post, cached);
+            return;
+        }
+        showPreviewLayer(previewLoader);
         const request = new AbortController();
         previewRequest = request;
         try {
-            let blocks = previewCache.get(post.preview);
-            if (!blocks) {
-                const response = await fetch(post.preview, { signal: request.signal });
-                if (!response.ok) throw new Error('Preview unavailable');
-                blocks = await response.json();
-                if (!request.signal.aborted) {
-                    if (previewCache.size >= 16) previewCache.delete(previewCache.keys().next().value);
-                    previewCache.set(post.preview, blocks);
-                }
-            }
+            const response = await fetch(post.preview, { signal: request.signal });
+            if (!response.ok) throw new Error('Preview unavailable');
+            const blocks = await response.json();
             if (request.signal.aborted || previewRequest !== request) return;
-            previewPost = post;
-            previewBlocks = blocks;
-            fillPreview();
-            heroPreview.classList.add('is-preview-visible');
+            if (previewCache.size >= 16) previewCache.delete(previewCache.keys().next().value);
+            previewCache.set(post.preview, blocks);
+            displayPreview(post, blocks);
         } catch {
-            if (!request.signal.aborted && previewRequest === request) {
-                previewPost = post;
-                previewBlocks = null;
-                heroPreview.firstElementChild.textContent = post.description;
-                heroPreview.classList.add('is-preview-visible');
-            }
+            if (!request.signal.aborted && previewRequest === request) displayPreview(post, null);
         } finally {
             if (previewRequest === request) previewRequest = null;
         }
@@ -489,8 +524,8 @@
             } else {
                 offset = targetOffset = 0;
                 osuWheel.removeAttribute('aria-activedescendant');
-                setPreviewLoading();
-                heroPreview.classList.add('is-preview-empty');
+                abortPreviewRequest();
+                showPreviewLayer(null);
                 syncHeroSelection(null);
                 syncHeroCover('');
             }
@@ -656,13 +691,17 @@
 
         if (wheelMoving !== lastWheelMovingState) {
             container.classList.toggle('is-wheel-moving', wheelMoving);
-            if (wheelMoving) setPreviewLoading();
+            if (wheelMoving) abortPreviewRequest();
             lastWheelMovingState = wheelMoving;
         }
 
-        if (!wheelMoving) {
+        if (wheelMoving) {
+            const target = sourceTracks[clampOffset(Math.round(targetOffset))];
+            const ready = previewBody && (target === previewPost || previewCache.has(target.preview));
+            showPreviewLayer(ready ? previewBody : previewLoader);
+        } else {
             const post = sourceTracks[activeIndex];
-            if (post !== selectedPost) setPreviewLoading();
+            if (post !== selectedPost) abortPreviewRequest();
             syncHeroSelection(post);
             syncHeroCover(post.cover);
             showPreview(post);
@@ -864,6 +903,8 @@
         const timeline = container?.querySelector('.osu-timeline');
         timelineSlider = document.getElementById('osu-timeline-slider');
         if (!container || !osuWheel) return;
+        previewTemplate = heroPreview.querySelector('template').content.firstElementChild;
+        previewLayer = previewLoader = heroPreview.querySelector('.wheel-preview-loader');
         container.classList.add('is-wheel-revealed');
         updateWheelMetrics();
         lastTimelineValue = NaN;
@@ -882,13 +923,13 @@
                 post.searchPath = searchPath(post.href);
             }
         } catch {
-            heroPreview.classList.add('is-preview-empty');
+            showPreviewLayer(null);
             return;
         } finally {
             indexLoader.hidden = true;
         }
         if (!getTrackCount()) {
-            heroPreview.classList.add('is-preview-empty');
+            showPreviewLayer(null);
             return;
         }
         osuWheel.classList.add('is-wheel-ready');

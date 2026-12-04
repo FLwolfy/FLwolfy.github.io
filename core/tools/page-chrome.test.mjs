@@ -340,7 +340,7 @@ test('wheel summary places the description before stats, and the preview contain
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /\.track-detail\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)\n    form/);
+  assert.match(track, /\.track-detail\n\s+template\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)\n    form/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
 

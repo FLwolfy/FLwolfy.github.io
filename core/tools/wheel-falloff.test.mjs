@@ -134,7 +134,7 @@ test('reaching a card during motion does not move its selection glow until the s
       wheelHeight = 670;
       cardHeight = 92;
       getSlot = index => elements[index];
-      setPreviewLoading = syncHeroCover = showPreview = () => {};
+      syncHeroCover = showPreview = () => {};
       syncHeroSelection = post => { selectedPost = summary.current = post; };
       return (position, target, animate) => {
         offset = position;
@@ -170,6 +170,49 @@ test('reaching a card during motion does not move its selection glow until the s
   render(1, 1, false);
   assert.equal(summary.current, posts[1]);
   assert.deepEqual(selected(), [false, true]);
+});
+
+test('preview opacity retargets from the painted value and skips motion when reduced', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  let motion = true;
+  const window = { matchMedia: () => ({ matches: motion }) };
+  function layer(opacity) {
+    return {
+      opacity, style: {}, setAttribute() {},
+      getAnimations() { return this.animation ? [this.animation] : []; },
+      animate(frames, options) {
+        this.animation = { frames, options, cancel: () => { this.animation = null; } };
+        return this.animation;
+      },
+    };
+  }
+  const body = layer(1);
+  const loader = layer(0);
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.setup = (body, loader) => {
+      previewLayer = previewBody = body;
+      previewLoader = loader;
+      return showPreviewLayer;
+    };
+  })();`), { window, document: {}, getComputedStyle: el => ({ opacity: el.opacity }) });
+  const show = window.setup(body, loader);
+  show(loader);
+  assert.equal(body.animation.frames[1].opacity, 0);
+  assert.equal(loader.animation.frames[1].opacity, 1);
+  assert.equal(loader.animation.options.duration, 180);
+  body.opacity = .66;
+  loader.opacity = .34;
+  show(body);
+  assert.equal(body.animation.frames[0].opacity, .66);
+  assert.equal(loader.animation.frames[0].opacity, .34);
+  loader.animation.onfinish();
+  assert.equal(loader.hidden, true);
+  motion = false;
+  show(loader);
+  assert.equal(body.hidden, true);
+  assert.equal(loader.hidden, false);
+  assert.equal(loader.animation, null);
+  assert.equal(loader.style.opacity, 1);
 });
 
 test('summary height retargets from the displayed height and skips motion when reduced', () => {

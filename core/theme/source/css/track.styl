@@ -172,12 +172,6 @@ $wheel-hero-inset = grid-units(7);
   overflow: clip;
   padding: grid-units(1);
   mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
-
-  &.is-preview-visible, &.is-preview-empty {
-    .wheel-preview-loader {
-      display: none;
-    }
-  }
 }
 
 .wheel-preview-loader {
@@ -188,6 +182,10 @@ $wheel-hero-inset = grid-units(7);
   justify-content: center;
   align-items: center;
   color: var(--wheel-muted);
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 [data-theme="dark"] .track-detail {
@@ -195,18 +193,12 @@ $wheel-hero-inset = grid-units(7);
 }
 
 .track-info-description.track-md.md {
+  position: absolute;
+  inset: $space-8 $space-8 auto;
   opacity: 0;
-  flex: none;
   overflow-wrap: anywhere;
   font-size: $type-wheel-9;
   line-height: 1.42;
-
-  .is-preview-visible & {
-    opacity: 1;
-    @media (prefers-reduced-motion: no-preference) {
-      transition: opacity .16s ease-out;
-    }
-  }
 
   :is(h1, h2, h3, h4, h5, h6) {
     margin-block: $grid-half;
