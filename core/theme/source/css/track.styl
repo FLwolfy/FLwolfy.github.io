@@ -222,6 +222,22 @@ $wheel-hero-inset = grid-units(7);
   }
 }
 
+.wheel-search-row::before, .wheel-dropdown-trigger::before {
+  border: $hairline solid unquote('color-mix(in srgb, var(--wheel-line) 42%, var(--wheel-surface))');
+}
+
+.wheel-search-row:focus-within::before {
+  border-color: var(--wheel-line);
+  box-shadow: inset 0 0 0 $hairline var(--wheel-line);
+}
+
+@media (forced-colors: active) {
+  .wheel-search-row:focus-within::before {
+    outline: $hairline solid Highlight;
+    outline-offset: -($hairline);
+  }
+}
+
 .wheel-dropdown-menu {
   background: var(--wheel-surface);
   border-radius: $space-8;
@@ -238,7 +254,13 @@ $wheel-hero-inset = grid-units(7);
   }
 
   input {
+    appearance: none;
+    outline: none;
     font-weight: 700;
+
+    &::-webkit-search-decoration, &::-webkit-search-cancel-button {
+      display: none;
+    }
   }
 
   input::placeholder {
@@ -456,6 +478,13 @@ $wheel-hero-inset = grid-units(7);
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: $type-wheel-84;
+
+  mark {
+    border-radius: $grid-half;
+    padding-inline: $grid-half;
+    background: unquote('color-mix(in srgb, var(--wheel-line) 32%, var(--grey-0))');
+    color: var(--grey-9);
+  }
 }
 
 .track.active .wheel-card {

@@ -77,3 +77,13 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });
+
+test('hero search replaces native field decoration and highlights with themed styles', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.wheel-search input \{[^}]*appearance: none;[^}]*outline: none;/);
+  assert.match(css, /\.wheel-search input::-webkit-search-decoration,\s*\.wheel-search input::-webkit-search-cancel-button \{\s*display: none;/);
+  assert.match(css, /\.wheel-search-row:focus-within::before \{[^}]*border-color: var\(--wheel-line\);/);
+  assert.match(css, /\.wheel-search-row::before,\s*\.wheel-dropdown-trigger::before \{[^}]*border: [^;]+var\(--wheel-line\)/);
+  assert.match(css, /\.wheel-card-excerpt mark \{[^}]*background: color-mix\(in srgb, var\(--wheel-line\)[^}]*color: var\(--grey-9\);/);
+});
