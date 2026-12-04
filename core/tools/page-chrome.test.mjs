@@ -453,6 +453,8 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition/);
   assert.match(css, /#page-transition \.page-transition-title \{\s*animation: landing-fade-in 0\.4s .* both;/);
   assert.match(css, /#page-transition \.page-transition-braid \{\s*animation: landing-fade-in 0\.4s .* 0\.1s both;/);
+  assert.match(css, /#page-transition \.page-transition-braid \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
+  assert.match(css, /#page-transition \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
   assert.match(css, /#page-transition\.page-transition-heading-leaving \.page-transition-heading \{\s*opacity: 0;\s*transition: opacity 0\.26s ease-out;/);
   assert.match(css, /:root:not\(\.page-transition-font-ready\) #page-transition \.page-transition-title\[data-await-font="true"\] \{\s*visibility: hidden;\s*animation: none;/);
   assert.match(css, /\.page-transition-pending #page-transition \.braid-strip,[\s\S]*?animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) infinite alternate;\s*will-change: transform;/);
