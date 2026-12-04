@@ -38,7 +38,7 @@ mixin dropdown(id, name, options, multiple)
 - var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
 - var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
 - var searchIndex = theme.pagefind && theme.pagefind.enable ? url_for('/pagefind/pagefind.js') : undefined
-.osu-container(data-wheel-index=url_for('/wheel/index.json') data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
+.osu-container(data-wheel-index=url_for('/wheel/index.json?v=' + _wheel_version()) data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
     .wheel-preview-column
         .wheel-post-summary
             +summary(initialPost)

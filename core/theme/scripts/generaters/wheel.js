@@ -2,6 +2,12 @@
 const { createHash } = require('node:crypto');
 const { escapeHTML, stripHTML, url_for } = require('hexo-util');
 
+let version;
+hexo.extend.filter.register('before_generate', () => {
+    version = Date.now().toString(36);
+});
+hexo.extend.helper.register('_wheel_version', () => version);
+
 function previewBlocks(content) {
     const blocks = [];
     let remaining = 4200;

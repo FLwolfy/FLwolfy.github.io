@@ -321,12 +321,16 @@ test('wheel summary places the description before stats, and the preview contain
 test('wheel renders a single anchor-free card template and fetches independent data routes', () => {
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
-  assert.match(track, /data-wheel-index=url_for\('\/wheel\/index.json'\)/);
+  assert.match(track, /data-wheel-index=url_for\('\/wheel\/index\.json\?v=' \+ _wheel_version\(\)\)/);
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
   assert.match(generator, /JSON\.stringify\(previewBlocks\(/);
   assert.match(generator, /path: 'wheel\/index\.json'/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /\/track\.css\?v=' \+ _wheel_version\(\)/);
+  assert.match(layout, /\/track\.js\?v=' \+ _wheel_version\(\)/);
+  assert.match(generator, /filter\.register\('before_generate', \(\) => \{\s*version = Date\.now\(\)\.toString\(36\);/);
 });
 
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
