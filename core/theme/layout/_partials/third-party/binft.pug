@@ -37,7 +37,7 @@ if page.landingOnly || (page.__index && page.current === 1) || page.path === 'in
               else arrive();
             }
           });
-          window.addEventListener('pointerdown', finish, { capture: true, signal: skip.signal });
+          document.addEventListener('home-intro-skip', finish, { signal: skip.signal });
           root.classList.add('home-intro-typing');
         }, 300);
       });

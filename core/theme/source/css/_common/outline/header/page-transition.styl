@@ -56,6 +56,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .page-transition-pending,
+  .page-transition-leaving,
+  .home-intro:not(.home-intro-arriving) {
+    cursor: default;
+
+    body, body * {
+      pointer-events: none !important;
+    }
+  }
+
   .page-transition-leaving {
     background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%) fixed;
 
@@ -80,6 +90,16 @@
       &[hidden] {
         display: none;
       }
+    }
+  }
+
+  #page-transition {
+    .page-transition-title {
+      animation: landing-fade-in .4s $landing-rise-easing both;
+    }
+
+    .page-transition-braid {
+      animation: landing-fade-in .4s $landing-rise-easing .1s both;
     }
   }
 

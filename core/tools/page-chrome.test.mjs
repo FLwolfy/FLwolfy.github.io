@@ -49,7 +49,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.doesNotMatch(typing, /onNearEnd:/);
   assert.match(typing, /onComplete: \(\) => \{\s*skip.abort\(\);\s*root.classList.add\('home-intro-typed'\);\s*const arrive = \(\) => root.classList.add\('home-intro-arriving'\);\s*if \(window.playLandingInk\) window.playLandingInk\(document.getElementById\('imgs'\), title, arrive\);\s*else arrive\(\);/);
-  assert.match(typing, /window.addEventListener\('pointerdown', finish, \{ capture: true, signal: skip.signal \}\);/);
+  assert.match(typing, /document.addEventListener\('home-intro-skip', finish, \{ signal: skip.signal \}\);/);
   assert.match(css, /\.landing-only\.home-intro:not\(\.home-intro-typed\) \.home-subtitle/);
   assert.match(css, /\.landing-only\.home-intro-typed \.home-subtitle \{\s*animation: landing-fade-in /);
   const home = yaml.load(readFileSync(new URL('../../home/home.yml', import.meta.url), 'utf8'));
@@ -344,7 +344,7 @@ test('page transitions only delay eligible links and clear the leave state on bf
       hasAttribute: () => download, getAttribute: () => href };
     listeners.click({
       button: 0, ...options, target: { closest: () => link },
-      preventDefault: () => { prevented = true; },
+      preventDefault: () => { prevented = true; }, stopImmediatePropagation() {},
     });
     return prevented;
   };
@@ -360,7 +360,7 @@ test('page transitions only delay eligible links and clear the leave state on bf
   assert.equal(classes.has('page-transition-leaving'), true);
   assert.equal(JSON.parse(values.get('page-transition')).url, origin + '/blog/');
   assert.deepEqual(opened, []);
-  timers.get(450)();
+  timers.get(200)();
   assert.deepEqual(opened, [origin + '/blog/#section']);
   listeners.pageshow({ persisted: true });
   assert.equal(classes.size, 0);
@@ -376,8 +376,59 @@ test('the animated loader is opt-in and initial visibility requires transition s
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /#page-transition \{\s*display: none;/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.page-transition-pending #page-transition/);
+  assert.match(css, /#page-transition \.page-transition-title \{\s*animation: landing-fade-in 0\.4s .* both;/);
+  assert.match(css, /#page-transition \.page-transition-braid \{\s*animation: landing-fade-in 0\.4s .* 0\.1s both;/);
+  assert.match(css, /\.page-transition-pending body \*,[\s\S]*?\.home-intro:not\(\.home-intro-arriving\) body \* \{\s*pointer-events: none !important;/);
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.match(typing, /if \(!motion.matches \|\| root.classList.contains\('page-transition-pending'\)\) return;/);
+});
+
+test('intro input blocks global listeners and allows only the primary tap to skip typing', () => {
+  const source = readFileSync(new URL('../theme/source/js/intro-input.js', import.meta.url), 'utf8');
+  const handlers = new Map();
+  const body = { inert: false };
+  const state = { loading: true, typing: true };
+  const motion = { matches: true, addEventListener() {} };
+  let update, skips = 0;
+  const listen = (type, fn) => handlers.set(type, fn);
+  runInNewContext(source, {
+    document: {
+      body, documentElement: { matches: selector => selector.startsWith('.home-intro-typing') ? state.typing : state.loading },
+      addEventListener: listen, dispatchEvent: event => {
+        assert.equal(event.type, 'home-intro-skip');
+        skips++;
+      },
+    },
+    window: { addEventListener: listen },
+    matchMedia: () => motion, Event,
+    MutationObserver: class {
+      constructor(callback) { update = callback; }
+      observe() {}
+    },
+  });
+  const send = (type, fields = {}) => {
+    const event = { type, cancelable: true, preventDefault() { this.prevented = true; },
+      stopImmediatePropagation() { this.stopped = true; }, ...fields };
+    handlers.get(type)(event);
+    return Boolean(event.prevented && event.stopped);
+  };
+  handlers.get('readystatechange')();
+  assert.equal(body.inert, true);
+  for (const type of ['pointerover', 'click', 'wheel', 'touchstart', 'keydown']) assert.equal(send(type), true);
+  assert.equal(send('pointerdown', { isPrimary: true, button: 2 }), true);
+  assert.equal(skips, 0);
+  assert.equal(send('pointerdown', { isPrimary: true, button: 0, pointerId: 1 }), true);
+  assert.equal(skips, 1);
+  state.loading = false;
+  update();
+  assert.equal(body.inert, false);
+  assert.equal(send('click', { pointerId: 1 }), true);
+  assert.equal(send('click', { pointerId: 1 }), false);
+  motion.matches = false;
+  state.loading = true;
+  update();
+  assert.equal(send('keydown'), false);
+  assert.equal(body.inert, false);
 });
 
 test('only detail pages opt in to the content panel', () => {

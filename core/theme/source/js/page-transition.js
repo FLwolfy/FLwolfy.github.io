@@ -1,14 +1,13 @@
 (() => {
   const storageKey = 'page-transition';
-  const fade = 450;
-  const minimum = 550;
+  const fade = 200;
   const maximum = 2500;
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const pending = 'page-transition-pending';
   const leaving = 'page-transition-leaving';
   const arriving = 'page-transition-arriving';
-  let frame, leaveTimer, readyTimer, safetyTimer, overlay, content;
+  let frame, leaveTimer, safetyTimer, overlay;
   let mark;
 
   try {
@@ -37,11 +36,9 @@
   function reset() {
     cancelAnimationFrame(frame);
     clearTimeout(leaveTimer);
-    clearTimeout(readyTimer);
     clearTimeout(safetyTimer);
     root.classList.remove(leaving, pending, arriving);
     overlay?.classList.remove('page-transition-revealed');
-    if (content) content.inert = false;
   }
 
   window.addEventListener('pageshow', event => {
@@ -58,7 +55,7 @@
     const url = new URL(link.href, location.href);
     if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
         address(url.href) === address(location.href)) return;
-    if (root.classList.contains(leaving)) {
+    if (root.classList.contains(leaving) || root.classList.contains(pending)) {
       event.preventDefault();
       return;
     }
@@ -67,6 +64,7 @@
       sessionStorage.setItem(storageKey, mark);
     } catch { return; }
     event.preventDefault();
+    event.stopImmediatePropagation();
     root.style.setProperty('--page-transition-leave-duration', `${fade}ms`);
     root.classList.add(leaving);
     leaveTimer = setTimeout(() => location.assign(url.href), fade);
@@ -104,11 +102,9 @@
   if (!root.classList.contains(pending)) return;
   document.addEventListener('readystatechange', () => {
     overlay = document.getElementById('page-transition');
-    content = document.getElementById('container');
     const title = overlay?.querySelector('.page-transition-title span');
     const loader = overlay?.querySelector('.page-transition-loader');
     if (!title || !motion.matches || !root.classList.contains(pending)) return reset();
-    if (content) content.inert = true;
     animateBraid(overlay.querySelectorAll('.page-transition-braid path'));
 
     const home = root.classList.contains('landing-only');
@@ -116,7 +112,6 @@
       if (!root.classList.contains(pending)) return;
       clearTimeout(safetyTimer);
       cancelAnimationFrame(frame);
-      if (content) content.inert = false;
       if (home) root.classList.add('home-intro', 'home-intro-typing', 'home-intro-typed', 'home-intro-arriving');
       loader.addEventListener('transitionend', event => {
         if (event.target !== loader || event.propertyName !== 'opacity') return;
@@ -127,9 +122,10 @@
       root.classList.replace(pending, arriving);
     };
 
+    let bursting = false;
     function burst() {
-      if (!root.classList.contains(pending)) return;
-      clearTimeout(readyTimer);
+      if (bursting || !root.classList.contains(pending)) return;
+      bursting = true;
       clearTimeout(safetyTimer);
       if (!motion.matches) return reset();
       safetyTimer = setTimeout(reveal, 250);
@@ -143,14 +139,9 @@
     motion.addEventListener('change', () => {
       if (!motion.matches && (root.classList.contains(pending) || root.classList.contains(arriving))) reset();
     });
-    const loaded = document.readyState === 'complete' ? Promise.resolve() :
-      new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
-    const started = performance.now();
-    loaded.then(() => document.fonts?.ready).then(() => {
-      if (root.classList.contains(pending)) {
-        readyTimer = setTimeout(burst, Math.max(0, minimum - (performance.now() - started)));
-      }
-    });
+    document.addEventListener('DOMContentLoaded', () => {
+      Promise.resolve(document.fonts?.ready).then(burst, burst);
+    }, { once: true });
     safetyTimer = setTimeout(burst, maximum);
   }, { once: true });
 })();
