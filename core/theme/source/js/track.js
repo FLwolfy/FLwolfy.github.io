@@ -252,12 +252,11 @@
         }
     }
 
-    function filterTracks(tracks, { query, minutes, covers, group, tag, sort }) {
+    function filterTracks(tracks, { query, group, tag, sort }) {
         const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         return tracks.filter(post => {
             const searchable = [post.title, post.author, ...post.groups, ...post.tags].join(' ').toLowerCase();
             return terms.every(term => searchable.includes(term)) &&
-                post.minutes <= minutes && (!covers || post.cover) &&
                 (!group || post.groups.includes(group)) && (!tag || post.tags.includes(tag));
         }).sort((a, b) => {
             if (sort === 'title') return a.title.localeCompare(b.title);
@@ -267,20 +266,14 @@
     }
 
     function bindFilters() {
-        const form = container.querySelector('.lazer-controls');
-        const control = id => form.querySelector('#lazer-' + id);
-        const coverButton = control('covers');
-        const minutes = control('minutes');
-        const empty = container.querySelector('.lazer-empty');
+        const form = container.querySelector('.wheel-controls');
+        const control = id => form.querySelector('#wheel-' + id);
+        const empty = container.querySelector('.wheel-empty');
         const timeline = timelineSlider.closest('.osu-timeline');
         function applyFilters() {
             const current = sourceTracks[clampOffset(Math.round(targetOffset))];
-            const max = minutes.value === minutes.max;
-            control('time').value = max ? '∞' : minutes.value + 'm';
             sourceTracks = filterTracks(allTracks, {
                 query: control('search').value,
-                minutes: max ? Infinity : Number(minutes.value),
-                covers: coverButton.getAttribute('aria-pressed') === 'false',
                 group: control('group').value,
                 tag: control('collection').value,
                 sort: control('sort').value
@@ -307,10 +300,6 @@
         form.addEventListener('input', applyFilters);
         form.addEventListener('submit', event => {
             event.preventDefault();
-            applyFilters();
-        });
-        coverButton.addEventListener('click', () => {
-            coverButton.setAttribute('aria-pressed', String(coverButton.getAttribute('aria-pressed') !== 'true'));
             applyFilters();
         });
     }
@@ -815,7 +804,6 @@
         const shouldSnapSelectionVisual = frameNow < forceSelectionVisualUntil;
         const frac = offset - Math.floor(offset);
         const spacing = getSpacing();
-        const expandedHeight = isPortraitMode() ? 42 : 54;
         const radius = CONFIG.radius;
         const spacingPx = Math.sin(spacing * Math.PI / 180) * radius;
         const wheelMoving = isWheelMoving();
@@ -840,8 +828,7 @@
             const trackHeight = slotHeights[i] || 0;
 
             const x = CONFIG.offsetX + (1 - Math.cos(rad)) * radius * .64;
-            const expansion = clamp((sourceDiff - .25) / .75, 0, 1) * expandedHeight;
-            const y = centerY - trackHeight / 2 + logicalSlot * spacingPx + expansion;
+            const y = centerY - trackHeight / 2 + logicalSlot * spacingPx;
 
             const isValidSource = isValidSourceIndex(sourceIndex);
             const isSelected = isValidSource && sourceIndex === activeIndex;

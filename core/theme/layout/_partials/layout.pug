@@ -148,6 +148,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         != partial('_partials/third-party/google-analytics.pug', {}, {cache: true})
 
         != _js('siteInit.js')
+        script(src=url_for(theme.statics + theme.js + '/scrollbar.js') defer)
 
         if theme.widgets.fish && (!page.landingOnly || page.home.fish)
             != partial('_partials/third-party/fish.pug')

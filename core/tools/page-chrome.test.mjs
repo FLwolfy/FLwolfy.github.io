@@ -284,10 +284,10 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
   const track = theme('layout/_partials/third-party/track.pug');
-  for (const selector of ['.wheel-post-summary', '.lazer-controls', '#lazer-search', '#lazer-minutes', '#lazer-covers', '#lazer-sort', '#lazer-group', '#lazer-collection', '.lazer-expanded']) {
+  for (const selector of ['.wheel-post-summary', '.wheel-controls', '#wheel-search', '#wheel-sort', '#wheel-group', '#wheel-collection', '.wheel-card-meta', 'i.ic.i-clock', 'i.ic.i-calendar', 'i.ic.i-pen']) {
     assert.ok(track.includes(selector), selector);
   }
-  assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie/i);
+  assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 
 test('Pages deploys on push, schedule or manual dispatch and can fall back to the saved activity', () => {
@@ -322,7 +322,25 @@ test('page content is available without a startup mask or loader state', () => {
     @import '_common/components/third-party/third-party'
   `).include(cssDir).render();
   assert.match(styles, /body \{[^}]*overflow: auto;/);
+  assert.match(styles, /scrollbar-width: none;/);
+  assert.match(styles, /::-webkit-scrollbar[^{}]*\{\s*display: none;/);
+  assert.match(styles, /\.site-scrollbar \{[^}]*position: fixed;/);
+  assert.match(styles, /prefers-reduced-motion: no-preference[\s\S]*?\.site-scrollbar \{\s*transition: opacity/);
+  assert.match(layout, /\/scrollbar\.js'\) defer/);
   assert.doesNotMatch(styles, /#loading\b|loading-cat|body\.loaded|slideDownIn/);
+});
+
+test('overlay scrollbar maps percentages to thumb travel and handles short or overscrolled areas', () => {
+  const source = readFileSync(new URL('../theme/source/js/scrollbar.js', import.meta.url), 'utf8');
+  const window = {};
+  runInNewContext(source.replace('    const main = axes.map', '    window.metrics = metrics; return;\n    const main = axes.map'), {
+    window, document: { documentElement: {}, scrollingElement: {} }
+  });
+  const { metrics } = window;
+  assert.deepEqual({ ...metrics(200, 400, 1200, 400) }, { maximum: 800, size: 200 / 3, travel: 200 - 200 / 3, offset: (200 - 200 / 3) / 2 });
+  assert.equal(metrics(100, 100, 2000, 2500).offset, 76);
+  assert.equal(metrics(100, 100, 2000, -20).offset, 0);
+  assert.equal(metrics(16, 100, 100, 0).size, 16);
 });
 
 test('page transitions only delay eligible links and clear the leave state on bfcache restore', () => {

@@ -1,37 +1,88 @@
-::-webkit-scrollbar {
-  width: $space-5;
-  height: $space-5;
-  background: transparent;
-}
+*, *::before, *::after {
+  scrollbar-width: none;
 
-::-webkit-scrollbar-track {
-  border-radius: $space-5;
-  background: transparent;
-}
-
-::-webkit-scrollbar-track-piece {
-  background: transparent;
-}
-
-::-webkit-scrollbar-button {
-  background: transparent;
-  height: 0;
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: $space-20;
-  background-clip: padding-box;
-  background-color: var(--grey-3);
-  background-image: linear-gradient(45deg,var(--grey-1-a5) 25%,transparent 0,transparent 50%,var(--grey-1-a5) 0,var(--grey-1-a5) 75%,transparent 0,transparent);
-}
-
-$big-scrollbar {
   &::-webkit-scrollbar {
-    width: $space-8;
-    height: $space-8;
+    display: none;
+  }
+}
+
+.site-scrollbar {
+  --scroll-line: var(--color-purple);
+  --scroll-glow: var(--landscape-glow);
+  position: fixed;
+  z-index: $zindex-5 - 2;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  color: var(--scroll-line);
+  cursor: pointer;
+  border-radius: grid-units(2);
+
+  &::before {
+    content: '';
+    position: absolute;
+    background: unquote('color-mix(in srgb, var(--scroll-line) 55%, transparent)');
+    border-radius: inherit;
   }
 
-  &::-webkit-scrollbar-thumb {
-    background-color: var(--color-pink-light);
+  &[aria-orientation="vertical"] {
+    width: grid-units(2);
+
+    &::before {
+      inset: 0 calc(50% - $hairline);
+    }
   }
+
+  &[aria-orientation="horizontal"] {
+    height: grid-units(2);
+
+    &::before {
+      inset: calc(50% - $hairline) 0;
+    }
+  }
+
+  &.is-awake, &:focus-visible, &.is-dragging {
+    opacity: 1;
+  }
+
+  &:not([hidden]) {
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity .24s ease;
+  }
+
+  @media (pointer: coarse) {
+    &:not(.is-awake):not(.is-dragging) {
+      pointer-events: none;
+    }
+  }
+}
+
+.site-scroll-thumb {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: grid-units(2);
+  background: linear-gradient(var(--scroll-line), var(--scroll-glow), var(--scroll-line));
+  box-shadow: 0 0 grid-units(.75) var(--scroll-glow);
+  pointer-events: none;
+
+  [aria-orientation="vertical"] & {
+    width: $grid-half;
+    top: 0;
+    bottom: auto;
+  }
+
+  [aria-orientation="horizontal"] & {
+    height: $grid-half;
+    left: 0;
+    right: auto;
+  }
+}
+
+:is(.page-transition-pending, .page-transition-leaving, .home-intro:not(.home-intro-arriving)) .site-scrollbar {
+  visibility: hidden;
 }

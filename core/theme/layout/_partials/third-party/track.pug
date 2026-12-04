@@ -1,19 +1,13 @@
-mixin status(post)
-    span.lazer-status= post.sticky ? 'PINNED' : 'PUBLISHED'
-
 mixin summary(post)
     - var categories = post.categories.toArray()
-    - var tags = post.tags.toArray()
     - var byline = post.author || config.author
     - var minutes = readingMinutes(post)
     - var category = categories.map(item => item.name).join(' / ')
-    - var stats = [['Words', symbolsCount(post)], ['Reading', minutes + ' min'], ['Categories', categories.length], ['Tags', tags.length], ['Published', date(post.date)], ['Updated', date(post.updated || post.date)]]
-    .lazer-info
-        +status(post)
+    .wheel-info
         h1
             a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
-        .lazer-artist= byline
-        .lazer-metrics
+        p.wheel-byline= category ? byline + ' · ' + category : byline
+        .wheel-metrics
             span
                 i.ic.i-pen(aria-hidden="true")
                 = symbolsCount(post)
@@ -23,20 +17,6 @@ mixin summary(post)
             span
                 i.ic.i-calendar(aria-hidden="true")
                 = date(post.date)
-            span
-                i.ic.i-flag(aria-hidden="true")
-                = categories.length
-    .lazer-info-bottom
-        .lazer-credit
-            span.lazer-difficulty-badge= '★ ' + minutes + ' min'
-            if category
-                span= category + ' · '
-            span= 'by ' + byline
-        dl.lazer-stats
-            each stat in stats
-                .lazer-stat
-                    dt= stat[0]
-                    dd= stat[1]
 
 mixin card(post)
     - var categories = post.categories.toArray().map(item => item.name)
@@ -49,70 +29,59 @@ mixin card(post)
     - var link = url_for(post.link || post.path)
     .track(data-cover=coverUrl data-link=link data-title=title data-author=author data-minutes=minutes data-date=post.date.toISOString() data-groups=JSON.stringify(categories) data-tags=JSON.stringify(tags))
         .track-content
-            .lazer-card
+            .wheel-card
                 if coverUrl
-                    img.lazer-card-cover(src=coverUrl alt="" loading="lazy" decoding="async")
-                .lazer-card-text
-                    a.lazer-card-title(href=link)= title
-                    .lazer-artist= author
-                    .lazer-card-badges
-                        +status(post)
-                        span.lazer-mode(aria-hidden="true")
-                        span.lazer-dots(aria-hidden="true")
-                            each dot in [0, 1, 2, 3, 4]
-                                i
-            .lazer-expanded
-                span.lazer-expanded-mode(aria-hidden="true") ◉
-                .lazer-expanded-text
-                    span= (categories[0] ? categories[0] + ' · ' : '') + author
-                    .lazer-expanded-rating
-                        span.lazer-difficulty-badge= '★ ' + minutes + ' min'
-                        span.lazer-stars(aria-hidden="true") ★★★★★ · · · · ·
+                    img.wheel-card-cover(src=coverUrl alt="" loading="lazy" decoding="async")
+                .wheel-card-text
+                    a.wheel-card-title(href=link)= title
+                    .wheel-card-meta
+                        span
+                            i.ic.i-clock(aria-hidden="true")
+                            = minutes + ' min'
+                        span
+                            i.ic.i-calendar(aria-hidden="true")
+                            = date(post.date)
+                        span
+                            i.ic.i-pen(aria-hidden="true")
+                            = symbolsCount(post)
         template.wheel-post-template
             +summary(post)
 
 - var readingMinutes = post => Math.max(1, Math.round((post.length || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
-- var maxMinutes = Math.max(...posts.map(readingMinutes))
 - var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
 - var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
 .osu-container
     .wheel-post-summary
         +summary(initialPost)
-    form.lazer-controls(role="search" aria-label="Find posts")
-        .lazer-search-row
-            label.lazer-search
-                input#lazer-search(type="search" placeholder="search..." aria-label="Search posts")
-                output#lazer-matches(aria-live="polite")= posts.length + ' matches'
-            button.lazer-search-button(type="submit" aria-label="Search")
+    form.wheel-controls(role="search" aria-label="Find posts")
+        .wheel-search-row
+            label.wheel-search
+                input#wheel-search(type="search" placeholder="search..." aria-label="Search posts")
+                output#wheel-matches(aria-live="polite")= posts.length + ' matches'
+            button.wheel-search-button(type="submit" aria-label="Search")
                 i.ic.i-search(aria-hidden="true")
-        .lazer-filter-row
-            label.lazer-range
-                span(title="Based on reading time") Star Rating
-                input#lazer-minutes(type="range" min="1" max=maxMinutes value=maxMinutes aria-label="Maximum reading time")
-                output#lazer-time(for="lazer-minutes") ∞
-            button#lazer-covers(type="button" aria-pressed="true" aria-label="Include posts without covers" title="Include posts without covers") Show converts
-        .lazer-dropdown-row
+        .wheel-dropdown-row
             label
                 span Sort
-                select#lazer-sort(aria-label="Sort posts")
-                    option(value="date") Date Added
+                select#wheel-sort(aria-label="Sort posts")
+                    option(value="date") Newest
                     option(value="title") Title
                     option(value="time") Reading time
             label
-                span Group
-                select#lazer-group(aria-label="Filter by category")
-                    option(value="") None
+                span Category
+                select#wheel-group(aria-label="Filter by category")
+                    option(value="") All
                     each category in allCategories
                         option(value=category)= category
             label
-                span Collection
-                select#lazer-collection(aria-label="Filter by tag")
-                    option(value="") All posts
+                span Tag
+                select#wheel-collection(aria-label="Filter by tag")
+                    option(value="") All
                     each tag in allTags
                         option(value=tag)= tag
     .osu-wheel(tabindex="0" aria-label="Post selection")
         each post in posts
             +card(post)
-    p.lazer-empty(hidden) No matching posts
+    p.wheel-empty(hidden) No matching posts
     .osu-timeline
         input#osu-timeline-slider(type="range" min="0" max="0" value="0" step="1" aria-label="Post timeline")

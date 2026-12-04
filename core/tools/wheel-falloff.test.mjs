@@ -68,14 +68,15 @@ test('target selection crossfades only the latest decoded cover', async () => {
   assert.deepEqual(shown(), []);
 });
 
-test('song select combines text, duration, cover, category and tag filters before sorting', () => {
+test('post selection combines text, category and tag filters before sorting by reading time', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const window = {};
   runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.filterTracks = filterTracks; })();'), { window, document: {} });
   const post = { title: 'Night Sky', author: 'Ari', groups: ['Awards', 'Photography'], tags: ['stars'], minutes: 3, cover: '/image', date: '2025-04-03' };
   const second = { ...post, title: 'Another Night', cover: '/second', minutes: 2 };
-  const tracks = [post, second, { ...post, cover: '' }, { ...post, groups: ['Travel'] }, { ...post, tags: ['city'] }, { ...post, minutes: 9 }];
-  const controls = { query: 'night ARI', minutes: 3, covers: true, group: 'Photography', tag: 'stars', sort: 'time' };
-  assert.deepEqual(Array.from(window.filterTracks(tracks, controls)), [second, post]);
+  const withoutCover = { ...post, cover: '', minutes: 9 };
+  const tracks = [post, second, withoutCover, { ...post, groups: ['Travel'] }, { ...post, tags: ['city'] }];
+  const controls = { query: 'night ARI', group: 'Photography', tag: 'stars', sort: 'time' };
+  assert.deepEqual(Array.from(window.filterTracks(tracks, controls)), [second, post, withoutCover]);
   assert.equal(window.filterTracks(tracks, { ...controls, query: 'missing' }).length, 0);
 });
