@@ -304,6 +304,8 @@ test('the index hero owns the only post wheel and does not render a slideshow', 
   }
   assert.match(track, /input\(type=multiple \? 'checkbox' : 'radio'/);
   assert.doesNotMatch(track, /select#wheel-/);
+  const options = track.split('fieldset.wheel-dropdown-menu')[1].split('\n\n')[0];
+  assert.doesNotMatch(options, /\bbutton\b/);
   assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 

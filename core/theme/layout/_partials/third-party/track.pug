@@ -76,8 +76,6 @@ mixin dropdown(id, name, options, multiple)
             span.wheel-dropdown-value= multiple ? __('wheel.all') : options[0][1]
             span.wheel-dropdown-arrow(aria-hidden="true")
         fieldset.wheel-dropdown-menu(id='wheel-options-' + id aria-label=name hidden)
-            if multiple
-                button.wheel-dropdown-clear(type="button")= __('wheel.clear')
             each option, index in options
                 label.wheel-dropdown-option
                     input(type=multiple ? 'checkbox' : 'radio' name=id value=option[0] checked=!multiple && index === 0)

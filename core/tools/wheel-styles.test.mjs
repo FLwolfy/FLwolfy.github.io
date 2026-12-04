@@ -74,8 +74,9 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
   assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
-  assert.match(css, /\.track-detail \{[^}]*width: 80%;/);
-  assert.match(css, /\.osu-timeline \{[^}]*bottom: calc\(var\(--wheel-timeline-bottom/);
+  assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: calc\(var\(--wheel-fish-edge, 0%\) \+ 8px\);/);
+  assert.match(css, /\.track-detail \{[^}]*width: 80%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-radius: 0 8px 8px 0;/);
+  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 8px\);[^}]*bottom: calc\(var\(--wheel-fish-edge, 0%\) \+ 4px\);/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });

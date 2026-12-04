@@ -12,7 +12,6 @@ wheel:
   tag: 标签
   all: 全部
   selected: '已选 %s 项'
-  clear: 清除选择
   empty: 没有匹配的文章
   selection: 选择文章
   timeline: 文章进度

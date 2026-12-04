@@ -11,7 +11,6 @@ wheel:
   tag: Tag
   all: All
   selected: '%s selected'
-  clear: Clear selection
   empty: No matching posts
   selection: Post selection
   timeline: Post timeline

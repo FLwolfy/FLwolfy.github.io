@@ -118,13 +118,11 @@
         }
         const header = container.offsetParent;
         const fish = header.querySelector('#jsi-flying-fish-container');
-        const timelineEnd = fish?.getClientRects().length ? Math.min(header.clientHeight, fish.offsetTop) : header.clientHeight;
-        container.style.setProperty('--wheel-timeline-bottom', (container.offsetTop + container.clientHeight - timelineEnd) + 'px');
+        const fishEdge = fish?.getClientRects().length ? fish.offsetTop : header.clientHeight;
+        container.style.setProperty('--wheel-fish-edge', (container.offsetTop + container.clientHeight - fishEdge) + 'px');
         const controls = container.querySelector('.wheel-controls');
-        if (isPortraitMode()) {
-            const top = controls.getBoundingClientRect().bottom - container.getBoundingClientRect().top;
-            container.style.setProperty('--wheel-mobile-top', top + 'px');
-        }
+        const controlsBottom = controls.offsetTop + controls.offsetHeight;
+        container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
         const style = getComputedStyle(osuWheel);
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
@@ -310,7 +308,7 @@
         });
     }
 
-    function bindDropdowns(form, applyFilters) {
+    function bindDropdowns(form) {
         let expanded;
         function close(restoreFocus = false) {
             if (!expanded) return;
@@ -348,15 +346,11 @@
                 (menu.querySelector('input:checked') || menu.querySelector('input'))?.focus();
             });
             menu.addEventListener('input', updateSummary);
-            menu.addEventListener('click', event => {
-                if (event.target.matches('.wheel-dropdown-clear')) {
-                    for (const input of menu.querySelectorAll('input:checked')) input.checked = false;
-                    updateSummary();
-                    applyFilters();
-                } else if (!multiple && event.target.matches('input')) {
-                    close(true);
-                }
-            });
+            if (!multiple) {
+                menu.addEventListener('click', event => {
+                    if (event.target.matches('input')) close(true);
+                });
+            }
         }
         document.addEventListener('pointerdown', event => {
             if (expanded && !expanded.dropdown.contains(event.target)) close();
@@ -442,7 +436,7 @@
                 syncHeroSelection(-1);
             }
         }
-        bindDropdowns(form, applyFilters);
+        bindDropdowns(form);
         form.addEventListener('input', event => {
             if (event.target === search) updateQuery();
             else applyFilters();
@@ -507,7 +501,13 @@
         if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
-        container.offsetParent.addEventListener('fish-ready', handleResize, { once: true });
+        const header = container.offsetParent;
+        function observeFish() {
+            resizeObserver.observe(header.querySelector('#jsi-flying-fish-container'));
+            handleResize();
+        }
+        if (header.querySelector('#jsi-flying-fish-container')) observeFish();
+        else header.addEventListener('fish-ready', observeFish, { once: true });
     }
 
     // ================================
