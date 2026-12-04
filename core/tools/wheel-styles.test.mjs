@@ -16,7 +16,6 @@ test('post selection leaves the shared header height alone and keeps its crossfa
   assert.match(css, /\.wheel-hero-cover \{[^}]*transition: opacity/);
   assert.match(css, /\.wheel-hero-cover\.is-current \{\s*opacity: 1;/);
   assert.match(css, /\.osu-wheel \{[^}]*right: 0;/);
-  assert.match(css, /\.wheel-post-summary \{[^}]*border-radius: 8px;[^}]*clip-path: polygon[^}]*backdrop-filter: blur/);
 });
 
 test('straight-edged cards use the article card radius and keep their cover treatment and selection strip', () => {
@@ -39,10 +38,14 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.doesNotMatch(css, /lazer|difficulty/);
 });
 
-test('the hero search shares one surface flush with the right edge', () => {
+test('the hero panels use mirrored frosted wedges behind the nav and matching 8px corners', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
+  assert.match(css, /\.wheel-post-summary,\s*\.wheel-controls \{[^}]*top: -56px;[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\)/);
+  assert.match(css, /\.wheel-post-summary \{[^}]*clip-path: polygon\(0 0, 100% 0, 94% 100%, 0 100%\)/);
   assert.match(css, /\.wheel-controls \{[^}]*right: 0;/);
-  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-row label \{[^}]*background: var\(--wheel-surface\)/);
+  assert.match(css, /\.wheel-controls \{[^}]*clip-path: polygon\(0 0, 100% 0, 100% 100%, 6% 100%\)/);
+  assert.match(css, /\.wheel-search-row,\s*\.wheel-dropdown-row label \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
 });

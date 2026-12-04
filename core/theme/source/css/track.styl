@@ -1,6 +1,12 @@
 @import "_mixins";
 
+$wheel-hero-inset = grid-units(7);
+
 .blog-wheel-hero {
+  #nav:not(.show) {
+    background: unquote('color-mix(in srgb, var(--landscape-sky) 80%, transparent)');
+  }
+
   #brand {
     display: none;
   }
@@ -51,9 +57,8 @@
 
 .osu-container {
   position: absolute;
-  inset: grid-units(7) 0 grid-units(5);
+  inset: $wheel-hero-inset 0 grid-units(5);
   z-index: 1;
-  overflow: hidden;
   color: var(--text-color);
   text-shadow: none;
   pointer-events: none;
@@ -75,17 +80,20 @@
   --wheel-marker-ink: var(--landscape-ink);
 }
 
-.wheel-post-summary {
+.wheel-post-summary, .wheel-controls {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  padding: grid-units(2) 9% grid-units(2) grid-units(2.5);
-  z-index: 2;
+  top: -($wheel-hero-inset);
   border-radius: $space-8;
-  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
   background: var(--wheel-preview);
   backdrop-filter: blur(grid-units(2));
+}
+
+.wheel-post-summary {
+  left: 0;
+  width: 50%;
+  padding: ($wheel-hero-inset + grid-units(2)) 9% grid-units(2) grid-units(2.5);
+  z-index: 2;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
   pointer-events: auto;
 
   h1 {
@@ -130,17 +138,17 @@
 }
 
 .wheel-controls {
-  position: absolute;
-  top: $grid-half;
   right: 0;
   width: 43%;
+  padding: ($wheel-hero-inset + $grid-half) $space-8 $space-8 3%;
   z-index: 3;
   display: grid;
   gap: $grid-half;
-  pointer-events: auto;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 6% 100%);
 
   :is(input, select, button) {
     border: 0;
+    border-radius: $space-8;
     color: inherit;
     font: inherit;
     min-width: 0;
@@ -154,6 +162,7 @@
 
 .wheel-search-row, .wheel-dropdown-row {
   display: flex;
+  pointer-events: auto;
 }
 
 .wheel-dropdown-row {
@@ -162,7 +171,7 @@
 
 .wheel-search-row, .wheel-dropdown-row label {
   background: var(--wheel-surface);
-  border-radius: $space-10;
+  border-radius: $space-8;
 }
 
 .wheel-search {
@@ -365,15 +374,15 @@
 
 +mobile() {
   .osu-container {
-    inset: grid-units(7) 0 grid-units(4);
+    bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
   }
 
   .wheel-post-summary {
-    top: 0;
     inset-inline: grid-units(1);
     width: auto;
-    padding: grid-units(1) 9% grid-units(1) grid-units(2);
+    padding: ($wheel-hero-inset + grid-units(1)) 9% grid-units(1) grid-units(2);
+    z-index: 4;
 
     h1 {
       overflow: hidden;
@@ -393,9 +402,10 @@
   }
 
   .wheel-controls {
-    top: grid-units(14);
-    left: grid-units(1);
+    left: 0;
     width: auto;
+    padding-top: $wheel-hero-inset + grid-units(14);
+    padding-left: 7%;
   }
 
   .wheel-dropdown-row label {
