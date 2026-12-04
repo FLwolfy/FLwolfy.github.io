@@ -37,9 +37,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(data-dark=String(theme.darkmode)).
                 (() => {
                     const root = document.documentElement;
-                    window.addEventListener('pagereveal', event => {
-                        if (!root.classList.contains('page-transition-pending')) event.viewTransition?.skipTransition();
-                    });
                     try {
                         const mark = JSON.parse(sessionStorage.getItem('page-transition'));
                         sessionStorage.removeItem('page-transition');
@@ -65,8 +62,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if theme.widgets.titleTyping
             != partial('_partials/third-party/binft.pug')
         if theme.widgets.osuWheel && hasHeroWheel
-            link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
-            != _css('post.css')
             script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
         block head
         title
@@ -93,6 +88,10 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     requestAnimationFrame(align);
                     delete root.dataset.pageTransitionStart;
                 })();
+        if hasHeroWheel
+            link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
+            != _css('post.css')
+        block pageStyles
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")
                 div(class="inner")

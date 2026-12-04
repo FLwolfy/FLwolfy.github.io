@@ -1,0 +1,25 @@
+mixin loaderBraid()
+    .braid-window(aria-hidden="true")
+        - var steps = 30
+        - var frameHeight = 34
+        svg.braid-strip(viewBox=`0 0 180 ${frameHeight * (steps + 1)}` style=`--braid-offset: ${-100 * steps / (steps + 1)}%; --braid-steps: ${steps}`)
+            each frame in Array.from({ length: steps + 1 }, (_, i) => i)
+                g(transform=`translate(0 ${frame * frameHeight})`)
+                    each base, strand in [10, 17, 24]
+                        -
+                            const phase = (strand - 1) * 2 * Math.PI / 3;
+                            const radius = 7 / Math.sin(2 * Math.PI / 3);
+                            const twist = .7 * Math.PI * (1 - Math.cos(frame / steps * Math.PI));
+                            const height = x => {
+                                const t = x / 180;
+                                const envelope = Math.sin(Math.PI * t) ** 4;
+                                return base + radius * envelope * (Math.sin(phase + twist * envelope * (.65 + .7 * t)) - Math.sin(phase));
+                            };
+                            let curve = 'M0 ' + base;
+                            const span = 15;
+                            for (let x = 0; x < 180; x += span) {
+                                const next = x + span;
+                                const tangent = x => (height(x + 1) - height(x - 1)) * span / 6;
+                                curve += `C${x + 5} ${(height(x) + tangent(x)).toFixed(2)} ${next - 5} ${(height(next) - tangent(next)).toFixed(2)} ${next} ${height(next).toFixed(2)}`;
+                            }
+                        path(d=curve)

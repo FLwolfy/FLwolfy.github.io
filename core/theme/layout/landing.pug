@@ -1,7 +1,9 @@
 extends _partials/layout.pug
 
-block head
+block pageStyles
     != _css('post.css')
+
+block head
     if page.mountains.some(mountain => mountain.activity)
         script(src=url_for(theme.statics + theme.js + '/landing-ridge.js') defer)
 

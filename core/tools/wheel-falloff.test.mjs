@@ -134,7 +134,7 @@ test('reaching a card during motion does not move its selection glow until the s
       wheelHeight = 670;
       cardHeight = 92;
       getSlot = index => elements[index];
-      hidePreview = syncHeroCover = showPreview = () => {};
+      setPreviewLoading = syncHeroCover = showPreview = () => {};
       syncHeroSelection = post => { selectedPost = summary.current = post; };
       return (position, target, animate) => {
         offset = position;

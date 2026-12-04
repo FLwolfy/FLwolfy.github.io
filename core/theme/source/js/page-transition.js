@@ -34,12 +34,6 @@
     if (event.persisted) reset();
   });
 
-  window.addEventListener('pageswap', event => {
-    if (!root.classList.contains(navigating) || event.activation?.navigationType !== 'push') {
-      event.viewTransition?.skipTransition();
-    }
-  });
-
   document.addEventListener('click', event => {
     if (!motion.matches || event.defaultPrevented || event.button !== 0 ||
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

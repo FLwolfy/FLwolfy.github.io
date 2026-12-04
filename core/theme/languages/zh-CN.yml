@@ -13,6 +13,7 @@ wheel:
   all: 全部
   selected: '已选 %s 项'
   empty: 没有匹配的文章
+  loading: 加载中...
   selection: 选择文章
   timeline: 文章进度
 ridge:

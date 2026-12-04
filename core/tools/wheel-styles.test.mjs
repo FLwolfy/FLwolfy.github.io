@@ -83,7 +83,9 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
   assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-bottom: 0;[^}]*border-radius: 0 8px 0 0;/);
-  assert.match(css, /\.track-detail \{[^}]*overflow: clip;[^}]*transform: translateX\(-101%\);/);
+  assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
+  assert.doesNotMatch(css, /translateX\(-101%\)/);
+  assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
   assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 0;/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
@@ -97,7 +99,14 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed:has\(\.osu-wheel\.is-wheel-ready\) \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
   assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
   assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
-  assert.match(css, /\.osu-container:not\(\.has-wheel-moved\) \.track-detail:not\(\.is-preview-visible\) \{[^}]*translateX\(-16px\)/);
+  assert.match(css, /\.is-wheel-revealed \.track-detail \{\s*animation: wheel-enter-left /);
+  assert.match(css, /\.track-detail:not\(\.is-preview-visible\):not\(\.is-preview-empty\) \.braid-strip \{\s*animation: braid-travel /);
+  assert.match(css, /\.osu-timeline \{[^}]*right: calc\(2\.4% - 8px\);/);
+  assert.match(css, /\.osu-timeline input \{[^}]*cursor: default;/);
+  assert.match(css, /\.osu-timeline input::-webkit-slider-thumb \{[^}]*cursor: pointer;/);
+  assert.match(css, /\.osu-timeline input::-moz-range-thumb \{[^}]*cursor: pointer;/);
+  assert.match(css, /\.wheel-card \{[^}]*cursor: default;/);
+  assert.match(css, /\.track\.is-selected \.wheel-card \{\s*cursor: pointer;/);
   assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
   assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');

@@ -12,6 +12,7 @@ wheel:
   all: All
   selected: '%s selected'
   empty: No matching posts
+  loading: Loading...
   selection: Post selection
   timeline: Post timeline
 ridge:

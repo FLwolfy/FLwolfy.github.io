@@ -1,5 +1,6 @@
 @import '_variables';
 @import '_mixins';
+@import '_braid';
 
 #page-transition {
   --transition-sky: $landscape-sky-light;
@@ -39,28 +40,12 @@
     }
   }
 
-  .page-transition-braid {
-    display: block;
+  .braid-window {
+    braid-window();
     position: absolute;
     top: 100%;
     left: 6%;
     width: 88%;
-    aspect-ratio: 180 / 34;
-    overflow: hidden;
-    clip-path: inset(0);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-
-  .braid-strip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: auto;
   }
 }
 
@@ -71,32 +56,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
-  .page-transition-pending #page-transition,
-  .page-transition-navigating #page-transition {
-    view-transition-name: page-loader;
-  }
-
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(page-loader) {
-    animation: none;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-old(page-loader) {
-    display: none;
-  }
-
-  ::view-transition-new(page-loader) {
-    animation: page-loader-handoff 32ms linear both;
-    mix-blend-mode: normal;
-  }
-
   .page-transition-pending #page-transition,
   .page-transition-navigating #page-transition,
   #page-transition.page-transition-revealed:has(.hero-ink, .page-transition-loader:not([hidden])) {
@@ -107,16 +66,7 @@
   .page-transition-navigating #page-transition,
   #page-transition.page-transition-revealed {
     .braid-strip {
-      animation: braid-travel .9s steps(var(--braid-steps)) var(--page-transition-braid-delay, 0ms) infinite alternate;
-      will-change: transform;
+      braid-animation();
     }
   }
-}
-
-@keyframes page-loader-handoff {
-  from, to { opacity: 1; }
-}
-
-@keyframes braid-travel {
-  to { transform: translate3d(0, var(--braid-offset), 0); }
 }
