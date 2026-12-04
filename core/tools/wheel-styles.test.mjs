@@ -16,16 +16,25 @@ test('post selection leaves the shared header height alone and keeps its crossfa
   assert.match(css, /\.wheel-hero-cover \{[^}]*transition: opacity/);
   assert.match(css, /\.wheel-hero-cover\.is-current \{\s*opacity: 1;/);
   assert.match(css, /\.osu-wheel \{[^}]*right: 0;/);
-  assert.match(css, /\.wheel-post-summary \{[^}]*border-radius:[^}]*backdrop-filter: blur/);
+  assert.match(css, /\.wheel-post-summary \{[^}]*border-radius: 8px;[^}]*clip-path: polygon[^}]*backdrop-filter: blur/);
 });
 
-test('curved cards keep their cover treatment, metadata and a selection line', () => {
+test('diagonal cards use the article card radius and keep their cover treatment and selection strip', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /--wheel-card-height: 92px/);
-  assert.match(css, /\.wheel-card \{[^}]*border-radius:/);
+  const page = fileURLToPath(new URL('../theme/source/css/page.styl', import.meta.url));
+  const pageCss = stylus(readFileSync(page, 'utf8')).include(cssFolder).set('filename', page)
+    .define('hexo-config', function (key) {
+      return key.val === 'index.cover' || key.val === 'footer.icon.color' ? 'none' : false;
+    })
+    .render();
+  const article = pageCss.match(/\.segments > \.item \{\s*display: flex;[^}]+\}/)[0];
+  const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
+  assert.match(css, /\.wheel-card \{[^}]*clip-path: polygon\(var\(--wheel-cut\) 0/);
+  assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
   assert.match(css, /\.wheel-card::after \{[^}]*linear-gradient\(90deg/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
-  assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*background: var\(--wheel-line\)/);
+  assert.match(css, /\.track\.active \.wheel-card::before \{[^}]*content: '›';[^}]*background: var\(--wheel-marker\)/);
   assert.doesNotMatch(css, /lazer|difficulty/);
 });

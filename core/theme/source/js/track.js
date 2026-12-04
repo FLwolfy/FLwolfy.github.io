@@ -7,17 +7,16 @@
         visibleCount: 11,          // 右侧可见条目数量（奇数）
         edgeOpacity: 0.15,
         opacityFalloffPower: 1.5,
-        spacing: 15,               // 每条条目角度间隔（度数）
-        mobileSpacing: 12,         // 移动端 spacing
-
-        radius: 324,               // 圆弧半径
+        spacing: 84,
+        mobileSpacing: 67,
+        stagger: 16,
+        mobileStagger: 9,
         scrollUnit: 120,           // 一格滚动单位
         scrollDirection: 1,        // 滚动方向：1 为默认，-1 为反向
         touchDirection: -1,        // 触控方向：1 为默认，-1 为反向
         animateSpeed: 5,           // 动画速度（数值越大越快）
         touchMoveFactor: 0.05,     // 触屏/拖拽灵敏度
         transformFollowMs: 200,    // JS 模拟 transform 0.2s 的追随时长
-        offsetX: 0,                // X 轴偏移
         snapDelay: 70,             // 自动吸附延迟（ms）
         gapThreshold: 0.01,        // 位置差异阈值（小于该值时认为已到达目标位置）
         settleThreshold: 0.002,    // 贴近目标后直接钉住，避免静止态仍反复写 transform
@@ -588,15 +587,6 @@
     }
 
     // ================================
-    // 获取当前 spacing（响应式）
-    // ================================
-    function getSpacing() {
-        return getComputedStyle(document.documentElement).getPropertyValue('--grid-tier').trim() === 'phone'
-            ? CONFIG.mobileSpacing
-            : CONFIG.spacing;
-    }
-
-    // ================================
     // 自动吸附函数
     // ================================
     function startSnapTimer() {
@@ -803,9 +793,9 @@
         const activeIndex = isValidSourceIndex(forcedActiveIndex) ? forcedActiveIndex : computedActiveIndex;
         const shouldSnapSelectionVisual = frameNow < forceSelectionVisualUntil;
         const frac = offset - Math.floor(offset);
-        const spacing = getSpacing();
-        const radius = CONFIG.radius;
-        const spacingPx = Math.sin(spacing * Math.PI / 180) * radius;
+        const portrait = isPortraitMode();
+        const spacing = portrait ? CONFIG.mobileSpacing : CONFIG.spacing;
+        const stagger = portrait ? CONFIG.mobileStagger : CONFIG.stagger;
         const wheelMoving = isWheelMoving();
         const followFactor = getTransformFollowFactor(deltaSec);
         const visualHighlightIndex = activeIndex;
@@ -823,12 +813,10 @@
             const sourceDiff = sourceIndex - offset;
 
             const logicalSlot = (i - frac) - getLeadSlotCount();
-            const angle = logicalSlot * spacing;
-            const rad = angle * Math.PI / 180;
             const trackHeight = slotHeights[i] || 0;
 
-            const x = CONFIG.offsetX + (1 - Math.cos(rad)) * radius * .64;
-            const y = centerY - trackHeight / 2 + logicalSlot * spacingPx;
+            const x = Math.abs(logicalSlot) * stagger;
+            const y = centerY - trackHeight / 2 + logicalSlot * spacing;
 
             const isValidSource = isValidSourceIndex(sourceIndex);
             const isSelected = isValidSource && sourceIndex === activeIndex;

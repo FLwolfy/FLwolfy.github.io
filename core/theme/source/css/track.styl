@@ -58,22 +58,34 @@
   text-shadow: none;
   pointer-events: none;
   --wheel-card-height: grid-units(11.5);
-  --wheel-surface: unquote('color-mix(in srgb, var(--grey-0) 83%, var(--landscape-ink))');
-  --wheel-line: unquote('color-mix(in srgb, var(--color-purple) 60%, var(--grey-0))');
-  --wheel-muted: unquote('color-mix(in srgb, var(--text-color) 75%, var(--grey-0))');
+  --wheel-surface: var(--grey-1);
+  --wheel-preview: unquote('color-mix(in srgb, var(--wheel-surface) 87%, transparent)');
+  --wheel-line: var(--color-purple);
+  --wheel-muted: var(--grey-5);
+  --wheel-marker: var(--grey-0);
+  --wheel-marker-ink: var(--grey-7);
+  --wheel-cut: grid-units(2);
+}
+
+[data-theme="dark"] .osu-container {
+  color-scheme: dark;
+  color: var(--grey-7);
+  --wheel-surface: var(--landscape-ink);
+  --wheel-muted: var(--grey-7);
+  --wheel-marker: var(--landscape-glow);
+  --wheel-marker-ink: var(--landscape-ink);
 }
 
 .wheel-post-summary {
   position: absolute;
-  top: grid-units(3);
-  left: unquote('max(%s, (100% - var(--layout-width)) / 2)' % grid-units(2));
-  width: 43%;
-  max-width: grid-units(80);
-  padding: grid-units(3) grid-units(4);
+  top: 0;
+  left: 0;
+  width: 50%;
+  padding: grid-units(2) 9% grid-units(2) grid-units(2.5);
   z-index: 2;
-  border: $hairline solid var(--wheel-line);
-  border-radius: grid-units(4) grid-units(8) grid-units(4) grid-units(4);
-  background: unquote('color-mix(in srgb, var(--wheel-surface) 90%, transparent)');
+  border-radius: $space-8;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  background: var(--wheel-preview);
   backdrop-filter: blur(grid-units(2));
   pointer-events: auto;
 
@@ -148,7 +160,7 @@
 
 .wheel-search, .wheel-search-button, .wheel-dropdown-row label {
   background: var(--wheel-surface);
-  border-radius: grid-units(3);
+  border-radius: $space-10;
 }
 
 .wheel-search {
@@ -234,7 +246,8 @@
   display: flex;
   align-items: center;
   margin-left: 15%;
-  border-radius: grid-units(5) 0 0 grid-units(5);
+  border-radius: $space-8;
+  clip-path: polygon(var(--wheel-cut) 0, 100% 0, 100% 100%, 0 100%);
   background: $ink-wheel-cover-base;
   box-shadow: 0 $grid-half grid-units(1.75) $ink-wheel-cover-veil;
 
@@ -260,7 +273,7 @@
 .wheel-card-text {
   max-width: 100%;
   min-width: 0;
-  padding: 0 grid-units(4);
+  padding: 0 grid-units(3);
   line-height: 1.2;
 }
 
@@ -283,16 +296,18 @@
 
 .track.active .wheel-card {
   margin-left: 0;
-  border: $hairline solid var(--wheel-line);
+  box-shadow: inset 0 0 0 $hairline var(--wheel-line);
 
   &::before {
-    content: '';
-    align-self: center;
-    flex: 0 0 $grid-half;
-    height: 52%;
-    margin-left: grid-units(1);
-    border-radius: grid-units(1);
-    background: var(--wheel-line);
+    content: '›';
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    flex: 0 0 calc(var(--wheel-cut) * 1.5);
+    padding-left: $grid-half;
+    background: var(--wheel-marker);
+    color: var(--wheel-marker-ink);
+    font-weight: 800;
   }
 }
 
@@ -344,21 +359,21 @@
   z-index: 2;
   padding: $grid-half grid-units(2);
   background: var(--wheel-surface);
-  border-radius: grid-units(2);
+  border-radius: $space-10;
 }
 
 +mobile() {
   .osu-container {
     inset: grid-units(7) 0 grid-units(4);
     --wheel-card-height: grid-units(9);
+    --wheel-cut: grid-units(1.5);
   }
 
   .wheel-post-summary {
     top: 0;
     inset-inline: grid-units(1);
     width: auto;
-    padding: grid-units(1) grid-units(2);
-    border-radius: grid-units(2);
+    padding: grid-units(1) 9% grid-units(1) grid-units(2);
 
     h1 {
       overflow: hidden;

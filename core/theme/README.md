@@ -16,7 +16,7 @@ the Pagefind CLI against the generated output.
 
 The layout renders optional widgets directly. Enable `widgets.titleTyping`,
 `widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's
-theme config. The post index hero uses a curved post selector with a cover
+theme config. The post index hero uses a diagonally stacked post selector with a cover
 backdrop, metadata, and search, category and tag filters.
 The background shows the targeted post's cover or falls back to a theme gradient. Set
 `widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
