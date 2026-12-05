@@ -121,36 +121,48 @@
   .item > a {
     max-width: 100%;
     overflow-wrap: anywhere;
-
-    &::before {
-      content: none;
-    }
   }
 
   > .item {
+    padding-block: $space-8;
+
     > a {
-      padding-block: $space-4;
+      display: flex;
+      align-items: baseline;
+
+      &::before {
+        content: none;
+      }
+
+      .ic {
+        flex: none;
+      }
     }
 
-    &:is(.active, :hover):not(.dropdown) > a .nav-label,
-    > a:focus-visible .nav-label {
-      text-decoration: underline;
-      text-underline-offset: $space-4;
-      text-decoration-thickness: $hairline;
-      text-decoration-skip-ink: none;
+    .nav-label {
+      position: relative;
+      min-width: 0;
+      @extend $hover-underline;
+
+      &::before {
+        the-transition(.4s);
+      }
+    }
+
+    &:is(.active, :hover):not(.dropdown) > a .nav-label::before {
+      width: 100%;
     }
   }
 
   .item.dropdown > a::after {
-    visibility: hidden;
+    display: none;
   }
 
   .item.dropdown .submenu {
     display: block;
     position: static;
-    width: auto;
+    width: fit-content;
     margin: $space-4 0 0 $space-16;
-    padding-inline-start: $space-8;
     border-inline-start: $hairline solid var(--grey-4);
     border-radius: 0;
     background: none;
@@ -160,51 +172,9 @@
     &::before {
       content: none;
     }
-
-    .item {
-      padding: 0;
-      color: inherit;
-      background: none;
-      box-shadow: none;
-
-      > a {
-        display: flex;
-        align-items: baseline;
-        gap: $space-8;
-        width: 100%;
-        padding: $space-4 $space-8;
-        border-radius: $space-8;
-        transform: none;
-        color: inherit;
-
-        .ic {
-          flex: 0 0 $space-16;
-          margin: 0;
-          text-align: center;
-        }
-      }
-
-      &:is(.active, :hover) > a,
-      > a:focus-visible {
-        background: var(--grey-9-a1);
-      }
-
-      &.active > a .nav-label {
-        font-weight: bold;
-      }
-    }
   }
 }
 
 #nav #header-menu > .item > a {
-  display: flex;
-  align-items: baseline;
-  gap: $space-8;
   width: max-content;
-
-  .ic {
-    flex: 0 0 $space-16;
-    margin: 0;
-    text-align: center;
-  }
 }

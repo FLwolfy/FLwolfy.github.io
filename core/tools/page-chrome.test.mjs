@@ -330,8 +330,10 @@ test('the shared header links to the configured GitHub profile and the wheel own
   const links = theme('layout/_partials/sidebar/menu.pug');
   assert.match(links, /<span class="nav-label">/);
   const menuStyles = theme('source/css/_common/outline/header/menu.styl');
-  assert.match(menuStyles, /:not\(\.dropdown\) > a \.nav-label,[\s\S]*?text-decoration: underline;/);
-  assert.match(menuStyles, /\.item\.dropdown \.submenu \{[^&]*width: auto;[\s\S]*?&:is\(\.active, :hover\) > a,[\s\S]*?background: var\(--grey-9-a1\);/);
+  assert.match(menuStyles, /\.nav-label \{[^}]*@extend \$hover-underline;/);
+  assert.match(menuStyles, /:not\(\.dropdown\) > a \.nav-label::before \{\s*width: 100%;/);
+  assert.match(menuStyles, /\.item\.dropdown \.submenu \{[^&]*width: fit-content;/);
+  assert.match(menuStyles, /&:hover, &\.active \{\s*@extend \$color-btn;/);
   assert.doesNotMatch(theme('layout/_partials/footer.pug'), /site-search|pagefind/);
   assert.doesNotMatch(theme('layout/_partials/layout.pug'), /pagefind_mount/);
   assert.doesNotMatch(theme('client/pjax/siteInit.ts'), /initializePagefindSearch|site-search/);
