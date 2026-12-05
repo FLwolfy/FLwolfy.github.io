@@ -37,7 +37,7 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);[^}]*box-shadow: [^;]*var\(--wheel-card-shadow\);/);
   assert.match(css, /\.wheel-card::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
   assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: transparent;[^}]*--wheel-card-text-shadow: 0 0 1px var\(--grey-1\),/);
-  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\)::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-surface\), transparent\);[^}]*opacity: 0\.005;/);
+  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\)::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-surface\), transparent\);[^}]*opacity: 0\.15;/);
   assert.match(css, /\[data-theme="dark"\] \.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*--wheel-card-text-shadow: 0 0 4px var\(--landscape-ink\);/);
   assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow\);/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
