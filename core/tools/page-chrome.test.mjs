@@ -422,6 +422,16 @@ test('non-landing pages and their inner scrolling regions use native overscroll 
   assert.match(layout, /html\(.*'landing-only': page\.landingOnly/);
 });
 
+test('only the article H1 marker number has extra space after its warning icon', () => {
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const css = stylus(
+    "@import '_variables'\n@import '_mixins'\n@import '_common/components/post/expand'"
+  ).include(cssDir).render();
+  assert.match(css, /\.md h1 \.anchor::before \{[^}]*content: "⚠️" !important;/);
+  assert.match(css, /\.article \.md h1 \.anchor::after \{\s*transform: translateX\(4px\);/);
+  assert.doesNotMatch(css, /\.article \.md h[2-6] \.anchor::after \{[^}]*transform:/);
+});
+
 test('the hero cue eases into main content, can be interrupted, and honors reduced motion', () => {
   const script = readFileSync(new URL('../theme/source/js/hero-scroll.js', import.meta.url), 'utf8');
   const page = { scrollTop: 0, scrollHeight: 2000, clientHeight: 900 };
