@@ -4,14 +4,14 @@ include ../_mixin/braid.pug
 - var covers
 - var wheelPosts = theme.widgets.osuWheel && page.wheelPosts && page.wheelPosts.toArray()
 - var hasHeroWheel = Boolean(wheelPosts && wheelPosts.length)
-- covers = page.landingOnly || hasHeroWheel ? null : _cover_index(page)
+- covers = page.landingOnly || page.worksFilm || hasHeroWheel ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = !page.landingOnly && !hasHeroWheel && theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = !page.landingOnly && !page.worksFilm && !hasHeroWheel && theme.homeConfig?.coverConfig?.enableCover
 - var tocMarkup = is_post() && page.toc !== false && page.sidebar !== false ? toc((page.content || '').replace(/<h1[^>]*>.*?<\/h1>/gi, '')) : ''
 
 doctype html
-html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly, 'blog-wheel-hero': hasHeroWheel})
+html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly, 'blog-wheel-hero': hasHeroWheel, 'works-film-hero': page.worksFilm})
     head
         != partial('_partials/head/head.pug', {}, {cache: true})
         if enablePreload && enableCover && (enableFixedCover || covers)
@@ -100,15 +100,18 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     div(id="brand")
                         div(class="pjax")
                             block header
-                                a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
-                                    if alternate
-                                        p(class="artboard")
-                                            != alternate
-                                    h1(itemprop="name headline" class="title")
-                                        != title
-                                if subtitle
-                                    p(class="meta" itemprop="description")
-                                        != `= ${subtitle} =`
+                                if page.worksFilm
+                                    h1.artboard(itemprop="name headline")= page.worksFilm.title
+                                else
+                                    a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
+                                        if alternate
+                                            p(class="artboard")
+                                                != alternate
+                                        h1(itemprop="name headline" class="title")
+                                            != title
+                                    if subtitle
+                                        p(class="meta" itemprop="description")
+                                            != `= ${subtitle} =`
 
                     != partial('_partials/header.pug')
                 div(id="imgs" class="pjax")

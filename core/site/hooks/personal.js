@@ -27,6 +27,7 @@ hexo.extend.generator.register('personal', async ({ data }) => {
       data: {
         title, description, work, sidebar: false,
         ...(layout === 'landing' && { title: home.title, landingOnly: true, home, mountains }),
+        ...(layout === 'works' && data.worksFilm && { worksFilm: data.worksFilm }),
       },
     };
   }));

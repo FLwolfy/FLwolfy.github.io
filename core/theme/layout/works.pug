@@ -1,5 +1,17 @@
 extends index.pug
 
+append pageStyles
+    if page.worksFilm
+        != _css('works-film.css')
+
+append head
+    if page.worksFilm
+        script(src=url_for(theme.statics + theme.js + '/works-film.js') defer)
+
+block heroContent
+    if page.worksFilm
+        include _partials/works-film.pug
+
 block indexContent
     h2.divider= __('menu.works')
     if site.data.works.length

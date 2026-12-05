@@ -1,0 +1,10 @@
+title: Portfolio
+label: 作品胶卷
+sampleLabel: 封面示例
+samples:
+  - {title: '01', cover: images/carousel/cover1.webp}
+  - {title: '02', cover: images/carousel/cover2.webp}
+  - {title: '03', cover: images/carousel/cover3.webp}
+  - {title: '04', cover: images/carousel/cover4.webp}
+  - {title: '05', cover: images/carousel/cover5.webp}
+  - {title: '06', cover: images/carousel/cover6.webp}

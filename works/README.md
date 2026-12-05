@@ -4,6 +4,11 @@ Add a work at `works/<slug>/work.yml` and put its media in `assets/`.
 The build validates each entry and publishes it at `/works/<slug>/`.
 Tags are displayed with each project. No per-project HTML or CSS is needed.
 
+`film.yml` configures the hero title, filmstrip and its empty-collection samples.
+Sample covers reference published images under `core/site/static/images/`
+and are labeled for assistive technology, non-linking frames. Once works exist, the strip shows their
+covers (or a hero image or video poster) and links to their detail pages.
+
 ```yaml
 title: My project
 summary: One sentence describing the project.

@@ -1,0 +1,183 @@
+@import "_variables";
+@import "_mixins";
+
+.works-film-hero #header {
+  --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
+  --film-frame-height: calc(var(--film-frame-width) / 1.4);
+
+  #imgs {
+    background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
+    pointer-events: none;
+
+    &::before, &::after {
+      display: none;
+    }
+  }
+
+  #brand {
+    position: absolute;
+    height: auto;
+    min-height: 0;
+    padding-block: 0;
+
+    h1.artboard {
+      margin: 0;
+      font-size: $font-size-logo;
+      font-weight: normal;
+      letter-spacing: normal;
+    }
+  }
+
+  &:has(.works-film) #brand {
+    --film-title-gap: $space-8;
+    top: calc(var(--film-title-edge, 62% - var(--film-frame-height) / 2) - var(--film-title-gap));
+    transform: translateY(-100%);
+  }
+
+  &:not(:has(.works-film)) #brand {
+    height: 35%;
+  }
+
+  &:has(.works-film[data-depth]) {
+    min-height: s('min(%s, %s)', $viewport-width-100 * .44, $viewport-height-100);
+
+    @media (min-aspect-ratio: 2/1) {
+      .hero-scroll-down { bottom: 0; }
+    }
+  }
+
+  +mobile() {
+    --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
+  }
+}
+
+.works-film {
+  position: absolute;
+  inset: 28% 0 4%;
+  color: $landscape-text-light;
+}
+
+.works-film-canvas, .works-film-scroll {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.works-film-canvas {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.works-film-scroll {
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+
+  &::-webkit-scrollbar { display: none; }
+  &[data-dragging], &[data-dragging] a { cursor: grabbing; }
+  &:focus-visible { outline: $hairline solid var(--color-purple); outline-offset: -($grid-half); }
+}
+
+.works-film:not([data-depth]) .works-film-scroll {
+  inset-inline: 6%;
+  width: auto;
+}
+
+.works-film-frames {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.works-film-frame {
+  flex: none;
+  position: relative;
+  width: var(--film-frame-width);
+  height: var(--film-frame-height);
+  padding-inline: calc(var(--film-frame-width) * .014);
+}
+
+.works-film:not([data-depth]) .works-film-frame {
+  padding-block: calc(var(--film-frame-height) * .134) calc(var(--film-frame-height) * .138);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: unquote('color-mix(in srgb, var(--landscape-ink) 22%, black)');
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='rail' width='125' height='1000' patternUnits='userSpaceOnUse'%3E%3Cpath fill-rule='evenodd' d='M0 0H125V1000H0Z M49 34h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9V43q0-9 9-9Z M49 885h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9v-44q0-9 9-9Z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23rail)' d='M0 0H1000V1000H0Z'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+  }
+}
+
+.works-film[data-depth] {
+  inset: 0;
+  @media (min-aspect-ratio: 2/1) {
+    inset-block-start: $space-16;
+    inset-block-end: -($space-16);
+  }
+
+  .works-film-canvas { visibility: visible; }
+  .works-film-scroll { overflow: clip; }
+  .works-film-frames { justify-content: start; }
+  .works-film-frame { height: 100%; }
+  .works-film-cover {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: var(--film-hit-w, 0);
+    height: var(--film-hit-h, 0);
+    transform: translate(var(--film-hit-x, 0), var(--film-hit-y, 0));
+    clip-path: var(--film-hit-path, inset(50%));
+    background: none;
+
+    img { opacity: 0; }
+  }
+}
+
+.works-film-cover {
+  position: relative;
+  display: grid;
+  align-items: end;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: $grid-half;
+  background: var(--landscape-ink);
+  color: inherit;
+  user-select: none;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  span {
+    position: relative;
+    justify-self: start;
+    padding: $grid-half $space-8;
+    margin: $grid-half;
+    border-radius: $grid-half;
+    background: var(--landscape-ink);
+    font-size: $font-size-smallest;
+  }
+
+  &:hover, &:focus-visible {
+    outline: $hairline solid var(--landscape-glow);
+    outline-offset: -($grid-half);
+
+    img { opacity: .88; }
+  }
+}

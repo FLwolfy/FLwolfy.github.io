@@ -103,6 +103,25 @@ function readWorks(root) {
     .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name));
 }
 
+function readWorksFilm(root) {
+  const file = 'works/film.yml';
+  if (!fs.existsSync(path.join(root, file))) return null;
+  const film = readYaml(root, file);
+  const { fail, text, list } = validator(root, file);
+  text(film?.title, 'title');
+  text(film?.label, 'label');
+  text(film?.sampleLabel, 'sampleLabel');
+  list(film?.samples, 'samples', (sample, field) => {
+    text(sample?.title, field + '.title');
+    if (!/^images\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_-]+\.(?:avif|webp|png|jpe?g)$/i.test(sample?.cover ?? '') ||
+        sample.cover.split('/').some(part => part === '.' || part === '..') ||
+        !fs.statSync(path.join(root, 'core/site/static', sample.cover), { throwIfNoEntry: false })?.isFile()) {
+      fail(field + '.cover', 'must name an existing published image under core/site/static/images');
+    }
+  });
+  return film;
+}
+
 function readHome(root) {
   const file = 'home/home.yml';
   const { fail, text, asset } = validator(root, file);
@@ -159,4 +178,4 @@ function readRidge(root) {
   return ridge;
 }
 
-module.exports = { readYaml, readWorks, readHome, readRidge };
+module.exports = { readYaml, readWorks, readWorksFilm, readHome, readRidge };
