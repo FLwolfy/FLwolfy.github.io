@@ -90,12 +90,10 @@ $wheel-hero-inset = grid-units(7);
   --wheel-line: var(--color-purple);
   --wheel-muted: var(--grey-5);
   --wheel-card-ink: var(--text-color);
-  --wheel-card-base: unquote('color-mix(in srgb, var(--grey-1) 0.5%, transparent)');
-  --wheel-card-cover-base: unquote('color-mix(in srgb, var(--grey-1) 25%, transparent)');
+  --wheel-card-base: unquote('color-mix(in srgb, var(--grey-1) 25%, transparent)');
   --wheel-card-shadow: var(--grey-6-a2);
   --wheel-card-scrim: unquote('color-mix(in srgb, var(--grey-1) 87%, transparent)');
-  --wheel-card-veil: var(--wheel-card-cover-base);
-  --wheel-card-cover-filter: none;
+  --wheel-card-veil: var(--wheel-card-base);
   --wheel-card-text-shadow: 0 0 $grid-half var(--grey-1);
 }
 
@@ -111,11 +109,10 @@ $wheel-hero-inset = grid-units(7);
   --wheel-surface: var(--landscape-ink);
   --wheel-muted: var(--grey-7);
   --wheel-card-ink: $ink-wheel-cover-text;
-  --wheel-card-cover-base: $ink-wheel-cover-base;
+  --wheel-card-base: $ink-wheel-cover-base;
   --wheel-card-shadow: $ink-wheel-cover-veil;
   --wheel-card-scrim: $ink-wheel-cover-base;
   --wheel-card-veil: $ink-wheel-cover-veil;
-  --wheel-card-cover-filter: brightness(.77);
   --wheel-card-text-shadow: none;
 }
 
@@ -573,19 +570,29 @@ $wheel-hero-inset = grid-units(7);
   margin-left: var(--wheel-card-indent);
   border-radius: $space-8;
   background: var(--wheel-card-base);
+  box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
 
   &:has(.wheel-card-cover:not([hidden])) {
-    background: var(--wheel-card-cover-base);
-    box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
+    background: transparent;
+    --wheel-card-text-shadow: 0 0 $hairline var(--grey-1), 0 0 $grid-half var(--grey-1), 0 0 $grid-half var(--grey-1);
   }
 
-  &:has(.wheel-card-cover:not([hidden]))::after {
+  &::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     background: linear-gradient(90deg, var(--wheel-card-scrim), var(--wheel-card-veil) 62%, transparent);
   }
+
+  &:has(.wheel-card-cover:not([hidden]))::after {
+    background: linear-gradient(90deg, var(--wheel-surface), transparent);
+    opacity: .005;
+  }
+}
+
+[data-theme="dark"] .wheel-card:has(.wheel-card-cover:not([hidden])) {
+  --wheel-card-text-shadow: 0 0 $grid-half var(--landscape-ink);
 }
 
 .wheel-card-cover {
@@ -595,7 +602,6 @@ $wheel-hero-inset = grid-units(7);
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: var(--wheel-card-cover-filter);
 }
 
 .wheel-card-loader {
