@@ -155,33 +155,56 @@ const vertex = `
 `;
 
 const fragment = `
+    #extension GL_OES_standard_derivatives : enable
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
+    #endif
     uniform sampler2D cover;
     uniform vec2 crop;
     uniform float lit;
+    uniform vec3 glowStroke;
+    uniform vec3 glowBlur;
+    uniform vec3 glowWidths;
+    uniform float pixelRatio;
     varying vec2 uv;
     varying float fade;
     float roundedBox(vec2 point, vec2 halfSize, float radius) {
         vec2 q = abs(point) - halfSize + radius;
         return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius;
     }
+    float inside(float distance, float filterWidth) {
+        float halfWidth = max(filterWidth * .5, .00001);
+        return 1. - smoothstep(-halfWidth, halfWidth, distance);
+    }
     void main() {
-        float alpha = 1. - smoothstep(-.002, .002, roundedBox(uv - .5, vec2(.5), .027));
+        float frameEdge = roundedBox(uv - .5, vec2(.5), .027);
+        float alpha = inside(frameEdge, fwidth(frameEdge));
         vec2 low = vec2(${coverInset.side}, ${coverInset.top});
         vec2 high = vec2(${1 - coverInset.side}, ${coverInset.bottom});
         float photoEdge = roundedBox(uv - (low + high) * .5, (high - low) * .5, .024);
         float photo = 1. - smoothstep(-.002, .002, photoEdge);
-        float highlight = min(1., lit) * smoothstep(-.012, -.007, photoEdge + max(0., lit - 1.) * .007);
         vec2 imageUV = (uv - low) / (high - low);
         vec3 image = texture2D(cover, .5 + (imageUV - .5) * crop).rgb;
         vec2 perforation = vec2((fract(uv.x * 8.) - .5) / 8., uv.y - (uv.y < .5 ? .065 : .916));
         float cutout = roundedBox(perforation, vec2(.022, .031), .009);
-        float rim = 1. - smoothstep(.002, .008, cutout);
-        float edge = 1. - smoothstep(.002, .012, min(uv.y, 1. - uv.y));
-        vec3 stock = vec3(.075, .067, .073) + rim * .07 + edge * .045;
+        float cutoutWidth = fwidth(cutout);
+        float lip = inside(cutout + .0005 - cutoutWidth * pixelRatio, cutoutWidth);
+        float bandEdge = min(uv.y, 1. - uv.y);
+        float bandWidth = fwidth(bandEdge);
+        float edge = inside(bandEdge - bandWidth * pixelRatio, bandWidth);
+        vec3 stock = vec3(.075, .067, .073) + lip * .07 + edge * .045;
         float shade = 1. - .32 * smoothstep(.25, 1., fade);
-        vec3 exposed = mix(image * (1. + lit * .075), vec3(1., .89, .74), highlight);
-        gl_FragColor = vec4(mix(stock, exposed, photo) * shade, alpha * smoothstep(-.002, .001, cutout));
+        vec2 gradient = vec2(dFdx(photoEdge), dFdy(photoEdge));
+        float inward = -photoEdge / (max(length(gradient), .00001) * pixelRatio);
+        float stroke = 1. - smoothstep(glowWidths.x - .5, glowWidths.x + .5, inward);
+        float blurSigma = max(0., inward) / (glowWidths.y * .5);
+        float blur = .5 * exp(-blurSigma * (.8 + .42 * blurSigma));
+        float focus = (1. - smoothstep(.5, 1., abs(inward - glowWidths.z + .5))) * max(0., lit - 1.);
+        vec3 exposed = mix(image * shade, glowBlur, blur * min(1., lit));
+        exposed = mix(exposed, glowStroke, min(1., lit) * stroke + (1. - stroke) * focus);
+        gl_FragColor = vec4(mix(stock * shade, exposed, photo), alpha * (1. - inside(cutout + .0005, cutoutWidth)));
     }
 `;
 
@@ -229,6 +252,10 @@ function hitArea(cover, top, bottom, offset, width) {
     cover.style.setProperty('--film-hit-path', `polygon(${polygon})`);
 }
 
+export function filmPixelRatio(width, height, displayRatio, [maxWidth, maxHeight]) {
+    return Math.min(displayRatio, 3, maxWidth / width, maxHeight / height);
+}
+
 export function createFilmScene(canvas, gl, frames, invalidate) {
     const surface = program(gl);
     gl.useProgram(surface);
@@ -244,6 +271,20 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const crop = gl.getUniformLocation(surface, 'crop');
     const lit = gl.getUniformLocation(surface, 'lit');
+    const glowStroke = gl.getUniformLocation(surface, 'glowStroke');
+    const glowBlur = gl.getUniformLocation(surface, 'glowBlur');
+    const glowWidths = gl.getUniformLocation(surface, 'glowWidths');
+    const pixelRatio = gl.getUniformLocation(surface, 'pixelRatio');
+    const renderbufferLimit = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    const bufferLimits = Array.from(gl.getParameter(gl.MAX_VIEWPORT_DIMS), limit => Math.min(limit, renderbufferLimit));
+    const sampler = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const setColor = (uniform, value) => {
+        sampler.clearRect(0, 0, 1, 1);
+        sampler.fillStyle = value;
+        sampler.fillRect(0, 0, 1, 1);
+        const [r, g, b] = sampler.getImageData(0, 0, 1, 1).data;
+        gl.uniform3f(uniform, r / 255, g / 255, b / 255);
+    };
     const vertexCount = (slices + 1) * (rows + 1);
     const mesh = new Float32Array(vertexCount * 6);
     const indices = new Uint16Array(slices * rows * 6);
@@ -279,7 +320,7 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
     let lastTime;
     return function render(position, width, height, selected, now, keyboardFocus) {
         if (gl.isContextLost()) return;
-        const ratio = Math.min(devicePixelRatio, 2);
+        const ratio = filmPixelRatio(width, height, devicePixelRatio, bufferLimits);
         const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
         if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
             canvas.width = pixelWidth;
@@ -287,6 +328,14 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         }
         gl.viewport(0, 0, pixelWidth, pixelHeight);
         gl.clear(gl.COLOR_BUFFER_BIT);
+        const theme = getComputedStyle(canvas);
+        setColor(glowStroke, theme.getPropertyValue('--landscape-glow'));
+        setColor(glowBlur, theme.getPropertyValue('--color-purple'));
+        gl.uniform3f(glowWidths, ...['stroke', 'blur', 'focus-inset'].map(key =>
+            parseFloat(theme.getPropertyValue(`--film-glow-${key}`))));
+        gl.uniform1f(pixelRatio, ratio);
+        if (document.documentElement.getAnimations().some(({ transitionProperty }) =>
+            transitionProperty === '--landscape-glow' || transitionProperty === '--color-purple')) invalidate();
         const frameRatio = cardWidth * (1 - 2 * coverInset.side) / (cardHeight * (coverInset.bottom - coverInset.top));
         const shown = new Set();
         const elapsed = lastTime === undefined ? 16 : Math.max(0, now - lastTime);

@@ -114,6 +114,13 @@
         if (active && !paintFrame) paintFrame = requestAnimationFrame(paint);
     }
 
+    function watchPixelRatio() {
+        matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
+            requestPaint();
+            watchPixelRatio();
+        }, { once: true });
+    }
+
     function setDepth(state) {
         stopMotion();
         if (state) position = centeredPosition(Math.max(0, selected));
@@ -133,7 +140,7 @@
         }
         loading ??= import('./works-film-scene.js').then(({ createFilmScene, visibleFilmFrames, filmHeightPerWidth, centeredFilmSlot, centeredFilmPosition }) => {
             const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
-            if (!gl) return null;
+            if (!gl?.getExtension('OES_standard_derivatives')) return null;
             filmAspect = filmHeightPerWidth;
             centeredSlot = centeredFilmSlot;
             centeredPosition = centeredFilmPosition;
@@ -286,6 +293,8 @@
     observer.observe(scroll);
     observer.observe(brand);
     if (waves) observer.observe(waves);
+    new MutationObserver(requestPaint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    watchPixelRatio();
     reduced.addEventListener('change', updateDepth);
     resize();
     updateDepth();

@@ -9,7 +9,7 @@ import pug from 'pug';
 import stylus from 'stylus';
 import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
 import { readWorks, readWorksFilm, readHome, readRidge } from '../content/personal.js';
-import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
+import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
 
 test('posts discover flat categories and tags without a registry', t => {
   const root = mkdtempSync(join(tmpdir(), 'taxonomy-test-'));
@@ -166,6 +166,15 @@ test('the film fills the viewport width and keeps its intrinsic projected height
   }
 });
 
+test('film backing resolution follows display density up to DPR 3 and respects GPU limits', () => {
+  for (const ratio of [1, 1.5, 2, 3]) {
+    assert.equal(filmPixelRatio(1440, 400, ratio, [8192, 8192]), ratio);
+  }
+  assert.equal(filmPixelRatio(390, 212, 4, [8192, 8192]), 3);
+  assert.equal(filmPixelRatio(2560, 600, 3, [4096, 4096]), 1.6);
+  assert.equal(filmPixelRatio(1440, 900, 3, [8192, 2048]), 2048 / 900);
+});
+
 test('the two film rims cross the viewport sides at matching heights', () => {
   for (const width of [1512, 1440, 900, 390]) {
     for (const v of [0, 1]) {
@@ -219,4 +228,18 @@ test('the theme gradient covers the black perforated stock but not the scrolling
   assert.match(css, /\.works-film-stock\s*\{[^}]*transparent var\(--film-nav-height\) var\(--film-bottom-band-end\), var\(--grey-1\) var\(--film-bottom-band-end\)\);/);
   assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background: #000;\s*mask: url\("data:image\/svg\+xml/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
+});
+
+test('the works reel uses the same selection stroke and inset glow as the blog wheel', () => {
+  const compile = name => {
+    const file = fileURLToPath(new URL(`../theme/source/css/${name}.styl`, import.meta.url));
+    return stylus(readFileSync(file, 'utf8')).set('filename', file).render();
+  };
+  const track = compile('track');
+  const wheelShadow = track.match(/\.wheel-card-glow\s*\{[^}]*box-shadow: ([^;]+);/)[1];
+  const wheelLine = track.match(/--wheel-line: ([^;]+);/)[1];
+  const css = compile('works-film');
+  const reelShadow = css.match(/\.works-film-cover::after\s*\{[^}]*box-shadow: ([^;]+);/)[1]
+    .replace(/var\((--film-glow-[a-z-]+)\)/g, (_, property) => css.match(new RegExp(`${property}: ([^;]+);`))[1]);
+  assert.equal(reelShadow, wheelShadow.replace('var(--wheel-line)', wheelLine));
 });
