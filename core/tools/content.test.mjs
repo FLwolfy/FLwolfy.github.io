@@ -114,7 +114,7 @@ test('the works film renders labeled samples only when there are no works', t =>
   assert.doesNotMatch(work, /Sample|example\.webp|data-film-number|works-film-marks/);
 });
 
-test('the asymmetric near rail reproduces reference corners and scrolls without opening a seam', () => {
+test('the inset film preserves the original outer corners and loops with transparent gaps', () => {
   const expected = [
     [[148, 131], [132, 391], [416, 155], [392, 471]],
     [[423, 155], [398, 472], [917, 178], [901, 516]],
@@ -122,9 +122,9 @@ test('the asymmetric near rail reproduces reference corners and scrolls without 
   ];
   const window = position => filmWindow(position, 6);
   const initial = window(1);
-  const shift = projectFilm(initial[1].left - .015, .134, 1512, 660).x - expected[0][0][0];
+  const shift = projectFilm(initial[1].left, 0, 1512, 660).x - expected[0][0][0];
   for (const [{ left }, corners] of initial.slice(1, -1).map((card, i) => [card, expected[i]])) {
-    const actual = [left - .015, left - 2.115].flatMap(s => [.134, .862].map(v => projectFilm(s, v, 1512, 660)));
+    const actual = [left, left - 2.1].flatMap(s => [0, 1].map(v => projectFilm(s, v, 1512, 660)));
     for (const [i, { x, y }] of actual.entries()) {
       assert.ok(Math.hypot(x - shift - corners[i][0], y - corners[i][1]) < 3);
     }
@@ -136,12 +136,12 @@ test('the asymmetric near rail reproduces reference corners and scrolls without 
     assert.equal(new Set(visible.map(card => card.index)).size, visible.length);
     assert.equal(visible[0].from, initial[0].from);
     assert.equal(visible.at(-1).to, initial.at(-1).to);
-    visible.slice(1).forEach(({ from }, i) => assert.ok(Math.abs(from - visible[i].to) < .00001));
+    visible.slice(1).forEach(({ from }, i) => assert.ok(Math.abs(visible[i].to - from - .03) < .00001));
   }
   assert.ok(filmTitleEdge(390, 650) < projectFilm(47, 0, 390, 650).y);
 });
 
-test('the full film stock stays centered and clear of both viewport edges', () => {
+test('the outer film stays centered without extending past the original covers', () => {
   for (const [width, height] of [[1512, 660], [1440, 765], [900, 697], [390, 717]]) {
     for (const position of [1, 1.5]) {
       const xs = filmWindow(position, 6).flatMap(({ from, to }) => Array.from({ length: 29 }, (_, i) => {
@@ -151,6 +151,9 @@ test('the full film stock stays centered and clear of both viewport edges', () =
       const left = Math.min(...xs), right = width - Math.max(...xs);
       assert.ok(Math.min(left, right) > width * .05, `${width}: ${left}, ${right}`);
       assert.ok(Math.abs(left - right) < 1, `${width}: ${left}, ${right}`);
+      if (position === 1) {
+        assert.ok(Math.abs(left - width * (98 / 1512)) < 1, `${width}: ${left}`);
+      }
     }
   }
 });

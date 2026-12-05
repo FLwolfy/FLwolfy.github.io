@@ -3,7 +3,7 @@
 
 .works-film-hero #header {
   --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
-  --film-frame-height: calc(var(--film-frame-width) / 1.4);
+  --film-frame-height: calc(var(--film-frame-width) * .52);
 
   #imgs {
     background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
@@ -106,16 +106,28 @@
   padding-inline: calc(var(--film-frame-width) * .014);
 }
 
-.works-film:not([data-depth]) .works-film-frame {
-  padding-block: calc(var(--film-frame-height) * .134) calc(var(--film-frame-height) * .138);
+.works-film:not([data-depth]) {
+  .works-film-frame {
+    --film-inset-start: calc(var(--film-frame-width) * .014);
+    --film-inset-end: calc(var(--film-frame-width) * .014);
+    --film-photo-inset: calc(var(--film-frame-width) * .014);
+    padding-inline: calc(var(--film-inset-start) + var(--film-photo-inset)) calc(var(--film-inset-end) + var(--film-photo-inset));
+    padding-block: calc(var(--film-frame-height) * .134) calc(var(--film-frame-height) * .138);
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: unquote('color-mix(in srgb, var(--landscape-ink) 22%, black)');
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='rail' width='125' height='1000' patternUnits='userSpaceOnUse'%3E%3Cpath fill-rule='evenodd' d='M0 0H125V1000H0Z M49 34h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9V43q0-9 9-9Z M49 885h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9v-44q0-9 9-9Z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23rail)' d='M0 0H1000V1000H0Z'/%3E%3C/svg%3E");
-    mask-size: 100% 100%;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline: var(--film-inset-start) var(--film-inset-end);
+      border-radius: $grid-half;
+      background: unquote('color-mix(in srgb, var(--landscape-ink) 22%, black)');
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='rail' width='125' height='1000' patternUnits='userSpaceOnUse'%3E%3Cpath fill-rule='evenodd' d='M0 0H125V1000H0Z M49 34h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9V43q0-9 9-9Z M49 885h26q9 0 9 9v44q0 9-9 9H49q-9 0-9-9v-44q0-9 9-9Z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23rail)' d='M0 0H1000V1000H0Z'/%3E%3C/svg%3E");
+      mask-size: 100% 100%;
+      pointer-events: none;
+    }
+
+    &:first-child { --film-inset-start: 0%; }
+    &:nth-last-child(1 of :not([hidden])) { --film-inset-end: 0%; }
   }
 }
 

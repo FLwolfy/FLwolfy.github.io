@@ -3,7 +3,7 @@ const cardHeight = 1.32;
 const pitch = cardWidth + .03;
 const slices = 28;
 const rows = 3;
-const coverInset = { left: .015 / pitch, right: 1 - .015 / pitch, top: .134, bottom: .862 };
+const coverInset = { side: .014, top: .134, bottom: .862 };
 
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -72,26 +72,25 @@ export function projectRail(s, across, width, height) {
         y: height / 2 - focal * (p[1] + up[1] * across) / w, w };
 }
 
-const near = { left: 51.51, right: 42.52, first: 50.704 + .015 - pitch / 2 };
+const near = { left: 51.51, right: 42.52, first: 50.704 - pitch / 2 };
 export const visibleFilmFrames = Math.ceil((near.left - near.right) / pitch) + 1;
 const reference = { width: 1512, height: 660, zoom: 1.3306, y: 343.78 };
 
-function projectStock(s, v) {
-    const across = cardHeight * (.5 - (v - coverInset.top) / (coverInset.bottom - coverInset.top));
-    return projectRail(s, across, reference.width, reference.height);
+function projectCover(s, v) {
+    return projectRail(s, cardHeight * (.5 - v), reference.width, reference.height);
 }
 
-const stockXs = Array.from({ length: 257 }, (_, i) => {
+const coverXs = Array.from({ length: 257 }, (_, i) => {
     const s = mix(near.left, near.right, i / 256);
-    return [projectStock(s, 0).x, projectStock(s, 1).x];
+    return [projectCover(s, 0).x, projectCover(s, 1).x];
 }).flat();
-const stockCenter = (Math.min(...stockXs) + Math.max(...stockXs)) / 2;
+const coverCenter = (Math.min(...coverXs) + Math.max(...coverXs)) / 2;
 
 export function projectFilm(s, v, width, height) {
-    const { x, y, w } = projectStock(s, v);
+    const { x, y, w } = projectCover(s, v);
     const scale = Math.min(width / reference.width, height / 548);
     return {
-        x: width / 2 + (x - stockCenter) * reference.zoom * scale,
+        x: width / 2 + (x - coverCenter) * reference.zoom * scale,
         y: height / 2 + ((y - reference.height / 2) * reference.zoom + reference.y - reference.height / 2) * scale,
         w,
     };
@@ -110,7 +109,7 @@ export function filmWindow(position, count) {
         const index = from + i;
         const left = near.first - (index - position - .5) * pitch;
         return { index: modulo(index, count), left,
-            from: Math.min(near.left, left), to: Math.max(near.right, left - pitch) };
+            from: Math.min(near.left, left), to: Math.max(near.right, left - cardWidth) };
     }).filter(({ from, to }) => from > to);
 }
 
@@ -138,19 +137,19 @@ const fragment = `
         return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius;
     }
     void main() {
-        vec2 low = vec2(${coverInset.left}, ${coverInset.top});
-        vec2 high = vec2(${coverInset.right}, ${coverInset.bottom});
+        float alpha = 1. - smoothstep(-.002, .002, roundedBox(uv - .5, vec2(.5), .027));
+        vec2 low = vec2(${coverInset.side}, ${coverInset.top});
+        vec2 high = vec2(${1 - coverInset.side}, ${coverInset.bottom});
         float photo = 1. - smoothstep(-.002, .002, roundedBox(uv - (low + high) * .5, (high - low) * .5, .024));
         vec2 imageUV = (uv - low) / (high - low);
         vec3 image = texture2D(cover, .5 + (imageUV - .5) * crop).rgb;
         vec2 perforation = vec2((fract(uv.x * 8.) - .5) / 8., uv.y - (uv.y < .5 ? .065 : .916));
         float cutout = roundedBox(perforation, vec2(.022, .031), .009);
-        float alpha = smoothstep(-.002, .001, cutout);
         float rim = 1. - smoothstep(.002, .008, cutout);
         float edge = 1. - smoothstep(.002, .012, min(uv.y, 1. - uv.y));
         vec3 stock = vec3(.075, .067, .073) + rim * .07 + edge * .045;
         float shade = 1. - .32 * smoothstep(.25, 1., fade);
-        gl_FragColor = vec4(mix(stock, image * (1. + lit * .075), photo) * shade, alpha);
+        gl_FragColor = vec4(mix(stock, image * (1. + lit * .075), photo) * shade, alpha * smoothstep(-.002, .001, cutout));
     }
 `;
 
@@ -255,14 +254,14 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         }
         gl.viewport(0, 0, pixelWidth, pixelHeight);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        const frameRatio = cardWidth / cardHeight;
+        const frameRatio = cardWidth * (1 - 2 * coverInset.side) / (cardHeight * (coverInset.bottom - coverInset.top));
         const shown = new Set();
         for (const { index, left, from, to } of filmWindow(position, cards.length)) {
             const { frame, cover, texture, aspect } = cards[index];
             shown.add(cover);
             for (let j = 0; j <= slices; j++) {
                 const s = mix(from, to, j / slices);
-                const u = (left - s) / pitch;
+                const u = (left - s) / cardWidth;
                 const fade = Math.abs(2 * (s - near.right) / (near.left - near.right) - 1);
                 for (let i = 0; i <= rows; i++) {
                     const v = i / rows;
@@ -275,16 +274,9 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
             gl.uniform1f(lit, cover.matches('a:is(:hover, :focus-visible)') ? 1 : 0);
             gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.DYNAMIC_DRAW);
             gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-            const hitFrom = Math.min(from, left - pitch * coverInset.left);
-            const hitTo = Math.max(to, left - pitch * coverInset.right);
-            if (hitFrom > hitTo) {
-                const border = v => Array.from({ length: 13 }, (_, j) =>
-                    projectFilm(mix(hitFrom, hitTo, j / 12), v, width, height));
-                hitArea(cover, border(coverInset.top), border(coverInset.bottom), -frame.offsetLeft, width);
-            } else {
-                cover.style.setProperty('--film-hit-w', '0px');
-                cover.style.setProperty('--film-hit-h', '0px');
-            }
+            const border = v => Array.from({ length: 13 }, (_, j) =>
+                projectFilm(mix(from, to, j / 12), v, width, height));
+            hitArea(cover, border(0), border(1), -frame.offsetLeft, width);
         }
         for (const cover of visible) {
             if (shown.has(cover)) continue;
