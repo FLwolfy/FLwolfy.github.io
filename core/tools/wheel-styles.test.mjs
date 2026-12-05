@@ -36,10 +36,11 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-shadow: rgba\(17,26,48,0\.25\);[^}]*--wheel-card-scrim: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-veil: rgba\(17,26,48,0\.25\);/);
   assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);[^}]*box-shadow: [^;]*var\(--wheel-card-shadow\);/);
   assert.match(css, /\.wheel-card::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
-  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: transparent;[^}]*--wheel-card-text-shadow: 0 0 1px var\(--grey-1\),/);
+  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: transparent;/);
   assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\)::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-surface\), color-mix\(in srgb, var\(--wheel-surface\) 28\.8%, transparent\) 62%, transparent\);[^}]*opacity: 0\.25;/);
   assert.match(css, /\[data-theme="dark"\] \.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*--wheel-card-text-shadow: 0 0 4px var\(--landscape-ink\);/);
-  assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow\);/);
+  assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow, none\);/);
+  assert.equal((css.match(/--wheel-card-text-shadow:/g) || []).length, 1);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
   assert.doesNotMatch(css, /\.wheel-card-cover \{[^}]*filter:/);
   const tab = css.match(/\.track\.active \.wheel-card \.wheel-card-arrow \{([^}]+)\}/)[1];
@@ -69,15 +70,14 @@ test('the wheel extends independently to the main edge below the fish and waves'
   assert.match(fishCss, /\.blog-wheel-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
 });
 
-test('cover loaders account for the slider and card transforms without losing card padding', () => {
+test('cover loaders compensate for card transforms and keep a fixed viewport-right gap', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
-  assert.match(css, /\.wheel-card-loader \{[^}]*right: calc\(\(var\(--wheel-card-x\) \+ var\(--wheel-timeline-inset, 0%\)\) \/ var\(--wheel-card-scale\) \+ var\(--wheel-card-padding-inline\)\);[^}]*bottom: 8px;/);
+  assert.match(css, /\.wheel-card-loader \{[^}]*right: calc\(\(var\(--wheel-card-x\) \+ 12px\) \/ var\(--wheel-card-scale\)\);[^}]*bottom: 8px;/);
   assert.match(css, /\.wheel-card-text \{[^}]*padding: 0 var\(--wheel-card-padding-inline\);/);
   assert.match(css, /\.osu-container \{[^}]*--wheel-card-padding-inline: 24px;/);
   assert.match(css, /\.osu-container \{[^}]*--wheel-card-height: 72px;[^}]*--wheel-card-padding-inline: 16px;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  assert.match(script, /container\.getBoundingClientRect\(\)\.right - sliderRect\.left;\s*container\.style\.setProperty\('--wheel-timeline-inset', inset \+ 'px'\);/);
   assert.match(script, /setProperty\('--wheel-card-x', visual\.x \+ 'px'\);\s*track\.style\.setProperty\('--wheel-card-scale', visual\.scale\);/);
 });
 

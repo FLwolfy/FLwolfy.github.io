@@ -128,11 +128,6 @@
         controls.style.setProperty('--wheel-filter-row-shift', -rowDistance * Math.tan(angle * Math.PI / 180) + 'px');
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
-        const sliderRect = timelineSlider?.getBoundingClientRect();
-        if (sliderRect?.width) {
-            const inset = container.getBoundingClientRect().right - sliderRect.left;
-            container.style.setProperty('--wheel-timeline-inset', inset + 'px');
-        }
         const style = getComputedStyle(osuWheel);
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
@@ -718,7 +713,6 @@
         const waves = document.getElementById('waves');
         if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
-        if (timelineSlider) resizeObserver.observe(timelineSlider);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
     }
 

@@ -94,7 +94,6 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-shadow: var(--grey-6-a2);
   --wheel-card-scrim: unquote('color-mix(in srgb, var(--grey-1) 87%, transparent)');
   --wheel-card-veil: var(--wheel-card-base);
-  --wheel-card-text-shadow: 0 0 $grid-half var(--grey-1);
 }
 
 @supports (height: $dynamic-viewport-height-100) {
@@ -113,7 +112,6 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-shadow: $ink-wheel-cover-veil;
   --wheel-card-scrim: $ink-wheel-cover-base;
   --wheel-card-veil: $ink-wheel-cover-veil;
-  --wheel-card-text-shadow: none;
 }
 
 .wheel-preview-column, .wheel-controls {
@@ -574,7 +572,6 @@ $wheel-hero-inset = grid-units(7);
 
   &:has(.wheel-card-cover:not([hidden])) {
     background: transparent;
-    --wheel-card-text-shadow: 0 0 $hairline var(--grey-1), 0 0 $grid-half var(--grey-1), 0 0 $grid-half var(--grey-1);
   }
 
   &::after {
@@ -606,7 +603,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-card-loader {
   position: absolute;
-  right: calc((var(--wheel-card-x) + var(--wheel-timeline-inset, 0%)) / var(--wheel-card-scale) + var(--wheel-card-padding-inline));
+  right: unquote('calc((var(--wheel-card-x) + %s) / var(--wheel-card-scale))' % $space-12);
   bottom: $space-8;
   width: grid-units(6);
   pointer-events: none;
@@ -637,7 +634,7 @@ $wheel-hero-inset = grid-units(7);
   min-width: 0;
   padding: 0 var(--wheel-card-padding-inline);
   line-height: 1.2;
-  text-shadow: var(--wheel-card-text-shadow);
+  text-shadow: var(--wheel-card-text-shadow, none);
 }
 
 .wheel-card-title {
