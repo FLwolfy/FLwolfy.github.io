@@ -524,6 +524,43 @@ test('overlay scrollbar maps percentages to thumb travel and handles short or ov
   assert.equal(metrics(16, 100, 100, 0).size, 16);
 });
 
+test('page scrollbar track jumps ease from the current position and can be interrupted', () => {
+  const source = readFileSync(new URL('../theme/source/js/scrollbar.js', import.meta.url), 'utf8');
+  const window = {};
+  const frames = new Map();
+  let id = 0;
+  let reduced = false;
+  runInNewContext(source.replace('    const main = axes.map', '    Object.assign(window, { scrollTrackTo, cancelTrackScroll }); return;\n    const main = axes.map'), {
+    window, document: { documentElement: { matches: () => false }, scrollingElement: {} },
+    matchMedia: () => ({ matches: reduced }), performance: { now: () => 0 },
+    requestAnimationFrame: callback => { frames.set(++id, callback); return id; },
+    cancelAnimationFrame: frame => frames.delete(frame), clearTimeout
+  });
+  const target = { scrollTop: 0 };
+  const state = { axis: { scroll: 'scrollTop' }, target, track: { classList: { add() {} } }, hover: true };
+  const tick = now => {
+    const frame = state.scrollFrame;
+    const callback = frames.get(frame);
+    frames.delete(frame);
+    callback(now);
+  };
+  window.scrollTrackTo(state, 800);
+  assert.equal(target.scrollTop, 0);
+  tick(180);
+  assert.equal(target.scrollTop, 700);
+  const pending = state.scrollFrame;
+  window.cancelTrackScroll(state);
+  assert.equal(state.scrollFrame, 0);
+  assert.equal(frames.has(pending), false);
+  window.scrollTrackTo(state, 100);
+  tick(360);
+  assert.equal(target.scrollTop, 100);
+  reduced = true;
+  window.scrollTrackTo(state, 900);
+  assert.equal(target.scrollTop, 900);
+  assert.equal(state.scrollFrame, 0);
+});
+
 test('page transitions warm eligible links, wait for the body, and clear the leave state on bfcache restore', async () => {
   const source = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
   const classes = new Set();

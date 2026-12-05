@@ -46,8 +46,7 @@
     let osuWheel = null;
     let scrollSurface = null;
     let timelineSlider = null;
-    let isSliderDragging = false;
-    let sliderPointerId = null;
+    let sliderPointer = null;
     let titleResizeHandler = null;
 
     let allTracks = [];
@@ -124,6 +123,9 @@
         controls.style.setProperty('--wheel-timeline-row-shift', rowShift(timeline));
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
+        if (heroPreview) {
+            heroPreview.style.setProperty('--wheel-preview-height', heroPreview.clientHeight + 'px');
+        }
         const style = getComputedStyle(osuWheel);
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
@@ -175,20 +177,20 @@
     function isWheelMoving() {
         return (
             isTouchDragging ||
-            isSliderDragging ||
+            sliderPointer?.dragging ||
             Math.abs(targetOffset - offset) > CONFIG.gapThreshold
         );
     }
 
-    function sliderOffsetFromPointer(clientX) {
-        if (!timelineSlider) return null;
+    function sliderPointerMetrics(clientX) {
         const rect = timelineSlider.getBoundingClientRect();
         const thumbWidth = parseFloat(getComputedStyle(timelineSlider).getPropertyValue('--wheel-thumb-width'));
         const travel = rect.width - thumbWidth;
-        if (travel <= 0) return null;
+        return { point: clientX - rect.left - thumbWidth / 2, travel, thumbWidth };
+    }
 
-        const ratio = clamp((clientX - rect.left - thumbWidth / 2) / travel, 0, 1);
-        return ratio * getMaxOffset();
+    function sliderOffset(point, travel) {
+        return clamp(point / travel, 0, 1) * getMaxOffset();
     }
 
     function clearSnapTimer() {
@@ -711,6 +713,7 @@
         const waves = document.getElementById('waves');
         if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
+        resizeObserver.observe(heroPreview);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
     }
 
@@ -752,7 +755,7 @@
     }
 
     function setWheelTargetOffset(nextOffset, { markInput = false } = {}) {
-        if (!Number.isFinite(nextOffset) || nextOffset === targetOffset) return false;
+        if (!Number.isFinite(nextOffset) || (nextOffset === targetOffset && !selectionScroll)) return false;
         selectionScroll = null;
         targetOffset = nextOffset;
         if (markInput) markWheelInputActive();
@@ -912,7 +915,7 @@
         e.stopPropagation();
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         const deltaOffset = (e.deltaY / CONFIG.scrollUnit) * CONFIG.scrollDirection;
-        const nextOffset = clampOffset(targetOffset + deltaOffset);
+        const nextOffset = clampOffset((selectionScroll ? offset : targetOffset) + deltaOffset);
         if (!setWheelTargetOffset(nextOffset, { markInput: true })) return;
         startSnapTimer();
     }
@@ -955,6 +958,7 @@
             !isOverScrollSurface(touch.clientX, touch.clientY)) return;
         e.stopPropagation();
 
+        if (selectionScroll) setWheelTargetOffset(offset);
         isTouchDragging = true;
         startY = touch.clientY;
         startOffset = targetOffset;
@@ -1060,38 +1064,37 @@
                 });
 
                 timelineSlider.addEventListener('pointerdown', (e) => {
-                    if (e.button !== 0 || !getTrackCount()) return;
+                    const maximum = getMaxOffset();
+                    if (e.button !== 0 || !maximum || sliderPointer) return;
+                    const { point, travel, thumbWidth } = sliderPointerMetrics(e.clientX);
+                    if (travel <= 0) return;
                     e.preventDefault();
                     timelineSlider.blur();
-                    isSliderDragging = true;
-                    sliderPointerId = e.pointerId;
+                    const grab = point - (timelineSlider.valueAsNumber / maximum) * travel;
+                    const dragging = Math.abs(grab) <= thumbWidth / 2;
+                    sliderPointer = { id: e.pointerId, startX: e.clientX, grab: dragging ? grab : 0, dragging };
                     timelineSlider.setPointerCapture?.(e.pointerId);
-                    const nextOffset = sliderOffsetFromPointer(e.clientX);
-                    if (nextOffset === null || !getTrackCount()) return;
-                    setWheelTargetOffset(nextOffset, { markInput: true });
+                    if (dragging) setWheelTargetOffset(offset, { markInput: true });
+                    else scrollToSelection(Math.round(sliderOffset(point, travel)));
                 });
 
                 timelineSlider.addEventListener('pointermove', (e) => {
-                    if (!isSliderDragging || (sliderPointerId !== null && e.pointerId !== sliderPointerId)) return;
+                    if (sliderPointer?.id !== e.pointerId) return;
+                    if (!sliderPointer.dragging && Math.abs(e.clientX - sliderPointer.startX) < 4) return;
+                    const { point, travel } = sliderPointerMetrics(e.clientX);
+                    if (travel <= 0) return;
                     e.preventDefault();
-                    const nextOffset = sliderOffsetFromPointer(e.clientX);
-                    if (nextOffset === null) return;
-                    setWheelTargetOffset(nextOffset, { markInput: true });
+                    sliderPointer.dragging = true;
+                    setWheelTargetOffset(sliderOffset(point - sliderPointer.grab, travel), { markInput: true });
                 });
 
-                timelineSlider.addEventListener('pointerup', (e) => {
-                    if (sliderPointerId !== null && e.pointerId !== sliderPointerId) return;
-                    isSliderDragging = false;
-                    sliderPointerId = null;
-                    startSnapTimer();
-                });
-
-                timelineSlider.addEventListener('lostpointercapture', (e) => {
-                    if (sliderPointerId !== null && e.pointerId !== sliderPointerId) return;
-                    isSliderDragging = false;
-                    sliderPointerId = null;
-                    startSnapTimer();
-                });
+                const endSliderPointer = (e) => {
+                    if (sliderPointer?.id !== e.pointerId) return;
+                    if (sliderPointer.dragging) startSnapTimer();
+                    sliderPointer = null;
+                };
+                timelineSlider.addEventListener('pointerup', endSliderPointer);
+                timelineSlider.addEventListener('lostpointercapture', endSliderPointer);
                 timelineSlider.addEventListener('keydown', handleKey);
                 timelineSlider.dataset.trackSliderBound = '1';
             }

@@ -61,6 +61,33 @@
         queue();
     }
 
+    function cancelTrackScroll(state) {
+        cancelAnimationFrame(state.scrollFrame);
+        state.scrollFrame = 0;
+    }
+
+    function scrollTrackTo(state, destination) {
+        cancelTrackScroll(state);
+        const { axis, target } = state;
+        const start = target[axis.scroll];
+        if (start === destination || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            target[axis.scroll] = destination;
+            wake(state);
+            return;
+        }
+        const started = performance.now();
+        function animate(now) {
+            state.scrollFrame = 0;
+            if (root.matches(lockSelector)) return;
+            const progress = Math.min((now - started) / 360, 1);
+            target[axis.scroll] = destination - (destination - start) * (1 - progress) ** 3;
+            wake(state);
+            if (progress < 1) state.scrollFrame = requestAnimationFrame(animate);
+        }
+        wake(state);
+        state.scrollFrame = requestAnimationFrame(animate);
+    }
+
     function overflows(target, axis, style = getComputedStyle(target)) {
         return target['scroll' + axis.size] > target['client' + axis.size] + 1 &&
             overflow.test(axis.name === 'vertical' ? style.overflowY : style.overflowX);
@@ -103,26 +130,40 @@
         track.addEventListener('pointerenter', () => { state.hover = true; wake(state); });
         track.addEventListener('pointerleave', () => { state.hover = false; wake(state); });
         track.addEventListener('focus', () => wake(state));
-        function scrollToPointer(event, grab) {
+        function pointerDestination(point, grab) {
             const data = state.data;
-            if (!data?.travel || root.matches(lockSelector)) return;
-            const point = event[axis.coord] - track.getBoundingClientRect()[axis.origin];
-            state.target[axis.scroll] = Math.max(0, Math.min(1, (point - grab) / data.travel)) * data.maximum;
-            wake(state);
+            return Math.max(0, Math.min(1, (point - grab) / data.travel)) * data.maximum;
         }
         track.addEventListener('pointerdown', event => {
-            if (event.button !== 0 || !state.data?.maximum || root.matches(lockSelector)) return;
+            if (event.button !== 0 || !state.data?.travel || !state.data.maximum || state.drag || root.matches(lockSelector)) return;
             event.preventDefault();
-            const point = event[axis.coord] - track.getBoundingClientRect()[axis.origin];
+            const start = event[axis.coord];
+            const point = start - track.getBoundingClientRect()[axis.origin];
             const { offset, size } = state.data;
-            const grab = point >= offset && point <= offset + size ? point - offset : size / 2;
-            state.drag = { id: event.pointerId, grab };
+            const onThumb = point >= offset && point <= offset + size;
+            const grab = onThumb ? point - offset : size / 2;
+            const pending = documentTrack && !onThumb;
+            state.drag = { id: event.pointerId, grab, start, pending };
             track.setPointerCapture(event.pointerId);
-            track.classList.add('is-dragging');
-            scrollToPointer(event, grab);
+            if (pending) scrollTrackTo(state, pointerDestination(point, grab));
+            else {
+                track.classList.add('is-dragging');
+                if (!onThumb) state.target[axis.scroll] = pointerDestination(point, grab);
+                wake(state);
+            }
         });
         track.addEventListener('pointermove', event => {
-            if (state.drag?.id === event.pointerId) scrollToPointer(event, state.drag.grab);
+            const { drag } = state;
+            if (drag?.id !== event.pointerId || !state.data?.travel || root.matches(lockSelector)) return;
+            const coord = event[axis.coord];
+            if (drag.pending) {
+                if (Math.abs(coord - drag.start) < 4) return;
+                cancelTrackScroll(state);
+                drag.pending = false;
+                track.classList.add('is-dragging');
+            }
+            state.target[axis.scroll] = pointerDestination(coord - track.getBoundingClientRect()[axis.origin], drag.grab);
+            wake(state);
         });
         track.addEventListener('lostpointercapture', () => {
             state.drag = null;
@@ -148,6 +189,15 @@
 
     const main = axes.map(axis => create(axis, true));
     const nested = axes.map(axis => create(axis, false));
+    function cancelPageTrackScroll() {
+        for (const state of main) cancelTrackScroll(state);
+    }
+    window.addEventListener('wheel', cancelPageTrackScroll, { capture: true, passive: true });
+    window.addEventListener('pointerdown', cancelPageTrackScroll, { capture: true, passive: true });
+    window.addEventListener('pagehide', cancelPageTrackScroll);
+    window.addEventListener('keydown', event => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancelPageTrackScroll();
+    }, { capture: true });
     const pageObserver = new ResizeObserver(queue);
     pageObserver.observe(root);
     pageObserver.observe(document.getElementById('container') || document.body);

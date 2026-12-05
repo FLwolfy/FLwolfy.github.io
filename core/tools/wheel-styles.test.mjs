@@ -102,9 +102,10 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
-  assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-left: 0;[^}]*border-bottom: 0;[^}]*border-radius: 0 8px 0 0;/);
+  assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*--wheel-preview-slant-inset: calc\(var\(--wheel-preview-height,\s*0%\) \* tan\(var\(--wheel-panel-angle\)\)\);/);
+  assert.doesNotMatch(css, /\.track-detail \{[^}]*\bborder(?:-(?!radius)[\w-]+)?:/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
-  assert.match(css, /\.track-detail \{[^}]*background: var\(--grey-0-a7\);/);
+  assert.match(css, /\.track-detail::before \{[^}]*inset: 0 0 0 -100%;[^}]*border-radius: 0 8px 0 0;[^}]*background: var\(--grey-0-a7\);[^}]*transform: var\(--wheel-panel-slant\);[^}]*transform-origin: top right;/);
   assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
@@ -130,7 +131,9 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
   assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
   assert.match(css, /\.is-wheel-revealed \.track-detail \{\s*animation: wheel-enter-left /);
-  assert.match(css, /\.osu-timeline input \{[^}]*width: 100%;[^}]*center\s*\/\s*100% 1px no-repeat;[^}]*cursor: default;[^}]*outline: none;/);
+  assert.match(css, /\.wheel-dropdown-row \{\s*z-index: 1;[^}]*translate: var\(--wheel-filter-row-shift, 0\) 0;/);
+  assert.match(css, /\.wheel-dropdown-menu \{[^}]*position: absolute;[^}]*pointer-events: auto;/);
+  assert.match(css, /\.osu-timeline input \{[^}]*width: 100%;[^}]*center\s*\/\s*100% 1px no-repeat;[^}]*cursor: pointer;[^}]*outline: none;/);
   assert.match(css, /\.osu-timeline input::-webkit-slider-thumb \{[^}]*cursor: pointer;/);
   assert.match(css, /\.osu-timeline input::-moz-range-thumb \{[^}]*cursor: pointer;/);
   assert.match(css, /\.osu-timeline input:focus-visible::-webkit-slider-thumb \{[^}]*outline: 1px solid var\(--wheel-line\);/);
@@ -144,7 +147,7 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(markup, /^ {8}\.wheel-dropdown-row\n(?: {12}[^\n]+\n)+ {8}\.osu-timeline\(hidden\)\n {12}input#osu-timeline-slider[^\n]+\n {4}\.wheel-scroll-surface/m);
   assert.match(script, /clientX - rect\.left - thumbWidth \/ 2/);
   assert.match(script, /timelineSlider\.addEventListener\('keydown', handleKey\)/);
-  assert.match(script, /timelineSlider\.addEventListener\('pointerdown', \(e\) => \{[^}]*e\.preventDefault\(\);\s*timelineSlider\.blur\(\);/);
+  assert.match(script, /timelineSlider\.addEventListener\('pointerdown', \(e\) => \{[\s\S]*?e\.preventDefault\(\);\s*timelineSlider\.blur\(\);[\s\S]*?else scrollToSelection\(Math\.round\(sliderOffset\(point, travel\)\)\);/);
   assert.match(script, /elementsFromPoint\(x, y\)\.includes\(scrollSurface\)/);
   assert.match(script, /function handleWheel\(e\)[\s\S]*?if \([^;]*!isOverScrollSurface\(e\.clientX, e\.clientY\)\) return;\s*e\.preventDefault\(\)/);
 });
