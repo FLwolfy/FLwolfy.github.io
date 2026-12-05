@@ -3,7 +3,9 @@
 #nav .menu {
   padding: $space-10 0;
   margin: 0;
-  width: 100%;
+  display: flex;
+  flex: none;
+  width: max-content;
 
   .item {
     display: inline-block;
@@ -11,28 +13,14 @@
 
     padding: 0 $space-10;
     letter-spacing: $hairline;
-    text-align: center;
-
-
-    +mobile() {
-      display: none;
-
-      &.title {
-        display: block;
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 0;
-        white-space: nowrap;
-        z-index: 1;
-      }
-    }
+    text-align: start;
+    white-space: nowrap;
 
     .ic {
       margin-right: $space-8;
     }
 
-    &:not(.title) a {
+    a {
       display: block;
       font-size: $font-size-medium;
 
@@ -114,10 +102,50 @@
       border-top-color: currentColor;
       border-bottom: 0;
     }
-    &:hover {
+    &:hover, &:focus-within {
       .submenu {
         display: block;
       }
     }
   }
+}
+
+#nav[data-menu-overflow] #header-menu {
+  width: auto;
+
+  > .item {
+    padding-block: $space-8;
+
+    > a {
+      position: relative;
+    }
+
+    > a::before {
+      left: 0;
+      transform: none;
+    }
+  }
+
+  .item.dropdown > a::after {
+    visibility: hidden;
+  }
+
+  .item.dropdown .submenu {
+    display: block;
+    position: static;
+    margin: $space-4 0 0 $space-16;
+    border-inline-start: $hairline solid var(--grey-4);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    animation: none;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+#nav #header-menu > .item > a {
+  width: max-content;
 }

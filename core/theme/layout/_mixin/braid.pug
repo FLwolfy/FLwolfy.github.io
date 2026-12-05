@@ -9,7 +9,7 @@ mixin braidFrames(fadeId, spriteId)
         - var steps = 30
         - var frameHeight = 34
         .braid-strip(style=`--braid-offset: ${-100 * steps / (steps + 1)}%; --braid-steps: ${steps}`)
-            svg(viewBox=`0 0 180 ${frameHeight * (steps + 1)}`)
+            svg(viewBox=`36 0 108 ${frameHeight * (steps + 1)}`)
                 if spriteId
                     use(href='#' + spriteId)
                 else

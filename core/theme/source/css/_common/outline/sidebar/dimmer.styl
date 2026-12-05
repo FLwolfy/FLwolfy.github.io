@@ -4,20 +4,12 @@
 
 +tablet-mobile() {
   .dimmer {
-    background: $ink-home--webkit-text-stroke;
-    height: 100%;
-    left: 100%;
-    opacity: 0;
-    top: 0;
-    width: 100%;
     z-index: $zindex-2;
-    transition: opacity 1s;
   }
 
   #sidebar.on + .dimmer {
     position: fixed;
+    inset: 0;
     display: block;
-    opacity: .3;
-    transform: translateX(-100%);
   }
 }

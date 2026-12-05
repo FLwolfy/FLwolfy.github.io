@@ -2,31 +2,22 @@
 
 import { CONFIG, diffY, showContents, sideBar } from '../globals/globalVars'
 import { clipBoard } from '../globals/tools'
-import { pageScroll, transition } from '../library/anime'
-import { getHeight, setDisplay } from '../library/proto'
+import { pageScroll } from '../library/anime'
+import { setDisplay } from '../library/proto'
 
-export const sideBarToggleHandle = (event:Event, force?:number) => {
+export const closeSidebar = () => {
   if (!sideBar) return
-  if (sideBar.classList.contains('on')) {
-    sideBar.classList.remove('on')
-    if (force) {
-      // @ts-ignore
-      // noinspection JSConstantReassignment
-      sideBar.style = ''
-    } else {
-      transition(sideBar, 'slideRightOut')
-    }
-  } else {
-    if (force) {
-      // @ts-ignore
-      // noinspection JSConstantReassignment
-      sideBar.style = ''
-    } else {
-      transition(sideBar, 'slideRightIn', () => {
-        sideBar.classList.add('on')
-      })
-    }
-  }
+  const restoreFocus = sideBar.classList.contains('on') && sideBar.contains(document.activeElement)
+  sideBar.classList.remove('on')
+  showContents?.setAttribute('aria-expanded', 'false')
+  if (restoreFocus) (showContents as HTMLElement)?.focus({ preventScroll: true })
+}
+
+export const sideBarToggleHandle = () => {
+  if (!sideBar) return
+  if (sideBar.classList.contains('on')) return closeSidebar()
+  sideBar.classList.add('on')
+  showContents?.setAttribute('aria-expanded', 'true')
 }
 
 export const sideBarTab = () => {
@@ -71,8 +62,10 @@ export const sidebarTOC = () => {
       parent = <Element> parent.parentNode
     }
     // Scrolling to center active TOC element if TOC content is taller than viewport.
-    if (getComputedStyle(sideBar).display !== 'none' && tocElement.classList.contains('active')) {
-      pageScroll((tocElement as HTMLElement), target.offsetTop - ((tocElement as HTMLElement).offsetHeight / 4))
+    if (getComputedStyle(sideBar).visibility === 'visible' && tocElement.classList.contains('active')) {
+      const scroller = tocElement.parentElement
+      const offset = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+      pageScroll(tocElement as HTMLElement, offset - scroller.clientHeight / 4)
     }
   }
   const navItems = document.querySelectorAll<HTMLElement>('.contents li')
@@ -94,6 +87,7 @@ export const sidebarTOC = () => {
 
     const anchorScroll = (event:MouseEvent) => {
       event.preventDefault()
+      if (event.currentTarget === link) closeSidebar()
 
       const target = document.getElementById(decodeURI((event.currentTarget as HTMLElement).getAttribute('href').replace('#', '')))
       const main = document.getElementById('main')

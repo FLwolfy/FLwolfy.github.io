@@ -1,4 +1,4 @@
-import { sideBarToggleHandle } from '../components/sidebar'
+import { closeSidebar } from '../components/sidebar'
 import {
   backToTop,
   diffY,
@@ -27,7 +27,7 @@ export const resizeHandle = () => {
 
   // 判断窗口宽度是否改变
   if (oWinWidth !== window.innerWidth) {
-    sideBarToggleHandle(null, 1)
+    closeSidebar()
   }
 
   // 记录窗口高度和宽度

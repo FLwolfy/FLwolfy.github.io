@@ -225,9 +225,16 @@
     // ======================================================
 
     window.addEventListener("DOMContentLoaded", () => {
-        startFloat();
-        onSakuraScrollTop();
+        const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        const start = () => {
+            if (motion?.matches) canvasOpacity = window.scrollY < FLOAT_SCROLL_THRESHOLD ? 1 : 0;
+            startFloat();
+            onSakuraScrollTop();
+            window.addEventListener("scroll", onSakuraScrollTop);
+        };
 
-        window.addEventListener("scroll", onSakuraScrollTop);
+        if (document.documentElement?.classList.contains("page-transition-pending") && !motion?.matches) {
+            document.addEventListener("page-transition-reveal", start, { once: true });
+        } else start();
     });
 })();

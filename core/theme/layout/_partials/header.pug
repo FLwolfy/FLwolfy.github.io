@@ -1,15 +1,16 @@
 nav(id="nav")
     div(class="inner")
-        button.toggle(type="button" aria-label=__('accessibility.nav_toggle') aria-controls="header-menu" aria-expanded="false")
-            span.lines
-                span.line
-                span.line
-                span.line
-        ul(class="menu" id="header-menu")
-            li(class="item title")
-                a(href=url_for(theme.homePath || config.index_generator.path || '/') rel="start")
-                    != alternate || title
-            != partial('_partials/sidebar/menu.pug')
+        - var menuItems = partial('_partials/sidebar/menu.pug')
+        if menuItems.trim()
+            button.toggle(type="button" aria-label=__('accessibility.nav_toggle') aria-controls="header-menu" aria-expanded="false")
+                span.lines
+                    span.line
+                    span.line
+                    span.line
+        a.nav-title(href=url_for(theme.homePath || config.index_generator.path || '/') rel="start")
+            != alternate || title
+        if menuItems.trim()
+            ul(class="menu" id="header-menu")!= menuItems
         ul(class="right" id="rightNav")
             li(class="item theme")
                 button(type="button" aria-label=__('accessibility.theme_toggle') aria-pressed="false")

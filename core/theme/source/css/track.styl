@@ -605,7 +605,7 @@ $wheel-hero-inset = grid-units(7);
   position: absolute;
   right: unquote('calc((var(--wheel-card-x) + %s) / var(--wheel-card-scale))' % $space-12);
   bottom: $space-8;
-  width: grid-units(6);
+  width: grid-units(3.6);
   pointer-events: none;
 
   .braid-window {
@@ -683,7 +683,7 @@ $wheel-hero-inset = grid-units(7);
 }
 
 .track.active .wheel-card {
-  margin-left: 0;
+  margin-left: var(--wheel-active-card-indent, 0%);
 
   .wheel-card-arrow {
     display: grid;
@@ -813,6 +813,8 @@ $wheel-hero-inset = grid-units(7);
   .osu-container {
     bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
+    --wheel-active-card-indent: $space-16;
+    --wheel-card-indent: unquote('calc(15% + %s)' % $space-16);
     --wheel-card-padding-inline: grid-units(2);
     --wheel-viewport-top: var(--wheel-controls-bottom, grid-units(15));
     --wheel-panel-slant: none;
@@ -826,7 +828,7 @@ $wheel-hero-inset = grid-units(7);
   .wheel-controls {
     left: 0;
     width: auto;
-    padding-inline: 0;
+    padding-inline: $space-16;
   }
 
   .wheel-panel-backdrop::before {

@@ -1,4 +1,4 @@
-import { backToTopHandle, sideBarToggleHandle } from '../components/sidebar'
+import { backToTopHandle, closeSidebar, sideBarToggleHandle } from '../components/sidebar'
 import {
   backToTop,
   menuToggle,
@@ -10,16 +10,59 @@ import {
 } from '../globals/globalVars'
 import { createChild } from '../library/proto'
 
-export default function domInit () {
-  if (sideBar) document.querySelector('.dimmer').addEventListener('click', sideBarToggleHandle)
-  menuToggle.addEventListener('click', () => {
-    menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'))
-  })
+const initHeaderMenu = () => {
+  if (!menuToggle) return
+  const row = siteNav.querySelector<HTMLElement>('.inner')
+  const title = row.querySelector<HTMLElement>('.nav-title')
+  const right = row.querySelector<HTMLElement>('.right')
+  const menu = row.querySelector<HTMLElement>('#header-menu')
+  const items = [...menu.children] as HTMLElement[]
+  const links = items.map(item => item.querySelector<HTMLElement>('a'))
+  const expanded = () => menuToggle.getAttribute('aria-expanded') === 'true'
+  const setExpanded = (open: boolean) => {
+    menuToggle.setAttribute('aria-expanded', String(open))
+    menu.inert = siteNav.hasAttribute('data-menu-overflow') && !open
+  }
+
+  const updateFit = () => {
+    const required = items.reduce((width, item, index) => {
+      const style = getComputedStyle(item)
+      return width + links[index].getBoundingClientRect().width
+        + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+    }, 0)
+      + title.getBoundingClientRect().width + right.getBoundingClientRect().width
+    const available = Math.min(row.clientWidth, window.innerWidth)
+    const overflow = required > available
+    if (overflow === siteNav.hasAttribute('data-menu-overflow')) return
+    const restoreFocus = !overflow && document.activeElement === menuToggle
+    const focusToggle = overflow && menu.contains(document.activeElement)
+    siteNav.toggleAttribute('data-menu-overflow', overflow)
+    setExpanded(false)
+    if (restoreFocus) title.focus()
+    if (focusToggle) (menuToggle as HTMLElement).focus()
+  }
+
+  menuToggle.addEventListener('click', () => setExpanded(!expanded()))
   siteNav.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return
-    menuToggle.setAttribute('aria-expanded', 'false')
+    if (event.key !== 'Escape' || !expanded()) return
+    setExpanded(false)
     ;(menuToggle as HTMLElement).focus()
   })
+  menu.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest('a[href]')
+    if (expanded() && link && link.getAttribute('href') !== '#') setExpanded(false)
+  })
+  document.addEventListener('click', (event) => {
+    if (expanded() && !siteNav.contains(event.target as Node)) setExpanded(false)
+  })
+  const observer = new ResizeObserver(updateFit)
+  for (const element of [row, title, right, ...links]) observer.observe(element)
+  updateFit()
+}
+
+export default function domInit () {
+  if (sideBar) document.querySelector('.dimmer').addEventListener('click', closeSidebar)
+  initHeaderMenu()
 
   // ==============================
   // 背景图视差滚动
@@ -135,9 +178,9 @@ export default function domInit () {
   if (!toolBtn && document.getElementById('main')) {
     setToolBtn(createChild(siteHeader, 'div', {
       id: 'tool',
-      innerHTML: `<div class="item contents">
-                    <i class="ic i-list-ol"></i>
-                  </div>
+      innerHTML: `<button type="button" class="item contents" aria-controls="sidebar" aria-expanded="false">
+                    <i class="ic i-list-ol" aria-hidden="true"></i>
+                  </button>
                   <div class="item back-to-top">
                     <i class="ic i-arrow-up"></i>
                     <span>0%</span>
@@ -150,8 +193,13 @@ export default function domInit () {
     setShowContents(toolBtn.querySelector('.contents'))
 
     backToTop.addEventListener('click', backToTopHandle)
-    if (sideBar) showContents.addEventListener('click', sideBarToggleHandle)
-    else showContents.remove()
+    if (sideBar) {
+      showContents.setAttribute('aria-label', sideBar.querySelector('nav').getAttribute('aria-label'))
+      showContents.addEventListener('click', sideBarToggleHandle)
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && sideBar.classList.contains('on')) closeSidebar()
+      })
+    } else showContents.remove()
   }
 
   // ==============================

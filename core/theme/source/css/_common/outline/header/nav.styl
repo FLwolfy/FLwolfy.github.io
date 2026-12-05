@@ -50,16 +50,19 @@
     display: flex;
     width: $content-desktop;
     flex-wrap: nowrap;
+    align-items: center;
     position: relative;
+  }
 
+  .nav-title {
+    flex: none;
+    padding-inline: $space-10;
+    letter-spacing: $hairline;
+    white-space: nowrap;
   }
 
   .toggle {
     display: none;
-
-    +tablet-mobile() {
-      the-flex();
-    }
 
     .lines {
       padding: $space-20;
@@ -76,20 +79,55 @@
     cursor: pointer;
   }
 
-  +mobile() {
-    .toggle[aria-expanded="true"] + .menu > .item:not(.title) {
-      display: block;
-      position: relative;
-      top: $nav-height;
-      padding: $space-8 $space-12;
-      background: var(--grey-1);
-      color: var(--text-color);
-      text-shadow: none;
-      text-align: start;
+  &[data-menu-overflow] {
+    .toggle {
+      the-flex();
     }
 
-    #header-menu .dropdown:focus-within .submenu {
-      display: block;
+    .nav-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    &:has(.toggle[aria-expanded="true"]) {
+      background: var(--nav-bg);
+      color: var(--text-color);
+
+      .line {
+        background: currentColor;
+      }
+    }
+
+    #header-menu {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: grid;
+      padding: $space-8 $space-16 $space-16;
+      max-height: unquote('calc(100dvh - %s)' % $nav-height);
+      overflow-y: auto;
+      border-radius: 0 0 $space-16 $space-16;
+      border-block-start: $hairline solid var(--grey-4);
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur($space-20-px);
+      color: var(--text-color);
+      text-shadow: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path .22s ease, opacity .22s ease, visibility .22s;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    .toggle[aria-expanded="true"] ~ #header-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      clip-path: inset(0);
     }
   }
 }

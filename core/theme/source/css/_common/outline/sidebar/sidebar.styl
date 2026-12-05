@@ -9,16 +9,32 @@
   transition: top $nav-scroll-duration $nav-scroll-easing, height $nav-scroll-duration $nav-scroll-easing;
 
   +tablet-mobile() {
-    display: none;
     position: fixed;
-    inset-inline-end: unquote('max(var(--grid-margin), calc((100% - var(--grid-container)) / 2))');
-    width: grid-span(4);
-    max-width: 100%;
-    overflow-y: hidden;
-    background: var(--grey-1);
-    box-shadow: 0 $space-6 $space-15 $space-5 $ink-image-background-color-2;
+    top: auto;
+    right: $space-24;
+    bottom: grid-units(12);
+    width: fit-content;
+    min-width: unquote('min(%s, calc(100% - %s))' % (grid-span(3) grid-units(5)));
+    max-width: unquote('min(%s, calc(100% - %s))' % (grid-span(5) grid-units(5)));
+    height: auto;
+    max-height: unquote('calc(100dvh - var(--toc-offset) - %s)' % grid-units(14));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: unquote('color-mix(in srgb, var(--grey-1) 94%, transparent)');
+    backdrop-filter: saturate(180%) blur($space-20-px);
+    border: $hairline solid var(--grey-4);
+    border-radius: $space-16;
+    box-shadow: 0 $space-8 $space-24 var(--box-bg-shadow);
     z-index: $zindex-3;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s ease, visibility .2s;
 
+    &.on {
+      visibility: visible;
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -42,6 +58,8 @@
     +tablet-mobile() {
       width: 100%;
       max-width: 100%;
+      height: auto;
+      min-height: 0;
     }
   }
 }
@@ -97,26 +115,6 @@ body:has(#nav.show.up) #sidebar {
         inset 0 ($space-16 * -1) $space-16 ($space-16 * -1) var(--box-bg-shadow);
     }
 
-    +tablet-mobile() {
-      box-shadow:
-        inset 0 $space-16 $space-16 ($space-16 * -1) transparent,
-        inset 0 ($space-16 * -1) $space-16 ($space-16 * -1) transparent !important;
-      height: 100%;
-
-      .panel.active {
-        min-height: unquote('calc(100% + %s)' % $hairline);
-      }
-
-      &.scroll-top,
-      &.scroll-bottom,
-      &.scroll-top.scroll-bottom,
-      &.is-native-overscrolling {
-        box-shadow:
-          inset 0 $space-16 $space-16 ($space-16 * -1) transparent,
-          inset 0 ($space-16 * -1) $space-16 ($space-16 * -1) transparent !important;
-      }
-    }
-
   }
 
   .panel {
@@ -126,6 +124,20 @@ body:has(#nav.show.up) #sidebar {
     width: 100%;
     max-width: 100%;
     padding: $toc-top-padding $space-15 $space-32;
+
+    +tablet-mobile() {
+      padding: $space-12 $space-16;
+
+      > .toc {
+        margin: 0;
+        padding: 0;
+      }
+
+      .toc-link {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
 
     &.active {
       display: block;

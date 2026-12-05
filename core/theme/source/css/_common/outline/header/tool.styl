@@ -7,7 +7,7 @@
   }
 
   top: $viewport-height-90;
-  z-index: $zindex-2;
+  z-index: $zindex-3;
 
 
   +tablet-mobile() {
@@ -30,6 +30,11 @@
     }
   }
 
+  button.item {
+    border: 0;
+    background: none;
+  }
+
   .back-to-top {
     span {
       font-size: $font-size-smallest;
@@ -44,11 +49,11 @@
     background: var(--grey-1-a3);
     border-radius: $space-5;
     if (hexo-config('sidebar.position') == 'left') {
-      right: 0;
+      right: $space-24;
     } else {
-      left: 0;
+      left: $space-24;
     }
-    bottom: 0;
+    bottom: $space-16;
 
     .item {
       display: flex;
@@ -70,20 +75,9 @@
       }
     }
 
-    +desktop-large() {
-      if (hexo-config('sidebar.position') == 'left') {
-        right: $space-16;
-      } else {
-        left: $space-16;
-      }
-      bottom: $space-16;
-    }
-
     +tablet-mobile() {
-      right: 0;
-      bottom: 0;
+      right: $space-24;
       left: auto;
     }
   }
 }
-

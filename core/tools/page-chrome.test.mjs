@@ -218,10 +218,10 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
 });
 
 test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz', () => {
-  function simulate(name, hz, lastFrame = 2000, resume = false) {
+  function simulate(name, hz, lastFrame = 2000, resume = false, pending = false, reduced = false) {
     const source = readFileSync(new URL(`../theme/source/js/${name}.js`, import.meta.url), 'utf8');
     const draws = [];
-    const window = { innerWidth: 1000, innerHeight: 600, scrollY: 0 };
+    const window = { innerWidth: 1000, innerHeight: 600, scrollY: 0, matchMedia: () => ({ matches: reduced }) };
     const container = { offsetWidth: 1000, offsetHeight: 140, appendChild() {} };
     const context = new Proxy({
       clearRect: () => { draws.length = 0; },
@@ -234,9 +234,11 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
       createElement: () => canvas,
       getElementById: () => container,
       body: container,
+      documentElement: { classList: { contains: name => pending && name === 'page-transition-pending' } },
+      addEventListener: (name, fn) => { if (name === 'page-transition-reveal') reveal = fn; },
     };
     const requestAnimationFrame = fn => { draw = fn; return 1; };
-    let draw, ready;
+    let draw, ready, reveal;
     window.addEventListener = (name, fn) => { if (name === 'DOMContentLoaded') ready = fn; };
     runInNewContext(source + (name === 'fish' ? '\nRENDERER.init();' : ''), {
       window, document, requestAnimationFrame, Image: class {},
@@ -244,6 +246,16 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
       Math: Object.assign(Object.create(Math), { random: () => .5 }),
     });
     ready?.();
+    if (pending && !reduced) {
+      assert.equal(draw, undefined, 'petals do not draw before the ink reveal');
+      reveal();
+    }
+    if (pending) {
+      draw(0);
+      if (reduced) assert.equal(canvas.style.opacity, 1);
+      else assert(canvas.style.opacity > 0 && canvas.style.opacity < 1);
+      return;
+    }
     for (let i = 0; i <= hz * lastFrame / 1000; i++) draw(i * 1000 / hz);
     if (resume) draw(lastFrame + 30000);
     return { draws, opacity: canvas.style.opacity };
@@ -255,6 +267,8 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
     assert.deepEqual(simulate(name, 144), baseline, name);
     assert.deepEqual(simulate(name, 60, 2000, true), simulate(name, 60, 2050), name);
   }
+  simulate('petals', 60, 0, false, true);
+  simulate('petals', 60, 0, false, true, true);
 });
 
 test('fish observe the full canvas and pause only after it leaves the viewport', () => {
@@ -307,6 +321,12 @@ test('the shared header links to the configured GitHub profile and the wheel own
   assert.match(header, /href='https:\/\/github\.com\/' \+ encodeURIComponent\(github\) target="_blank" rel="noopener" aria-label="GitHub"/);
   assert.match(header, /i-github/);
   assert.doesNotMatch(header, /i-search|pagefind/);
+  const menu = theme('client/pjax/domInit.ts');
+  assert.match(menu, /const overflow = required > available[\s\S]*?toggleAttribute\('data-menu-overflow', overflow\)/);
+  assert.match(menu, /menu\.inert = siteNav\.hasAttribute\('data-menu-overflow'\) && !open/);
+  const nav = theme('source/css/_common/outline/header/nav.styl');
+  assert.match(nav, /inset: 100% 0 auto;/);
+  assert.match(nav, /transition: clip-path .22s ease, opacity .22s ease, visibility .22s;[\s\S]*?prefers-reduced-motion: reduce/);
   assert.doesNotMatch(theme('layout/_partials/footer.pug'), /site-search|pagefind/);
   assert.doesNotMatch(theme('layout/_partials/layout.pug'), /pagefind_mount/);
   assert.doesNotMatch(theme('client/pjax/siteInit.ts'), /initializePagefindSearch|site-search/);
@@ -696,9 +716,10 @@ test('the animated loader is opt-in and initial visibility requires transition s
   assert.match(layout, /_partials\/page-transition\.pug[\s\S]*delete root\.dataset\.pageTransitionStart;[\s\S]*track\.css[\s\S]*block pageStyles[\s\S]*div\(id="container"\)/);
   assert.doesNotMatch(layout.split(/^    body/m)[0], /track\.css|_css\('post\.css'\)/);
   assert.doesNotMatch(critical, /landing-fade-in|visibility: hidden;/);
-  assert.match(critical, /\.braid-window \{[^}]*aspect-ratio: 180\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
+  assert.match(braid, /svg\(viewBox=\x6036 0 108 /);
+  assert.match(critical, /\.braid-window \{[^}]*aspect-ratio: 108\/34;\s*overflow: hidden;\s*clip-path: inset\(0\);/);
   assert.match(critical, /\.braid-window \.braid-strip \{\s*position: absolute;\s*top: 0;\s*left: 0;/);
-  assert.match(critical, /\.loading-braid--compact \{\s*width: 120px;/);
+  assert.match(critical, /\.loading-braid--compact \{\s*width: 72px;/);
   assert.match(css, /#page-transition\.page-transition-heading-leaving \.page-transition-heading \{\s*opacity: 0;\s*transition: opacity 0\.26s ease-out;/);
   assert.match(critical, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.loading-braid \.braid-strip \{\s*animation: braid-travel 0\.9s steps\(var\(--braid-steps\)\) var\(--page-transition-braid-delay, 0ms\) infinite alternate;\s*will-change: transform;/);
   assert.match(critical, /@keyframes braid-travel \{\s*to \{\s*transform: translate3d\(0, var\(--braid-offset\), 0\);/);
@@ -770,6 +791,9 @@ test('only detail pages opt in to the content panel', () => {
   assert.match(layout, /'content-detail': is_post\(\) \|\| Boolean\(page\.work\)/);
   assert.doesNotMatch(outline.match(/^#main \{[\s\S]+?^\}/m)[0], /background:|box-shadow:|border:/);
   assert.match(outline, /main\.content-detail #main \{[^}]*background:[^}]*box-shadow:/);
+  assert.match(outline, /\+mobile\(\) \{\s*main\.content-detail > \.inner \{\s*width: 100%/);
+  const post = readFileSync(new URL('../theme/source/css/_common/components/post/post.styl', import.meta.url), 'utf8');
+  assert.match(post, /\.post\.block \{[\s\S]*?\+mobile\(\) \{\s*padding-inline: \$space-16;/);
 });
 
 test('the sticky TOC shares the visible nav offset and the waves fade over two grid units', () => {
@@ -777,11 +801,16 @@ test('the sticky TOC shares the visible nav offset and the waves fade over two g
   const styles = stylus(`
     @import '_mixins'
     $sidebar-desktop = grid-span(var(--grid-sidebar-columns))
+    hexo-config(key)
+      return 'left'
     @import '_common/outline/sidebar/sidebar'
+    @import '_common/outline/header/tool'
     @import '_common/outline/header/waves'
   `.replace(/^    /gm, '')).include(cssDir).render();
   assert.match(styles, /#sidebar \{[^}]*position: sticky;[^}]*height: calc\(100dvh - var\(--toc-offset\)\);[^}]*top: var\(--toc-offset\);[^}]*transition: top 200ms ease-in-out/);
   assert.match(styles, /body:has\(#nav\.show\.up\) #sidebar \{\s*--toc-offset: 52px;/);
+  assert.match(styles, /#sidebar \{\s*position: fixed;\s*top: auto;\s*right: 24px;\s*bottom: 96px;[^}]*height: auto;[^}]*max-height: calc\(100dvh - var\(--toc-offset\) - 112px\)/);
+  assert.match(styles, /#tool\.affix \{[^}]*right: 24px;\s*bottom: 16px;/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\) \{\s*#sidebar \{\s*transition: none;/);
   assert.match(styles, /#waves \+ main::before \{[^}]*top: -16px;[^}]*height: 16px;[^}]*background: linear-gradient\(to bottom, transparent, var\(--grey-1\)\);/);
 });
