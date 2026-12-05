@@ -733,6 +733,7 @@ $wheel-hero-inset = grid-units(7);
     --wheel-thumb-width: grid-units(5);
     background: linear-gradient(var(--wheel-line), var(--wheel-line)) center / 100% $hairline no-repeat;
     cursor: default;
+    outline: none;
 
     &::-webkit-slider-thumb {
       appearance: none;
@@ -761,6 +762,16 @@ $wheel-hero-inset = grid-units(7);
     &:is(:hover, :active, :focus-visible)::-moz-range-thumb {
       background: var(--landscape-glow);
       box-shadow: 0 0 $space-8 var(--wheel-line);
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      outline: $hairline solid var(--wheel-line);
+      outline-offset: $space-2;
+    }
+
+    &:focus-visible::-moz-range-thumb {
+      outline: $hairline solid var(--wheel-line);
+      outline-offset: $space-2;
     }
   }
 }

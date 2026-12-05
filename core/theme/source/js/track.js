@@ -1062,7 +1062,7 @@
                 timelineSlider.addEventListener('pointerdown', (e) => {
                     if (e.button !== 0 || !getTrackCount()) return;
                     e.preventDefault();
-                    timelineSlider.focus({ preventScroll: true });
+                    timelineSlider.blur();
                     isSliderDragging = true;
                     sliderPointerId = e.pointerId;
                     timelineSlider.setPointerCapture?.(e.pointerId);
