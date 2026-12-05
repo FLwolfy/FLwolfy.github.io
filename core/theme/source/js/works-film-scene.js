@@ -74,33 +74,62 @@ export function projectRail(s, across, width, height) {
 
 const near = { left: 51.51, right: 42.52, first: 50.704 - pitch / 2 };
 export const visibleFilmFrames = Math.ceil((near.left - near.right) / pitch) + 1;
-const reference = { width: 1512, height: 660, zoom: 1.3306, y: 343.78 };
+const reference = { width: 1512, height: 660 };
+const tilt = 7.77 * Math.PI / 180;
+const cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt);
 
 function projectCover(s, v) {
     return projectRail(s, cardHeight * (.5 - v), reference.width, reference.height);
 }
 
-const coverXs = Array.from({ length: 257 }, (_, i) => {
-    const s = mix(near.left, near.right, i / 256);
-    return [projectCover(s, 0).x, projectCover(s, 1).x];
-}).flat();
-const coverCenter = (Math.min(...coverXs) + Math.max(...coverXs)) / 2;
+function rotateCover({ x, y, w }) {
+    return { x: x * cosTilt + y * sinTilt, y: y * cosTilt - x * sinTilt, w };
+}
 
-export function projectFilm(s, v, width, height) {
-    const { x, y, w } = projectCover(s, v);
-    const scale = Math.min(width / reference.width, height / 548);
+const coverRims = [0, 1].map(v => Array.from({ length: 257 }, (_, i) => {
+    const s = mix(near.left, near.right, i / 256);
+    return projectCover(s, v);
+}));
+const rotatedRims = coverRims.map(rim => rim.map(rotateCover));
+const rimXs = rotatedRims.map(rim => rim.map(({ x }) => x));
+const leftEdge = Math.max(...rimXs.map(xs => Math.min(...xs))) + 2;
+const rightEdge = Math.min(...rimXs.map(xs => Math.max(...xs))) - 2;
+const coverWidth = rightEdge - leftEdge;
+const coverCenter = (leftEdge + rightEdge) / 2;
+const rimYs = rotatedRims.flat().map(({ y }) => y);
+const coverTop = Math.min(...rimYs);
+export const filmHeightPerWidth = (Math.max(...rimYs) - coverTop) / coverWidth;
+
+export function projectFilm(s, v, width) {
+    const { x, y, w } = rotateCover(projectCover(s, v));
+    const scale = width / coverWidth;
     return {
-        x: width / 2 + (x - coverCenter) * reference.zoom * scale,
-        y: height / 2 + ((y - reference.height / 2) * reference.zoom + reference.y - reference.height / 2) * scale,
+        x: width / 2 + (x - coverCenter) * scale,
+        y: (y - coverTop) * scale,
         w,
     };
 }
 
-export function filmTitleEdge(width, height) {
-    return projectFilm(width < 620 ? 48.5 : 47.8, 0, width, height).y;
+const modulo = (n, count) => ((n % count) + count) % count;
+
+let centerLeft = near.right, centerRight = near.left;
+for (let i = 0; i < 24; i++) {
+    const s = (centerLeft + centerRight) / 2;
+    if (projectFilm(s, .5, 1).x > .5) centerLeft = s;
+    else centerRight = s;
+}
+const firstCardCenter = near.first + (pitch - cardWidth) / 2;
+const centerOffset = (firstCardCenter - (centerLeft + centerRight) / 2) / pitch;
+
+export function centeredFilmSlot(position) {
+    const left = Math.floor(position + centerOffset);
+    const distance = slot => Math.abs(projectFilm(firstCardCenter - (slot - position) * pitch, .5, 1).x - .5);
+    return distance(left) <= distance(left + 1) ? left : left + 1;
 }
 
-const modulo = (n, count) => ((n % count) + count) % count;
+export function centeredFilmPosition(slot) {
+    return slot - centerOffset;
+}
 
 export function filmWindow(position, count) {
     const from = Math.floor(position + (near.first - near.left) / pitch + .5);
@@ -140,7 +169,9 @@ const fragment = `
         float alpha = 1. - smoothstep(-.002, .002, roundedBox(uv - .5, vec2(.5), .027));
         vec2 low = vec2(${coverInset.side}, ${coverInset.top});
         vec2 high = vec2(${1 - coverInset.side}, ${coverInset.bottom});
-        float photo = 1. - smoothstep(-.002, .002, roundedBox(uv - (low + high) * .5, (high - low) * .5, .024));
+        float photoEdge = roundedBox(uv - (low + high) * .5, (high - low) * .5, .024);
+        float photo = 1. - smoothstep(-.002, .002, photoEdge);
+        float highlight = min(1., lit) * smoothstep(-.012, -.007, photoEdge + max(0., lit - 1.) * .007);
         vec2 imageUV = (uv - low) / (high - low);
         vec3 image = texture2D(cover, .5 + (imageUV - .5) * crop).rgb;
         vec2 perforation = vec2((fract(uv.x * 8.) - .5) / 8., uv.y - (uv.y < .5 ? .065 : .916));
@@ -149,7 +180,8 @@ const fragment = `
         float edge = 1. - smoothstep(.002, .012, min(uv.y, 1. - uv.y));
         vec3 stock = vec3(.075, .067, .073) + rim * .07 + edge * .045;
         float shade = 1. - .32 * smoothstep(.25, 1., fade);
-        gl_FragColor = vec4(mix(stock, image * (1. + lit * .075), photo) * shade, alpha * smoothstep(-.002, .001, cutout));
+        vec3 exposed = mix(image * (1. + lit * .075), vec3(1., .89, .74), highlight);
+        gl_FragColor = vec4(mix(stock, exposed, photo) * shade, alpha * smoothstep(-.002, .001, cutout));
     }
 `;
 
@@ -228,7 +260,7 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         const cover = frame.firstElementChild;
         const img = cover.querySelector('img');
         const texture = filmTexture(gl);
-        const card = { frame, cover, texture, aspect: 0 };
+        const card = { frame, cover, texture, aspect: 0, highlight: 0 };
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([35, 29, 41, 255]));
         if (img) {
             const upload = () => {
@@ -244,7 +276,8 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         return card;
     });
     let visible = new Set();
-    return function render(position, width, height) {
+    let lastTime;
+    return function render(position, width, height, selected, now, keyboardFocus) {
         if (gl.isContextLost()) return;
         const ratio = Math.min(devicePixelRatio, 2);
         const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
@@ -256,8 +289,11 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         gl.clear(gl.COLOR_BUFFER_BIT);
         const frameRatio = cardWidth * (1 - 2 * coverInset.side) / (cardHeight * (coverInset.bottom - coverInset.top));
         const shown = new Set();
+        const elapsed = lastTime === undefined ? 16 : Math.max(0, now - lastTime);
+        lastTime = now;
         for (const { index, left, from, to } of filmWindow(position, cards.length)) {
-            const { frame, cover, texture, aspect } = cards[index];
+            const card = cards[index];
+            const { frame, cover, texture, aspect } = card;
             shown.add(cover);
             for (let j = 0; j <= slices; j++) {
                 const s = mix(from, to, j / slices);
@@ -265,17 +301,21 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
                 const fade = Math.abs(2 * (s - near.right) / (near.left - near.right) - 1);
                 for (let i = 0; i <= rows; i++) {
                     const v = i / rows;
-                    const point = projectFilm(s, v, width, height);
+                    const point = projectFilm(s, v, width);
                     mesh.set([(2 * point.x / width - 1) * point.w, (1 - 2 * point.y / height) * point.w, point.w, u, v, fade], (i * (slices + 1) + j) * 6);
                 }
             }
             gl.bindTexture(gl.TEXTURE_2D, texture);
             gl.uniform2f(crop, aspect ? Math.min(1, frameRatio / aspect) : 1, aspect ? Math.min(1, aspect / frameRatio) : 1);
-            gl.uniform1f(lit, cover.matches('a:is(:hover, :focus-visible)') ? 1 : 0);
+            const target = index === selected ? (keyboardFocus ? 2 : 1) : cover.matches('a:focus-visible') ? 1 : 0;
+            card.highlight += (target - card.highlight) * (1 - Math.exp(-elapsed / 65));
+            if (Math.abs(target - card.highlight) > .01) invalidate();
+            else card.highlight = target;
+            gl.uniform1f(lit, card.highlight);
             gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.DYNAMIC_DRAW);
             gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
             const border = v => Array.from({ length: 13 }, (_, j) =>
-                projectFilm(mix(from, to, j / 12), v, width, height));
+                projectFilm(mix(from, to, j / 12), v, width));
             hitArea(cover, border(0), border(1), -frame.offsetLeft, width);
         }
         for (const cover of visible) {
@@ -283,6 +323,7 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
             cover.style.setProperty('--film-hit-w', '0px');
             cover.style.setProperty('--film-hit-h', '0px');
         }
+        for (const card of cards) if (!shown.has(card.cover)) card.highlight = 0;
         visible = shown;
     };
 }

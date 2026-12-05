@@ -3,6 +3,7 @@ var RENDERER = {
     FISH_COUNT : 3,
     MAX_INTERVAL_COUNT : 50,
     INIT_HEIGHT_RATE : 0.55,
+    WAVE_AMPLITUDE : 50,
     THRESHOLD : 50,
     STEP_MS : 1000 / 60,
 
@@ -77,6 +78,11 @@ var RENDERER = {
         this.$canvas.height = this.height;
         this.reverse = false;
         this.baseWaveOffset = 0; // 波浪偏移
+        const header = this.$container.parentElement;
+        if (header?.matches('.works-film-hero #header')) {
+            const crest = this.$container.offsetTop + this.height * (1 - this.INIT_HEIGHT_RATE) - this.WAVE_AMPLITUDE;
+            header.style.setProperty('--film-fish-top', `${crest}px`);
+        }
 
         this.fishes.push(new FISH(this));
         this.createSurfacePoints();
@@ -180,7 +186,7 @@ var RENDERER = {
         this.baseWaveOffset += 0.02;
         for(var i = 0; i < this.points.length; i++){
             this.points[i].initHeight = this.height * this.INIT_HEIGHT_RATE
-                + Math.sin(this.points[i].x / this.width * Math.PI + this.baseWaveOffset) * 50; // 50 为振幅
+                + Math.sin(this.points[i].x / this.width * Math.PI + this.baseWaveOffset) * this.WAVE_AMPLITUDE;
         }
         for(var i = 0; i < this.fishes.length; i++){
             this.fishes[i].controlStatus();
@@ -242,7 +248,7 @@ SURFACE_POINT.prototype = {
 
     init : function(){
         this.initHeight = this.renderer.height * this.renderer.INIT_HEIGHT_RATE
-            + Math.sin(this.x / this.renderer.width * Math.PI + this.renderer.baseWaveOffset) * 50; // 初始波浪
+            + Math.sin(this.x / this.renderer.width * Math.PI + this.renderer.baseWaveOffset) * this.renderer.WAVE_AMPLITUDE;
         this.height = this.initHeight;
         this.fy = 0;
         this.force = {previous : 0, next : 0};

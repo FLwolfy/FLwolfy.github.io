@@ -8,8 +8,15 @@ append head
     if page.worksFilm
         script(src=url_for(theme.statics + theme.js + '/works-film.js') defer)
 
+prepend hero
+    if page.worksFilm
+        .works-film-backdrop(aria-hidden="true")
+            img(alt="")
+            img(alt="")
+
 block heroContent
     if page.worksFilm
+        .works-film-stock(aria-hidden="true")
         include _partials/works-film.pug
 
 block indexContent

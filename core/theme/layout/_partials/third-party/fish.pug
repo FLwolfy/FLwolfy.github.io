@@ -5,8 +5,9 @@ script.
     function startFish(){
       // 获取全局 waves 容器
       var page = document.documentElement.classList;
+      var worksFilm = page.contains('works-film-hero') && document.querySelector('.works-film');
       var layer = document.getElementById(
-        page.contains('landing-only') ? 'waves' : page.contains('blog-wheel-hero') ? 'header' : 'imgs'
+        page.contains('landing-only') ? 'waves' : worksFilm ? 'header' : page.contains('blog-wheel-hero') ? 'header' : 'imgs'
       );
       if(!layer) return;
 

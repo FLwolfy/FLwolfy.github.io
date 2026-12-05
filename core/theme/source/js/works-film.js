@@ -1,16 +1,20 @@
 (() => {
     const film = document.querySelector('.works-film');
     if (!film) return;
+    const header = film.closest('#header');
+    const brand = header.querySelector('#brand');
+    const waves = header.nextElementSibling?.querySelector('.waves');
     const scroll = film.querySelector('.works-film-scroll');
     const canvas = film.querySelector('.works-film-canvas');
-    const header = film.closest('#header');
     const frames = [...film.querySelectorAll('.works-film-frame')];
+    const backdrops = [...header.querySelectorAll('.works-film-backdrop img')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let width = 0, height = 0, pitch = 0;
-    let paintFrame = 0, glideFrame = 0, drag = null, draggedAt = -Infinity;
-    let render, titleEdge, loading, active = false;
-    let position = 1;
+    let width = 0, height = 0, pitch = 0, filmAspect;
+    let paintFrame = 0, glideFrame = 0, wheelTimer = 0, drag = null, draggedAt = -Infinity;
+    let render, loading, centeredSlot, centeredPosition, active = false;
+    let position = 0, selected = -1, backdropIndex = 0, backdropRevision = 0, snapDestination;
     const copies = [];
+    const wrap = (index, count) => ((index % count) + count) % count;
 
     function getOffset() {
         return active ? position * pitch : scroll.scrollLeft;
@@ -22,23 +26,85 @@
             requestPaint();
         } else {
             scroll.scrollLeft = offset;
+            updateSelection();
         }
     }
 
-    function paint() {
+    function flatOffset(index) {
+        const frame = frames[index];
+        return frame.offsetLeft + (frame.offsetWidth - width) / 2;
+    }
+
+    function nearestSlot(offset = getOffset()) {
+        if (active) return centeredSlot(offset / pitch);
+        return frames.reduce((best, _, i) =>
+            Math.abs(flatOffset(i) - offset) < Math.abs(flatOffset(best) - offset) ? i : best, 0);
+    }
+
+    function slotOffset(slot) {
+        return active ? centeredPosition(slot) * pitch : flatOffset(Math.max(0, Math.min(frames.length - 1, slot)));
+    }
+
+    function frameSlot(index) {
+        const near = nearestSlot(), count = frames.length + copies.length;
+        return active ? index + Math.round((near - index) / count) * count : index;
+    }
+
+    function updateSelection() {
+        if (!pitch) return -1;
+        const current = wrap(nearestSlot(), active ? frames.length + copies.length : frames.length);
+        const work = current % frames.length;
+        for (const [index, frame] of [...frames, ...copies].entries()) {
+            frame.toggleAttribute('data-selected', index === current);
+            if (index < frames.length && frame.firstElementChild.matches('a')) {
+                if (index === work) frame.firstElementChild.setAttribute('aria-current', 'true');
+                else frame.firstElementChild.removeAttribute('aria-current');
+            }
+        }
+        if (selected === work) return current;
+        selected = work;
+        const revision = ++backdropRevision;
+        const image = frames[work].querySelector('img');
+        if (!image) {
+            for (const layer of backdrops) layer.removeAttribute('data-visible');
+        } else {
+            image.decode().then(() => {
+                if (revision !== backdropRevision || backdrops.length < 2) return;
+                const next = 1 - backdropIndex;
+                backdrops[next].src = image.currentSrc || image.src;
+                backdrops[next].setAttribute('data-visible', '');
+                backdrops[backdropIndex].removeAttribute('data-visible');
+                backdropIndex = next;
+            }).catch(() => {
+                if (revision === backdropRevision) for (const layer of backdrops) layer.removeAttribute('data-visible');
+            });
+        }
+        return current;
+    }
+
+    function paint(now = performance.now()) {
         paintFrame = 0;
         if (!active || !width || !height || !pitch) return;
-        render(position, width, height);
+        render(position, width, height, updateSelection(), now, scroll.matches(':focus-visible'));
     }
 
     function resize() {
+        const previousWidth = width;
         width = scroll.clientWidth;
+        film.style.setProperty('--film-scroll-width', `${width}px`);
+        header.style.setProperty('--film-title-half-height', `${brand.getBoundingClientRect().height / 2}px`);
+        if (waves) {
+            const box = waves.getBoundingClientRect();
+            const view = waves.viewBox.baseVal;
+            const crest = waves.querySelector('#gentle-wave').getBBox().y;
+            const waveTop = box.top - header.getBoundingClientRect().top + (crest - view.y) * box.height / view.height;
+            header.style.setProperty('--film-svg-wave-top', `${waveTop}px`);
+        }
+        if (active) header.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
         height = scroll.clientHeight;
         pitch = frames[0].getBoundingClientRect().width;
-        if (active) {
-            header.style.setProperty('--film-title-edge', `${film.offsetTop + titleEdge(width, height)}px`);
-        } else {
-            header.style.removeProperty('--film-title-edge');
+        if (!active && width !== previousWidth && pitch) {
+            setOffset(flatOffset(selected < 0 ? Math.min(2, frames.length - 1) : selected));
         }
         if (paintFrame) cancelAnimationFrame(paintFrame);
         paint();
@@ -49,22 +115,28 @@
     }
 
     function setDepth(state) {
+        stopMotion();
+        if (state) position = centeredPosition(Math.max(0, selected));
         active = state;
         for (const copy of copies) copy.hidden = !state;
         film.toggleAttribute('data-depth', state);
         resize();
+        if (!state && pitch) setOffset(flatOffset(Math.max(0, selected)));
     }
 
     async function updateDepth() {
         if (reduced.matches) {
-            stopGlide();
+            stopMotion();
             if (active) setDepth(false);
+            else if (pitch) snap(nearestSlot());
             return;
         }
-        loading ??= import('./works-film-scene.js').then(({ createFilmScene, filmTitleEdge, visibleFilmFrames }) => {
-            titleEdge = filmTitleEdge;
+        loading ??= import('./works-film-scene.js').then(({ createFilmScene, visibleFilmFrames, filmHeightPerWidth, centeredFilmSlot, centeredFilmPosition }) => {
             const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
             if (!gl) return null;
+            filmAspect = filmHeightPerWidth;
+            centeredSlot = centeredFilmSlot;
+            centeredPosition = centeredFilmPosition;
             const count = Math.ceil(visibleFilmFrames / frames.length) * frames.length;
             for (let i = frames.length; i < count; i++) {
                 const copy = frames[i % frames.length].cloneNode(true);
@@ -80,41 +152,55 @@
         if (!reduced.matches && render) setDepth(true);
     }
 
-    function stopGlide() {
+    function stopMotion() {
+        clearTimeout(wheelTimer);
+        wheelTimer = 0;
         cancelAnimationFrame(glideFrame);
         glideFrame = 0;
+        snapDestination = undefined;
+    }
+
+    function snap(slot) {
+        stopMotion();
+        const start = getOffset(), end = slotOffset(slot);
+        if (reduced.matches || Math.abs(end - start) < 1) {
+            setOffset(end);
+            return;
+        }
+        snapDestination = end;
+        const started = performance.now();
+        const duration = Math.min(360, 140 + Math.abs(end - start) * .18);
+        const step = now => {
+            const progress = Math.min(1, (now - started) / duration);
+            setOffset(start + (end - start) * (1 - (1 - progress) ** 3));
+            if (progress < 1) glideFrame = requestAnimationFrame(step);
+            else stopMotion();
+        };
+        glideFrame = requestAnimationFrame(step);
     }
 
     function glide(velocity) {
-        if (reduced.matches || Math.abs(velocity) < .08) return;
+        if (reduced.matches || Math.abs(velocity) < .08) return snap(nearestSlot());
         let last = performance.now(), offset = getOffset();
         const step = now => {
-            if (reduced.matches) return stopGlide();
             const dt = Math.min(now - last, 32);
             last = now;
             offset += velocity * dt;
             const limit = scroll.scrollWidth - scroll.clientWidth;
             setOffset(offset);
             velocity *= Math.exp(-dt / 105);
-            if ((!active && (offset <= 0 || offset >= limit)) || Math.abs(velocity) < .035) return stopGlide();
+            if ((!active && (offset <= 0 || offset >= limit)) || Math.abs(velocity) < .035) return snap(nearestSlot());
             glideFrame = requestAnimationFrame(step);
         };
         glideFrame = requestAnimationFrame(step);
     }
 
-    scroll.addEventListener('scroll', requestPaint, { passive: true });
-    scroll.addEventListener('pointerover', requestPaint);
-    scroll.addEventListener('pointerout', requestPaint);
+    scroll.addEventListener('scroll', () => {
+        if (!active) updateSelection();
+    }, { passive: true });
     scroll.addEventListener('focusin', event => {
-        if (active) {
-            const index = frames.indexOf(event.target.closest('.works-film-frame'));
-            if (index >= 0 && !(parseFloat(event.target.style.getPropertyValue('--film-hit-w')) > 0)) {
-                const count = frames.length + copies.length;
-                const near = position + 1;
-                const slot = index + Math.round((near - index) / count) * count;
-                setOffset((slot - 1) * pitch);
-            }
-        }
+        const index = frames.indexOf(event.target.closest('.works-film-frame'));
+        if (index >= 0 && event.target.matches(':focus-visible')) snap(frameSlot(index));
         requestPaint();
     });
     scroll.addEventListener('focusout', requestPaint);
@@ -124,7 +210,7 @@
     });
     scroll.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
-        stopGlide();
+        stopMotion();
         draggedAt = -Infinity;
         drag = {
             id: event.pointerId, x: event.clientX, y: event.clientY, start: getOffset(),
@@ -153,7 +239,7 @@
         if (drag.active) {
             draggedAt = performance.now();
             delete scroll.dataset.dragging;
-            if (event.type === 'pointerup' && event.timeStamp - drag.time < 140) glide(drag.velocity);
+            glide(event.type === 'pointerup' && event.timeStamp - drag.time < 140 ? drag.velocity : 0);
         }
         drag = null;
     }
@@ -166,6 +252,15 @@
         if (event.detail && performance.now() - draggedAt < 400) {
             event.preventDefault();
             event.stopImmediatePropagation();
+            return;
+        }
+        const frame = event.target.closest('.works-film-frame');
+        const index = [...frames, ...copies].indexOf(frame);
+        if (index < 0 || !event.detail || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const slot = frameSlot(index);
+        if (Math.abs(getOffset() - slotOffset(slot)) >= 2) {
+            event.preventDefault();
+            snap(slot);
         }
     }, { capture: true });
     scroll.addEventListener('dragstart', event => event.preventDefault());
@@ -175,18 +270,22 @@
         const delta = event.deltaX || event.deltaY;
         if (!delta || !event.cancelable || (!active && scroll.scrollWidth <= width)) return;
         event.preventDefault();
-        stopGlide();
-        setOffset(getOffset() + delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width : 1));
+        stopMotion();
+        const pixels = delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width : 1);
+        setOffset(getOffset() + pixels);
+        wheelTimer = setTimeout(() => glide(Math.max(-2, Math.min(2, pixels / 55))), 90);
     }, { passive: false });
     scroll.addEventListener('keydown', event => {
         const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
         if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
         event.preventDefault();
-        stopGlide();
-        setOffset(getOffset() + direction * pitch);
+        snap(nearestSlot(snapDestination ?? getOffset()) + direction);
     });
-    window.addEventListener('pagehide', stopGlide);
-    new ResizeObserver(resize).observe(scroll);
+    window.addEventListener('pagehide', stopMotion);
+    const observer = new ResizeObserver(resize);
+    observer.observe(scroll);
+    observer.observe(brand);
+    if (waves) observer.observe(waves);
     reduced.addEventListener('change', updateDepth);
     resize();
     updateDepth();

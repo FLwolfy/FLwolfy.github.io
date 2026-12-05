@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import pug from 'pug';
+import stylus from 'stylus';
 import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
 import { readWorks, readWorksFilm, readHome, readRidge } from '../content/personal.js';
-import { filmTitleEdge, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
+import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
 
 test('posts discover flat categories and tags without a registry', t => {
   const root = mkdtempSync(join(tmpdir(), 'taxonomy-test-'));
@@ -122,11 +123,18 @@ test('the inset film preserves the original outer corners and loops with transpa
   ];
   const window = position => filmWindow(position, 6);
   const initial = window(1);
-  const shift = projectFilm(initial[1].left, 0, 1512, 660).x - expected[0][0][0];
+  const start = projectFilm(initial[1].left, 0, 1512);
+  const end = projectFilm(initial[3].left - 2.1, 1, 1512);
+  const referenceDx = 1299 - 148, referenceDy = 533 - 131;
+  const lengthSquared = referenceDx ** 2 + referenceDy ** 2;
+  const a = ((end.x - start.x) * referenceDx + (end.y - start.y) * referenceDy) / lengthSquared;
+  const b = ((end.y - start.y) * referenceDx - (end.x - start.x) * referenceDy) / lengthSquared;
+  assert.ok(b < 0);
   for (const [{ left }, corners] of initial.slice(1, -1).map((card, i) => [card, expected[i]])) {
-    const actual = [left, left - 2.1].flatMap(s => [0, 1].map(v => projectFilm(s, v, 1512, 660)));
+    const actual = [left, left - 2.1].flatMap(s => [0, 1].map(v => projectFilm(s, v, 1512)));
     for (const [i, { x, y }] of actual.entries()) {
-      assert.ok(Math.hypot(x - shift - corners[i][0], y - corners[i][1]) < 3);
+      const dx = corners[i][0] - 148, dy = corners[i][1] - 131;
+      assert.ok(Math.hypot(x - start.x - (a * dx - b * dy), y - start.y - (b * dx + a * dy)) < 4 * Math.hypot(a, b));
     }
   }
   assert.deepEqual(window(7).map(card => card.index), initial.map(card => card.index));
@@ -138,22 +146,77 @@ test('the inset film preserves the original outer corners and loops with transpa
     assert.equal(visible.at(-1).to, initial.at(-1).to);
     visible.slice(1).forEach(({ from }, i) => assert.ok(Math.abs(visible[i].to - from - .03) < .00001));
   }
-  assert.ok(filmTitleEdge(390, 650) < projectFilm(47, 0, 390, 650).y);
 });
 
-test('the outer film stays centered without extending past the original covers', () => {
-  for (const [width, height] of [[1512, 660], [1440, 765], [900, 697], [390, 717]]) {
+test('the film fills the viewport width and keeps its intrinsic projected height', () => {
+  for (const width of [1512, 1440, 1920, 900, 390]) {
     for (const position of [1, 1.5]) {
-      const xs = filmWindow(position, 6).flatMap(({ from, to }) => Array.from({ length: 29 }, (_, i) => {
+      const points = filmWindow(position, 6).flatMap(({ from, to }) => Array.from({ length: 29 }, (_, i) => {
         const s = from + (to - from) * i / 28;
-        return [0, 1].map(v => projectFilm(s, v, width, height).x);
+        return [0, 1].map(v => projectFilm(s, v, width));
       }).flat());
-      const left = Math.min(...xs), right = width - Math.max(...xs);
-      assert.ok(Math.min(left, right) > width * .05, `${width}: ${left}, ${right}`);
-      assert.ok(Math.abs(left - right) < 1, `${width}: ${left}, ${right}`);
-      if (position === 1) {
-        assert.ok(Math.abs(left - width * (98 / 1512)) < 1, `${width}: ${left}`);
-      }
+      const left = Math.min(...points.map(({ x }) => x)), right = width - Math.max(...points.map(({ x }) => x));
+      const top = Math.min(...points.map(({ y }) => y));
+      const bottom = Math.max(...points.map(({ y }) => y));
+      const filmHeight = width * filmHeightPerWidth;
+      assert.ok(Math.max(left, right) <= 0, `${width}: ${left}, ${right}`);
+      assert.ok(Math.abs(bottom - top - filmHeight) < 1, `${width}: ${bottom - top} vs ${filmHeight}`);
+      assert.ok(top >= 0 && top < 1, `${width}: top ${top}`);
     }
   }
+});
+
+test('the two film rims cross the viewport sides at matching heights', () => {
+  for (const width of [1512, 1440, 900, 390]) {
+    for (const v of [0, 1]) {
+      const points = Array.from({ length: 513 }, (_, i) => projectFilm(51.51 + (42.52 - 51.51) * i / 512, v, width));
+      const atEdge = edge => {
+        const index = points.findIndex((point, i) => i > 0 && (points[i - 1].x - edge) * (point.x - edge) <= 0);
+        assert.ok(index > 0, `${width}: rim ${v} does not reach x=${edge}`);
+        const [a, b] = points.slice(index - 1, index + 1);
+        return a.y + (b.y - a.y) * (edge - a.x) / (b.x - a.x);
+      };
+      assert.ok(Math.abs(atEdge(0) - atEdge(width)) < 4, `${width}: rim ${v}`);
+    }
+  }
+});
+
+test('snapping centers the nearest film card, including across the loop seam', () => {
+  for (let slot = -7; slot <= 7; slot++) {
+    const position = centeredFilmPosition(slot);
+    assert.equal(centeredFilmSlot(position), slot);
+    for (const step of [-.51, -.49, .49, .51]) {
+      const closest = filmWindow(position + step, 6).map(card => ({
+        index: card.index,
+        distance: Math.abs(projectFilm(card.left - 2.1 / 2, .5, 1).x - .5),
+      })).sort((a, b) => a.distance - b.distance)[0];
+      const selected = centeredFilmSlot(position + step);
+      assert.equal((selected % 6 + 6) % 6, closest.index);
+    }
+    const card = filmWindow(position, 6).find(({ index }) => index === (slot % 6 + 6) % 6);
+    for (const width of [390, 900, 1512]) {
+      assert.ok(Math.abs(projectFilm(card.left - 2.1 / 2, .5, width).x - width / 2) < .001);
+    }
+  }
+});
+
+test('the film keeps its foreground anchor while the title centers between it and the top band', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
+  assert.match(css, /--film-title-gap: 16px;/);
+  assert.match(css, /--film-water-top: min\(var\(--film-fish-top, var\(--film-viewport-height\)\), var\(--film-svg-wave-top, var\(--film-viewport-height\)\)\);/);
+  assert.match(css, /--film-top: max\(calc\(var\(--film-water-top\) - var\(--film-height\)\), calc\(var\(--film-viewport-height\) \/ 2 \+ var\(--film-title-half-height, 0%\) \+ var\(--film-title-gap\)\)\);/);
+  assert.match(css, /inset: var\(--film-top\) 0 auto;\s*height: max\(0%, calc\(var\(--film-viewport-height\) - var\(--film-top\)\)\);/);
+  assert.match(css, /#header:has\(\.works-film\[data-depth\]\)\s*\{\s*--film-height: var\(--film-depth-height\);/);
+  assert.match(css, /--film-bottom-band-top: min\(calc\(var\(--film-viewport-height\) - var\(--film-band-height\)\), calc\(var\(--film-top\) \+ var\(--film-height\)\)\);/);
+  assert.match(css, /#header:has\(\.works-film\) #brand\s*\{[^}]*top: calc\(\(var\(--film-nav-height\) \+ var\(--film-band-height\) \+ var\(--film-top\)\) \/ 2\);\s*transform: translateY\(-50%\);/);
+});
+
+test('the theme gradient covers the black perforated stock but not the scrolling film or solid fill', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
+  assert.match(css, /#header:has\(\.works-film\)::after\s*\{[^}]*z-index: 0;[^}]*linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);[^}]*var\(--film-bottom-band-end\)[^}]*opacity: 0\.68;/);
+  assert.match(css, /\.works-film-stock\s*\{[^}]*transparent var\(--film-nav-height\) var\(--film-bottom-band-end\), var\(--grey-1\) var\(--film-bottom-band-end\)\);/);
+  assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background: #000;\s*mask: url\("data:image\/svg\+xml/);
+  assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
 });
