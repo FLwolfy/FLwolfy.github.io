@@ -715,33 +715,30 @@ $wheel-hero-inset = grid-units(7);
 }
 
 .osu-timeline {
-  position: absolute;
-  z-index: 2;
-  right: unquote('calc(2.4% - %s)' % $space-8);
-  top: unquote('calc(var(--wheel-controls-bottom, var(--wheel-viewport-top)) + %s)' % $space-16);
-  bottom: unquote('calc(max(var(--wheel-bottom-inset), var(--wheel-viewport-bottom, 0%)) + %s)' % $space-12);
   display: flex;
   pointer-events: auto;
   touch-action: none;
+  translate: var(--wheel-timeline-row-shift, 0) 0;
 
   &[hidden] {
     display: none;
   }
 
   input {
-    writing-mode: vertical-lr;
-    direction: rtl;
     appearance: none;
-    width: grid-units(3);
+    width: 100%;
+    height: grid-units(3);
     margin: 0;
-    background: linear-gradient(var(--wheel-line), var(--wheel-line)) center / $hairline 100% no-repeat;
+    padding: 0;
+    --wheel-thumb-width: grid-units(5);
+    background: linear-gradient(var(--wheel-line), var(--wheel-line)) center / 100% $hairline no-repeat;
     cursor: default;
 
     &::-webkit-slider-thumb {
       appearance: none;
       cursor: pointer;
-      width: $space-8;
-      height: grid-units(5);
+      width: var(--wheel-thumb-width);
+      height: $space-8;
       border: 0;
       border-radius: grid-units(1);
       background: var(--wheel-line);
@@ -749,8 +746,8 @@ $wheel-hero-inset = grid-units(7);
 
     &::-moz-range-thumb {
       cursor: pointer;
-      width: $space-8;
-      height: grid-units(5);
+      width: var(--wheel-thumb-width);
+      height: $space-8;
       border: 0;
       border-radius: grid-units(1);
       background: var(--wheel-line);
@@ -858,10 +855,6 @@ $wheel-hero-inset = grid-units(7);
 
   .osu-wheel {
     width: 100%;
-  }
-
-  .osu-timeline {
-    right: grid-units(1.5);
   }
 
   .wheel-scroll-surface {

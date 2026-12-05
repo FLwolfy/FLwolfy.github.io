@@ -94,14 +94,6 @@
         return index >= 0 && index < getTrackCount();
     }
 
-    function sliderToOffset(value) {
-        return getTrackCount() - 1 - Number(value);
-    }
-
-    function offsetToSlider(value) {
-        return getTrackCount() - 1 - value;
-    }
-
     function clamp(num, min, max) {
         return Math.max(min, Math.min(max, num));
     }
@@ -124,9 +116,12 @@
         const controls = container.querySelector('.wheel-controls');
         const search = controls.querySelector('.wheel-search-row');
         const filters = controls.querySelector('.wheel-dropdown-row');
+        const timeline = controls.querySelector('.osu-timeline');
         const angle = parseFloat(getComputedStyle(controls).getPropertyValue('--wheel-panel-angle'));
-        const rowDistance = filters.offsetTop + filters.offsetHeight / 2 - search.offsetTop - search.offsetHeight / 2;
-        controls.style.setProperty('--wheel-filter-row-shift', -rowDistance * Math.tan(angle * Math.PI / 180) + 'px');
+        const searchCenter = search.offsetTop + search.offsetHeight / 2;
+        const rowShift = row => (searchCenter - row.offsetTop - row.offsetHeight / 2) * Math.tan(angle * Math.PI / 180) + 'px';
+        controls.style.setProperty('--wheel-filter-row-shift', rowShift(filters));
+        controls.style.setProperty('--wheel-timeline-row-shift', rowShift(timeline));
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
         const style = getComputedStyle(osuWheel);
@@ -185,14 +180,15 @@
         );
     }
 
-    function setSliderTargetFromPointer(clientX, clientY) {
+    function sliderOffsetFromPointer(clientX) {
         if (!timelineSlider) return null;
         const rect = timelineSlider.getBoundingClientRect();
-        if (rect.height <= 0) return null;
+        const thumbWidth = parseFloat(getComputedStyle(timelineSlider).getPropertyValue('--wheel-thumb-width'));
+        const travel = rect.width - thumbWidth;
+        if (travel <= 0) return null;
 
-        const ratio = clamp((rect.bottom - clientY) / rect.height, 0, 1);
-        const sliderValue = ratio * getMaxOffset();
-        return clampOffset(sliderToOffset(sliderValue));
+        const ratio = clamp((clientX - rect.left - thumbWidth / 2) / travel, 0, 1);
+        return ratio * getMaxOffset();
     }
 
     function clearSnapTimer() {
@@ -894,7 +890,7 @@
         }
 
         if (timelineSlider) {
-            const nextTimelineValue = offsetToSlider(offset);
+            const nextTimelineValue = offset;
             if (!Number.isFinite(lastTimelineValue) || Math.abs(nextTimelineValue - lastTimelineValue) >= CONFIG.sliderSyncThreshold) {
                 timelineSlider.value = String(nextTimelineValue);
                 lastTimelineValue = nextTimelineValue;
@@ -910,7 +906,7 @@
     }
 
     function handleWheel(e) {
-        if (!e.target.closest('.osu-wheel, .osu-timeline, .wheel-scroll-surface') ||
+        if (!e.target.closest('.osu-wheel, .wheel-scroll-surface') ||
             !isOverScrollSurface(e.clientX, e.clientY)) return;
         e.preventDefault();
         e.stopPropagation();
@@ -928,6 +924,11 @@
         switch (e.key) {
             case 'ArrowUp': next = selected - 1; break;
             case 'ArrowDown': next = selected + 1; break;
+            case 'ArrowLeft':
+            case 'ArrowRight':
+                if (e.target !== timelineSlider) return;
+                next = selected + (e.key === 'ArrowLeft' ? -1 : 1);
+                break;
             case 'Home': next = 0; break;
             case 'End': next = getMaxOffset(); break;
             case 'Enter':
@@ -1050,11 +1051,11 @@
             timelineSlider.min = '0';
             timelineSlider.max = String(getMaxOffset());
             timelineSlider.step = '0.01';
-            timelineSlider.value = String(getMaxOffset());
+            timelineSlider.value = String(offset);
 
             if (!timelineSlider.dataset.trackSliderBound) {
                 timelineSlider.addEventListener('input', () => {
-                    const nextOffset = clampOffset(sliderToOffset(timelineSlider.value));
+                    const nextOffset = clampOffset(timelineSlider.valueAsNumber);
                     setWheelTargetOffset(nextOffset, { markInput: true });
                 });
 
@@ -1065,7 +1066,7 @@
                     isSliderDragging = true;
                     sliderPointerId = e.pointerId;
                     timelineSlider.setPointerCapture?.(e.pointerId);
-                    const nextOffset = setSliderTargetFromPointer(e.clientX, e.clientY);
+                    const nextOffset = sliderOffsetFromPointer(e.clientX);
                     if (nextOffset === null || !getTrackCount()) return;
                     setWheelTargetOffset(nextOffset, { markInput: true });
                 });
@@ -1073,7 +1074,7 @@
                 timelineSlider.addEventListener('pointermove', (e) => {
                     if (!isSliderDragging || (sliderPointerId !== null && e.pointerId !== sliderPointerId)) return;
                     e.preventDefault();
-                    const nextOffset = setSliderTargetFromPointer(e.clientX, e.clientY);
+                    const nextOffset = sliderOffsetFromPointer(e.clientX);
                     if (nextOffset === null) return;
                     setWheelTargetOffset(nextOffset, { markInput: true });
                 });
@@ -1091,6 +1092,7 @@
                     sliderPointerId = null;
                     startSnapTimer();
                 });
+                timelineSlider.addEventListener('keydown', handleKey);
                 timelineSlider.dataset.trackSliderBound = '1';
             }
         }

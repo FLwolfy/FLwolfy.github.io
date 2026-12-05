@@ -108,7 +108,7 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
-  assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
+  assert.match(css, /\.osu-timeline \{\s*display: flex;[^}]*translate: var\(--wheel-timeline-row-shift, 0\) 0;/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 16px;/);
   assert.match(css, /--wheel-card-indent: 15%;\s*--wheel-card-gutter: 0%;/);
   assert.match(css, /--wheel-card-gutter: 16px;/);
@@ -130,8 +130,7 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(css, /@keyframes wheel-enter-right \{\s*from \{[^}]*translateX\(16px\)/);
   assert.match(css, /@keyframes wheel-enter-top \{\s*from \{[^}]*translateY\(-16px\)/);
   assert.match(css, /\.is-wheel-revealed \.track-detail \{\s*animation: wheel-enter-left /);
-  assert.match(css, /\.osu-timeline \{[^}]*right: calc\(2\.4% - 8px\);/);
-  assert.match(css, /\.osu-timeline input \{[^}]*cursor: default;/);
+  assert.match(css, /\.osu-timeline input \{[^}]*width: 100%;[^}]*center\s*\/\s*100% 1px no-repeat;[^}]*cursor: default;/);
   assert.match(css, /\.osu-timeline input::-webkit-slider-thumb \{[^}]*cursor: pointer;/);
   assert.match(css, /\.osu-timeline input::-moz-range-thumb \{[^}]*cursor: pointer;/);
   assert.match(css, /\.wheel-card \{[^}]*cursor: default;/);
@@ -139,6 +138,10 @@ test('the slanted frosted wheel surface owns pointer scrolling without clipping 
   assert.match(css, /\.osu-wheel \{[^}]*pointer-events: none;/);
   assert.match(css, /\.wheel-card \{[^}]*pointer-events: auto;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const markup = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
+  assert.match(markup, /^ {8}\.wheel-dropdown-row\n(?: {12}[^\n]+\n)+ {8}\.osu-timeline\(hidden\)\n {12}input#osu-timeline-slider[^\n]+\n {4}\.wheel-scroll-surface/m);
+  assert.match(script, /clientX - rect\.left - thumbWidth \/ 2/);
+  assert.match(script, /timelineSlider\.addEventListener\('keydown', handleKey\)/);
   assert.match(script, /elementsFromPoint\(x, y\)\.includes\(scrollSurface\)/);
   assert.match(script, /function handleWheel\(e\)[\s\S]*?if \([^;]*!isOverScrollSurface\(e\.clientX, e\.clientY\)\) return;\s*e\.preventDefault\(\)/);
 });
