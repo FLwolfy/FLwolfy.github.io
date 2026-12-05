@@ -123,9 +123,6 @@
         controls.style.setProperty('--wheel-timeline-row-shift', rowShift(timeline));
         const controlsBottom = controls.offsetTop + controls.offsetHeight;
         container.style.setProperty('--wheel-controls-bottom', controlsBottom + 'px');
-        if (heroPreview) {
-            heroPreview.style.setProperty('--wheel-preview-height', heroPreview.clientHeight + 'px');
-        }
         const style = getComputedStyle(osuWheel);
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));

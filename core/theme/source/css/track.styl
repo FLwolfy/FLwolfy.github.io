@@ -182,26 +182,16 @@ $wheel-hero-inset = grid-units(7);
   min-height: 0;
   width: 81.4%;
   align-self: flex-start;
-  --wheel-preview-slant-inset: calc(var(--wheel-preview-height, 0%) * tan(var(--wheel-panel-angle)));
+  border-radius: 0 $space-8 0 0;
+  background: var(--grey-0-a7);
   overflow: clip;
   padding: grid-units(1);
   mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 0 -100%;
-    border-radius: 0 $space-8 0 0;
-    background: var(--grey-0-a7);
-    transform: var(--wheel-panel-slant);
-    transform-origin: top right;
-  }
 }
 
 .wheel-preview-loader {
   position: absolute;
   inset: 0 0 $space-8 $space-8;
-  right: calc(var(--wheel-preview-slant-inset) / 2);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -216,7 +206,6 @@ $wheel-hero-inset = grid-units(7);
 .track-info-description.track-md.md {
   position: absolute;
   inset: $space-8 $space-8 auto;
-  right: unquote('calc(var(--wheel-preview-slant-inset) + %s)' % $space-16);
   opacity: 0;
   overflow-wrap: anywhere;
   font-size: $type-wheel-9;

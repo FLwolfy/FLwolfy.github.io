@@ -102,10 +102,12 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
-  assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*--wheel-preview-slant-inset: calc\(var\(--wheel-preview-height,\s*0%\) \* tan\(var\(--wheel-panel-angle\)\)\);/);
+  assert.match(css, /\.track-detail \{[^}]*width: 81\.4%;[^}]*align-self: flex-start;[^}]*border-radius: 0 8px 0 0;[^}]*background: var\(--grey-0-a7\);/);
   assert.doesNotMatch(css, /\.track-detail \{[^}]*\bborder(?:-(?!radius)[\w-]+)?:/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
-  assert.match(css, /\.track-detail::before \{[^}]*inset: 0 0 0 -100%;[^}]*border-radius: 0 8px 0 0;[^}]*background: var\(--grey-0-a7\);[^}]*transform: var\(--wheel-panel-slant\);[^}]*transform-origin: top right;/);
+  assert.doesNotMatch(css, /\.track-detail::before|\.track-detail \{[^}]*\btransform:/);
+  assert.match(css, /\.track-info-description\.track-md\.md \{[^}]*inset: 8px 8px auto;/);
+  assert.doesNotMatch(css, /\.track-info-description\.track-md\.md \{[^}]*\bright:/);
   assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
