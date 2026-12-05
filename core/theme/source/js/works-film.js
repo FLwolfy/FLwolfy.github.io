@@ -1,9 +1,11 @@
 (() => {
     const film = document.querySelector('.works-film');
+    const root = document.documentElement;
     if (!film) return;
     const header = film.closest('#header');
     const brand = header.querySelector('#brand');
-    const waves = header.nextElementSibling?.querySelector('.waves');
+    const waveLayer = header.nextElementSibling;
+    const waves = waveLayer?.querySelector('.waves');
     const scroll = film.querySelector('.works-film-scroll');
     const canvas = film.querySelector('.works-film-canvas');
     const frames = [...film.querySelectorAll('.works-film-frame')];
@@ -97,7 +99,8 @@
             const box = waves.getBoundingClientRect();
             const view = waves.viewBox.baseVal;
             const crest = waves.querySelector('#gentle-wave').getBBox().y;
-            const waveTop = box.top - header.getBoundingClientRect().top + (crest - view.y) * box.height / view.height;
+            const waveTop = waveLayer.offsetTop - header.offsetTop + box.top - waveLayer.getBoundingClientRect().top
+                + (crest - view.y) * box.height / view.height;
             header.style.setProperty('--film-svg-wave-top', `${waveTop}px`);
         }
         if (active) header.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
@@ -157,6 +160,29 @@
         }).catch(() => null);
         render = await loading;
         if (!reduced.matches && render) setDepth(true);
+    }
+
+    async function waitForForeground() {
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+        if (root.classList.contains('page-transition-pending')) {
+            await new Promise(resolve => document.addEventListener('page-transition-reveal', resolve, { once: true }));
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
+    async function revealTitle(depth) {
+        try {
+            const title = brand.querySelector('.artboard');
+            const style = getComputedStyle(title);
+            await Promise.all([
+                depth,
+                waitForForeground(),
+                document.fonts.load(`${style.fontSize} ${style.fontFamily}`, title.textContent).catch(() => {}),
+            ]);
+            resize();
+        } finally {
+            root.classList.remove('works-film-title-pending');
+        }
     }
 
     function stopMotion() {
@@ -297,5 +323,5 @@
     watchPixelRatio();
     reduced.addEventListener('change', updateDepth);
     resize();
-    updateDepth();
+    revealTitle(updateDepth());
 })();

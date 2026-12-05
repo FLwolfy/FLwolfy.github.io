@@ -6,7 +6,9 @@ append pageStyles
 
 append head
     if page.worksFilm
-        script(src=url_for(theme.statics + theme.js + '/works-film.js') defer)
+        script.
+            document.documentElement.classList.add('works-film-title-pending');
+        script(src=url_for(theme.statics + theme.js + '/works-film.js') defer onerror="document.documentElement.classList.remove('works-film-title-pending');")
 
 prepend hero
     if page.worksFilm

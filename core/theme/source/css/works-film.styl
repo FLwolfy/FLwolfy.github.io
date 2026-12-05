@@ -12,7 +12,7 @@
   --film-top: unquote('max(calc(var(--film-water-top) - var(--film-height)), calc(var(--film-viewport-height) / 2 + var(--film-title-half-height, 0%) + var(--film-title-gap)))');
 
   &:has(.works-film[data-depth]) {
-    --film-height: var(--film-depth-height);
+    --film-height: var(--film-depth-height, var(--film-frame-height));
   }
 
   #imgs {
@@ -79,6 +79,16 @@
 
   +mobile() {
     --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
+  }
+}
+
+.works-film-title-pending #header:has(.works-film) #brand {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .works-film-hero.page-transition-arriving #header:has(.works-film) #brand {
+    animation-name: landing-fade-in;
   }
 }
 
