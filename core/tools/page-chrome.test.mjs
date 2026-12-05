@@ -511,6 +511,25 @@ test('the hero cue eases into main content, can be interrupted, and honors reduc
   assert.equal(frames.size, 0);
 });
 
+test('back-to-top progress uses the entire page and reserves 100% for the bottom', () => {
+  const source = readFileSync(new URL('../theme/client/globals/handles.ts', import.meta.url), 'utf8');
+  const label = { innerText: '' };
+  const page = { scrollHeight: 3142, clientHeight: 820, scrollTop: 0 };
+  const update = runInNewContext(source.slice(source.indexOf('const updateScrollProgress'), source.indexOf('export const resizeHandle')) + '\nupdateScrollProgress', {
+    document: { scrollingElement: page },
+    backToTop: { querySelector: () => label }
+  });
+  for (const [position, expected] of [[-5, '0%'], [1161, '50%'], [1376, '59%'], [2321.9, '99%'], [2322, '100%'], [2330, '100%']]) {
+    page.scrollTop = position;
+    update();
+    assert.equal(label.innerText, expected);
+  }
+  page.clientHeight = page.scrollHeight;
+  page.scrollTop = 0;
+  update();
+  assert.equal(label.innerText, '0%');
+});
+
 test('overlay scrollbar maps percentages to thumb travel and handles short or overscrolled areas', () => {
   const source = readFileSync(new URL('../theme/source/js/scrollbar.js', import.meta.url), 'utf8');
   const window = {};

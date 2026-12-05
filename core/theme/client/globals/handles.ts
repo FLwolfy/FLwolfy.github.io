@@ -19,6 +19,20 @@ import {
 import { changeMetaTheme } from './themeColor'
 import { getHeight } from '../library/proto'
 
+const updateScrollProgress = () => {
+  const label = backToTop?.querySelector('span')
+  if (!label) return
+
+  const page = document.scrollingElement || document.documentElement
+  const maxScroll = page.scrollHeight - page.clientHeight
+  const position = Math.max(0, page.scrollTop)
+  const percent = maxScroll <= 0 ? 0 : position >= maxScroll
+    ? 100
+    : Math.min(99, Math.round(100 * position / maxScroll))
+  const text = percent + '%'
+  if (label.innerText !== text) label.innerText = text
+}
+
 export const resizeHandle = () => {
   // 获取 siteNav 的高度
   setSiteNavHeight(getHeight(siteNav))
@@ -33,17 +47,11 @@ export const resizeHandle = () => {
   // 记录窗口高度和宽度
   setOWinHeight(window.innerHeight)
   setOWinWidth(window.innerWidth)
+  updateScrollProgress()
 }
 
 export const scrollHandle = () => {
-  // 获取窗口高度
-  const winHeight = window.innerHeight
-  // 获取文档高度
-  const content = document.querySelector<HTMLElement>('main > .inner')
-  if (!content) return
-  const docHeight = content.offsetHeight
-  // 计算可见内容高度
-  const contentVisibilityHeight = docHeight > winHeight ? docHeight - winHeight : document.body.scrollHeight - winHeight
+  if (!backToTop) return
   // 判断页面是否滚动超过 headerHightInner
   const SHOW = window.scrollY > headerHightInner
   // 判断页面是否开始滚动
@@ -76,12 +84,7 @@ export const scrollHandle = () => {
     siteNav.classList.toggle('up', SHOW)
   } else { /* empty */ }
   scrollAction.y = window.scrollY
-  // 计算滚动百分比
-  const scrollPercent = Math.round(Math.min(100 * window.scrollY / contentVisibilityHeight, 100)) + '%'
-  // 更新回到顶部按钮的文字
-  if (backToTop.querySelector('span').innerText !== scrollPercent) {
-    backToTop.querySelector('span').innerText = scrollPercent
-  }
+  updateScrollProgress()
 }
 
 // 可见度监听(离开页面和返回时更改document的title)
