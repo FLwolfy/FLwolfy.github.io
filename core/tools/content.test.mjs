@@ -1,29 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publishedAssetPath, readPosts } from '../content/posts.js';
-import { createTaxonomy, autoTagSlug } from '../content/taxonomy.js';
-import { readWorks, readYaml, readHome, readRidge } from '../content/personal.js';
+import yaml from 'js-yaml';
+import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
+import { readWorks, readHome, readRidge } from '../content/personal.js';
 
-const tree = {
-  categories: [{ name: '编程', slug: 'code', children: [{ name: '前端', slug: 'frontend' }] }],
-  tags: { Old: 'tag_previous' },
-};
-
-test('posts use predefined category hierarchies, while new tags get deterministic slugs', () => {
-  const taxonomy = createTaxonomy(tree);
-  taxonomy.validatePost({ categories: ['编程', '前端'], tags: ['Old', '新标签'] }, 'blog/example/index.md');
-  assert.deepEqual(taxonomy.config(), {
-    category_map: { 编程: 'code', 前端: 'frontend' },
-    tag_map: { Old: 'tag_previous', 新标签: autoTagSlug('新标签') },
-  });
-  assert.match(autoTagSlug('新标签'), /^tag_[0-9a-f]{12}$/);
-  assert.throws(() => taxonomy.validatePost({ categories: ['编程', '不存在'] }, 'blog/example/index.md'),
-    /blog\/example\/index.md: undeclared category "编程 > 不存在"/);
-  assert.throws(() => taxonomy.validatePost({ categories: ['前端'] }, 'blog/example/index.md'), /undeclared category "前端"/);
+test('posts discover flat categories and tags without a registry', t => {
+  const root = mkdtempSync(join(tmpdir(), 'taxonomy-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'blog/example'), { recursive: true });
+  const write = meta => writeFileSync(join(root, 'blog/example/index.md'), `---\n${yaml.dump({ title: 'Example', ...meta })}---\n`);
+  write({ categories: ['前端', '游戏开发', '前端'], tags: ['New tag', '新标签'] });
+  const [post] = readPosts(root);
+  assert.deepEqual(post.frontMatter.categories, ['前端', '游戏开发']);
+  assert.deepEqual(post.frontMatter.tags, ['New tag', '新标签']);
+  stagePost(post, root, { root: '/' });
+  const staged = yaml.load(readFileSync(join(root, '_posts/blog/example.md'), 'utf8').split('---')[1]);
+  assert.deepEqual(staged.categories, [['前端'], ['游戏开发']]);
+  assert.deepEqual(staged.tags, post.frontMatter.tags);
+  write({ categories: [['编程', '前端']] });
+  assert.throws(() => readPosts(root), /blog\/example\/index.md: categories must contain flat, non-empty labels/);
+  write({ tags: [['Parent', 'Child']] });
+  assert.throws(() => readPosts(root), /blog\/example\/index.md: tags must contain flat, non-empty labels/);
 });
 
 test('post media uses the post URL and cannot escape the per-post asset folder', () => {
@@ -33,7 +34,7 @@ test('post media uses the post URL and cannot escape the per-post asset folder',
 
 test('the authoring tree contains both migrated posts and drafts and valid works data', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  const posts = readPosts(root, createTaxonomy(readYaml(root, 'blog/taxonomy.yml')));
+  const posts = readPosts(root);
   assert.equal(posts.find(post => post.slug === 'infinite-wheel')?.route, 'blog/infinite-wheel');
   assert.ok(posts.some(post => post.draft));
   assert.ok(Array.isArray(readWorks(root)));

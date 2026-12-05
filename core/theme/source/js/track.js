@@ -232,7 +232,7 @@
         summary.querySelectorAll('.wheel-metrics > span').forEach((el, i) => {
             el.lastChild.textContent = values[i];
         });
-        summary.querySelector('.wheel-byline').textContent = [post.author, post.groups.join(' / ')].filter(Boolean).join(' · ');
+        summary.querySelector('.wheel-byline').textContent = [post.author, post.groups.join(', ')].filter(Boolean).join(' · ');
         if (previousHeight && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
             const height = summary.getBoundingClientRect().height;
             if (height !== previousHeight) {

@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('js-yaml');
 const { readYaml, readWorks, readHome, readRidge } = require('./personal');
-const { createTaxonomy } = require('./taxonomy');
 const { readPosts, stagePost } = require('./posts');
 
 function stage(root) {
@@ -10,14 +9,12 @@ function stage(root) {
   const source = path.join(generated, 'source');
   const stageSource = path.join(generated, 'source-next');
   const config = readYaml(root, 'core/config/site.yml');
-  const taxonomy = createTaxonomy(readYaml(root, 'blog/taxonomy.yml'));
-  const posts = readPosts(root, taxonomy);
+  const posts = readPosts(root);
   const works = readWorks(root);
   const home = readHome(root);
   const ridge = home.mountains ? readRidge(root) : null;
   config.theme_config = readYaml(root, 'core/config/theme.yml');
   config.theme_config.alternate = home.title;
-  Object.assign(config, taxonomy.config());
 
   fs.rmSync(stageSource, { recursive: true, force: true });
   fs.cpSync(path.join(root, 'core/site/static'), stageSource, { recursive: true, preserveTimestamps: true });

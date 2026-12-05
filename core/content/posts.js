@@ -5,7 +5,15 @@ const yaml = require('js-yaml');
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const reservedSlugs = new Set(['archives', 'categories', 'page', 'tags']);
 
-function readPosts(root, taxonomy) {
+function flatLabels(value, field, file) {
+  const labels = value == null ? [] : Array.isArray(value) ? value : [value];
+  if (labels.some(label => typeof label !== 'string' || !label || label !== label.trim() || label in Object.prototype)) {
+    throw new Error(`${file}: ${field} must contain flat, non-empty labels`);
+  }
+  return [...new Set(labels)];
+}
+
+function readPosts(root) {
   const dir = path.join(root, 'blog');
   return fs.readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(entry => {
     const slug = entry.name;
@@ -19,9 +27,10 @@ function readPosts(root, taxonomy) {
     try { meta = yaml.load(header[1]); }
     catch (error) { throw new Error(`${file}: ${error.message}`, { cause: error }); }
     if (!meta || typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`${file}: title must be non-empty`);
-    taxonomy.validatePost(meta, file);
     if (Object.hasOwn(meta, 'permalink')) throw new Error(`${file}: permalink is derived from the post folder name`);
-    const { draft = false, ...frontMatter } = meta;
+    const { draft = false, category, categories, tag, tags, ...frontMatter } = meta;
+    frontMatter.categories = flatLabels(categories ?? category, 'categories', file);
+    frontMatter.tags = flatLabels(tags ?? tag, 'tags', file);
     if (typeof draft !== 'boolean') throw new Error(`${file}: draft must be a boolean`);
     return { slug, source, frontMatter, body: raw.slice(header[0].length), draft, route: `blog/${slug}` };
   });
@@ -45,7 +54,9 @@ function stagePost(post, destination, config) {
   }
   frontMatter.contentAssetSlug = slug;
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.writeFileSync(output, `---\n${yaml.dump(frontMatter, { lineWidth: -1 })}---\n${body}`);
+  // Hexo treats a plain category list as one ancestor chain.
+  const hexoMeta = { ...frontMatter, categories: frontMatter.categories.map(label => [label]) };
+  fs.writeFileSync(output, `---\n${yaml.dump(hexoMeta, { lineWidth: -1 })}---\n${body}`);
   const { atime, mtime } = fs.statSync(source);
   fs.utimesSync(output, atime, mtime);
   if (fs.existsSync(assets)) {

@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { blogRedirects, linkErrors, redirectPage } from './blog-output.cjs';
+import { linkErrors, redirectPage } from './blog-output.cjs';
 
-test('retired taxonomy URLs at both prefixes redirect directly to the blog index', () => {
-  assert.deepEqual(blogRedirects({
-    '/tags/test/': '/blog/tags/test/',
-    '/old-post/': '/blog/post/',
-  }), {
-    '/tags/test/': '/blog/',
-    '/blog/tags/test/': '/blog/',
-    '/old-post/': '/blog/post/',
-  });
+test('published listing URLs are preserved only as direct blog redirects', () => {
+  const routes = JSON.parse(readFileSync(new URL('../config/legacy-blog-routes.json', import.meta.url), 'utf8'));
+  for (const section of ['archives', 'categories', 'tags']) {
+    for (const prefix of ['/', '/blog/']) assert.equal(routes[prefix + section + '/'], '/blog/');
+  }
+  assert.equal(routes['/acg/guide/lucario-guide/'], '/blog/lucario-guide/');
+  assert.ok(Object.entries(routes).every(([from, to]) => !/^\/(?:blog\/)?(?:archives|categories|tags)\//.test(from) || to === '/blog/'));
 });
 
 test('legacy pages point directly to the canonical page and are not indexable', () => {

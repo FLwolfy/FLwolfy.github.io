@@ -6,7 +6,8 @@ This is a Hexo 7 site. Keep implementation in `core/`, content in `home/`,
 Read [the rulebook](.agents/rulebook/README.md) before editing. Run
 `npm run rules -- --paths <paths> --tags <tags>` and read every selected rule.
 Route changing scope again. The rules own requirements; skills own workflow;
-[records](.agents/records/README.md) hold decisions and current evidence.
+[records](.agents/records/README.md) hold decisions and evidence. Follow the
+[content rule](.agents/rulebook/content.md) when assigning blog categories or tags.
 
 | Task | Skill |
 | --- | --- |

@@ -3,7 +3,6 @@ draft: true
 title: 《十三机兵防卫圈》剧情梳理，献给科幻的一封情书
 description: TBA
 categories:
-  - ACG
   - 赏析
 tags:
   - 科幻

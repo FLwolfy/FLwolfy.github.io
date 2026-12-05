@@ -24,9 +24,7 @@ pretty_urls:
 # Directory
 source_dir: core/.generated/source
 public_dir: core/.generated/public
-tag_dir: blog/tags
 archive_dir: blog/archives
-category_dir: blog/categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
@@ -58,9 +56,6 @@ index_generator:
   path: blog/
   per_page: 0
   order_by: -date
-
-# Category & Tag
-default_category: 其他
 
 # Metadata elements
 ## https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta

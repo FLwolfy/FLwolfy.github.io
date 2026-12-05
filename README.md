@@ -53,11 +53,11 @@ The folder name determines the post URL, `/blog/<slug>/`; don't set
 `tags` are reserved. Use `draft: true` to omit the article page.
 Draft assets are still public.
 
-Choose a category hierarchy from [blog/taxonomy.yml](blog/taxonomy.yml), e.g.
-`categories: [编程, 前端]`. An undeclared category or a wrong parent fails
-the build. Tags need no declaration: put `tags: [interaction, 新标签]` in
-front matter. Categories and tags are supplied as osu! wheel metadata, not
-public listing pages. Unmapped tag identifiers remain deterministic.
+Write flat lists such as `categories: [前端, 游戏开发]` and
+`tags: [技巧, 算法]` in post front matter. Each entry is an independent label.
+The osu! wheel derives the available filters from published posts. To add,
+rename, or remove labels, edit the relevant posts; there is no registry or
+translation table to update. Categories and tags have no listing pages.
 
 The blog index and posts are under `/blog/`. The index uses published post
 covers; only posts can have a sidebar, and it contains only the table of

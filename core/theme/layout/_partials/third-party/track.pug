@@ -14,7 +14,7 @@ mixin metrics(post)
 mixin summary(post)
     - var categories = post.categories.toArray()
     - var byline = post.author || config.author
-    - var category = categories.map(item => item.name).join(' / ')
+    - var category = categories.map(item => item.name).join(', ')
     - var description = _striptags(String(post.description || '')).trim() || _striptags(String(post.excerpt || '')).trim()
     .wheel-info
         h1
