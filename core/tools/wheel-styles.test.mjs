@@ -68,6 +68,18 @@ test('the wheel extends independently to the main edge below the fish and waves'
   assert.match(fishCss, /\.blog-wheel-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
 });
 
+test('cover loaders account for the slider and card transforms without losing card padding', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
+  assert.match(css, /\.wheel-card-loader \{[^}]*right: calc\(\(var\(--wheel-card-x\) \+ var\(--wheel-timeline-inset, 0%\)\) \/ var\(--wheel-card-scale\) \+ var\(--wheel-card-padding-inline\)\);[^}]*bottom: 8px;/);
+  assert.match(css, /\.wheel-card-text \{[^}]*padding: 0 var\(--wheel-card-padding-inline\);/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-padding-inline: 24px;/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-height: 72px;[^}]*--wheel-card-padding-inline: 16px;/);
+  const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  assert.match(script, /container\.getBoundingClientRect\(\)\.right - sliderRect\.left;\s*container\.style\.setProperty\('--wheel-timeline-inset', inset \+ 'px'\);/);
+  assert.match(script, /setProperty\('--wheel-card-x', visual\.x \+ 'px'\);\s*track\.style\.setProperty\('--wheel-card-scale', visual\.scale\);/);
+});
+
 test('desktop wedges use the same slant and rounded corners; mobile only shows full-width controls', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();

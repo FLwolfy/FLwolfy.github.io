@@ -80,6 +80,7 @@ $wheel-hero-inset = grid-units(7);
   pointer-events: none;
   --wheel-card-height: grid-units(11.5);
   --wheel-card-indent: 15%;
+  --wheel-card-padding-inline: grid-units(3);
   --wheel-viewport-top: grid-units(10);
   --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $viewport-height-100 $space-24));
   --wheel-panel-angle: 11deg;
@@ -599,7 +600,8 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-card-loader {
   position: absolute;
-  inset: auto unquote('calc(var(--cover-loader-inset) + %s)' % $space-40) $space-8 auto;
+  right: calc((var(--wheel-card-x) + var(--wheel-timeline-inset, 0%)) / var(--wheel-card-scale) + var(--wheel-card-padding-inline));
+  bottom: $space-8;
   width: grid-units(6);
   pointer-events: none;
 
@@ -627,7 +629,7 @@ $wheel-hero-inset = grid-units(7);
 .wheel-card-text {
   max-width: 100%;
   min-width: 0;
-  padding: 0 grid-units(3);
+  padding: 0 var(--wheel-card-padding-inline);
   line-height: 1.2;
   text-shadow: var(--wheel-card-text-shadow);
 }
@@ -808,6 +810,7 @@ $wheel-hero-inset = grid-units(7);
   .osu-container {
     bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
+    --wheel-card-padding-inline: grid-units(2);
     --wheel-viewport-top: var(--wheel-controls-bottom, grid-units(15));
     --wheel-panel-slant: none;
     --wheel-panel-angle: 0deg;
@@ -838,10 +841,6 @@ $wheel-hero-inset = grid-units(7);
     .wheel-dropdown-name {
       grid-column: 1 / -1;
     }
-  }
-
-  .wheel-card-text {
-    padding-inline: grid-units(2);
   }
 
   .wheel-card-title {
