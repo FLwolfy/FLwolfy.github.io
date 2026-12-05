@@ -74,6 +74,7 @@
     let wheelHeight = 0;
     let cardHeight = 0;
     let cardIndent = 0;
+    let cardGutter = 0;
     let lastTimelineValue = NaN;
     let lastWheelMovingState = false;
 
@@ -131,13 +132,14 @@
         const style = getComputedStyle(osuWheel);
         ({ width: wheelWidth, height: wheelHeight } = osuWheel.getBoundingClientRect());
         cardHeight = parseFloat(style.getPropertyValue('--wheel-card-height'));
-        cardIndent = parseFloat(style.getPropertyValue('--wheel-card-indent')) / 100;
+        cardIndent = wheelWidth * parseFloat(style.getPropertyValue('--wheel-card-indent')) / 100;
+        cardGutter = parseFloat(style.getPropertyValue('--wheel-card-gutter'));
     }
 
     function cardIntersectsViewport({ x, y, scale }, width, height, cardHeight, indent) {
         const halfHeight = cardHeight * scale / 2;
         const center = y + cardHeight / 2;
-        const left = width + x - width * (1 - indent) * scale;
+        const left = width + x - (width - indent) * scale;
         return center + halfHeight > 0 && center - halfHeight < height && left < width && width + x > 0;
     }
 
@@ -844,7 +846,7 @@
                 visual.scale += (scale - visual.scale) * followFactor;
             }
 
-            const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, active ? 0 : cardIndent);
+            const visible = cardIntersectsViewport(visual, wheelWidth, wheelHeight, cardHeight, cardGutter + (active ? 0 : cardIndent));
             if (track.hidden === visible) {
                 track.hidden = !visible;
                 if (!visible) setCardGlow(slot, false, true);

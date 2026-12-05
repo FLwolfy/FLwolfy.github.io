@@ -80,6 +80,7 @@ $wheel-hero-inset = grid-units(7);
   pointer-events: none;
   --wheel-card-height: grid-units(11.5);
   --wheel-card-indent: 15%;
+  --wheel-card-gutter: 0%;
   --wheel-card-padding-inline: grid-units(3);
   --wheel-viewport-top: grid-units(10);
   --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $viewport-height-100 $space-24));
@@ -565,7 +566,7 @@ $wheel-hero-inset = grid-units(7);
   height: var(--wheel-card-height);
   display: flex;
   align-items: center;
-  margin-left: var(--wheel-card-indent);
+  margin-left: calc(var(--wheel-card-indent) + var(--wheel-card-gutter));
   border-radius: $space-8;
   background: var(--wheel-card-base);
   box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
@@ -683,7 +684,7 @@ $wheel-hero-inset = grid-units(7);
 }
 
 .track.active .wheel-card {
-  margin-left: var(--wheel-active-card-indent, 0%);
+  margin-left: var(--wheel-card-gutter);
 
   .wheel-card-arrow {
     display: grid;
@@ -813,8 +814,7 @@ $wheel-hero-inset = grid-units(7);
   .osu-container {
     bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
-    --wheel-active-card-indent: $space-16;
-    --wheel-card-indent: unquote('calc(15% + %s)' % $space-16);
+    --wheel-card-gutter: $space-16;
     --wheel-card-padding-inline: grid-units(2);
     --wheel-viewport-top: var(--wheel-controls-bottom, grid-units(15));
     --wheel-panel-slant: none;

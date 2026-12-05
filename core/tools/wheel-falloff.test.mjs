@@ -104,8 +104,21 @@ test('Pagefind hits use the generated URL map without loading result fragments',
 test('card culling follows the scaled card edges and current viewport dimensions', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const window = {};
-  runInNewContext(source.replace(/\}\)\(\);\s*$/, 'window.intersects = cardIntersectsViewport; })();'), { window, document: {} });
-  const visible = (x, y, height = 400, width = 300) => window.intersects({ x, y, scale: .97 }, width, height, 80, .15);
+  const properties = { '--wheel-card-height': '72px', '--wheel-card-indent': '15%', '--wheel-card-gutter': '16px' };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.intersects = cardIntersectsViewport;
+    window.measurePhone = () => {
+      container = { querySelector: () => ({ offsetHeight: 0, offsetTop: 0, querySelector: () => ({}), style: { setProperty() {} } }), style: { setProperty() {} } };
+      osuWheel = { getBoundingClientRect: () => ({ width: 390, height: 600 }) };
+      updateWheelMetrics();
+      return [cardGutter, cardIndent];
+    };
+  })();`), {
+    window, document: { querySelector() {} },
+    getComputedStyle: () => ({ getPropertyValue: key => properties[key] ?? '0deg' })
+  });
+  const visible = (x, y, height = 400, width = 300, gutter = 0) =>
+    window.intersects({ x, y, scale: .97 }, width, height, 80, width * .15 + gutter);
   assert.ok(visible(100, 398));
   assert.ok(!visible(100, 399));
   assert.ok(visible(100, 399, 401));
@@ -113,6 +126,12 @@ test('card culling follows the scaled card edges and current viewport dimensions
   assert.ok(!visible(100, -79));
   assert.ok(!visible(100, 30, 400, 120));
   assert.ok(visible(100, 30, 400, 130));
+  assert.ok(visible(9, 30, 600, 390, 16), 'mobile neighbor remains visible with its gutter');
+  assert.ok(!visible(310, 30, 600, 390, 16), 'mobile gutter is included in the clipping boundary');
+  assert.ok(visible(310, 30, 600, 390), 'the same card without the gutter still intersects');
+  const [gutter, indent] = window.measurePhone();
+  assert.equal(gutter, 16);
+  assert.equal(indent, 58.5);
 });
 
 test('selection scroll interpolates from the current position and settles exactly at its destination', () => {

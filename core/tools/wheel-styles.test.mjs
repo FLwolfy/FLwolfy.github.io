@@ -110,8 +110,10 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);
   assert.match(css, /\.osu-timeline \{[^}]*top: calc\(var\(--wheel-controls-bottom, var\(--wheel-viewport-top\)\) \+ 16px\);[^}]*bottom: calc\(max\(var\(--wheel-bottom-inset\), var\(--wheel-viewport-bottom, 0%\)\) \+ 12px\);/);
   assert.match(css, /\.wheel-controls \{\s*left: 0;[^}]*padding-inline: 16px;/);
-  assert.match(css, /--wheel-active-card-indent: 16px;\s*--wheel-card-indent: calc\(15% \+ 16px\);/);
-  assert.match(css, /\.track\.active \.wheel-card \{\s*margin-left: var\(--wheel-active-card-indent, 0%\);/);
+  assert.match(css, /--wheel-card-indent: 15%;\s*--wheel-card-gutter: 0%;/);
+  assert.match(css, /--wheel-card-gutter: 16px;/);
+  assert.match(css, /\.wheel-card \{[^}]*margin-left: calc\(var\(--wheel-card-indent\) \+ var\(--wheel-card-gutter\)\);/);
+  assert.match(css, /\.track\.active \.wheel-card \{\s*margin-left: var\(--wheel-card-gutter\);/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
 });
 
