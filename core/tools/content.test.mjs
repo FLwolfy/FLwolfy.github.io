@@ -227,7 +227,7 @@ test('the works title waits for initial geometry without replacing its centering
   assert.match(css, /\.works-film-title-pending #header:has\(\.works-film\) #brand\s*\{\s*visibility: hidden;/);
   assert.match(css, /\.works-film-hero\.page-transition-arriving #header:has\(\.works-film\) #brand\s*\{\s*animation-name: landing-fade-in;/);
   const layout = readFileSync(new URL('../theme/layout/works.pug', import.meta.url), 'utf8');
-  assert.match(layout, /classList.add\('works-film-title-pending'\)[\s\S]*defer onerror="[^"]+classList.remove\('works-film-title-pending'\)/);
+  assert.match(layout, /classList.add\('works-film-title-pending'\)[\s\S]*target.id !== 'works-film-script'[\s\S]*classList.remove\('works-film-title-pending'\)[\s\S]*script#works-film-script.*defer/);
   const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
   assert.match(script, /await Promise.all\(\[\s*depth,\s*waitForForeground\(\),\s*document.fonts.load/);
   assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.remove\('works-film-title-pending'\)/);

@@ -7,8 +7,23 @@ append pageStyles
 append head
     if page.worksFilm
         script.
-            document.documentElement.classList.add('works-film-title-pending');
-        script(src=url_for(theme.statics + theme.js + '/works-film.js') defer onerror="document.documentElement.classList.remove('works-film-title-pending');")
+            (() => {
+                const root = document.documentElement;
+                root.classList.add('works-film-title-pending');
+                document.addEventListener('error', ({ target }) => {
+                    if (target.id !== 'works-film-script') return;
+                    const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() =>
+                        root.classList.remove('works-film-title-pending')));
+                    const finish = () => {
+                        if (root.classList.contains('page-transition-pending')) {
+                            document.addEventListener('page-transition-reveal', reveal, { once: true });
+                        } else reveal();
+                    };
+                    if (document.readyState === 'complete') finish();
+                    else window.addEventListener('load', finish, { once: true });
+                }, true);
+            })();
+        script#works-film-script(src=url_for(theme.statics + theme.js + '/works-film.js') defer)
 
 prepend hero
     if page.worksFilm
