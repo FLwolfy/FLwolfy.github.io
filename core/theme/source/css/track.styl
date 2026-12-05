@@ -89,7 +89,7 @@ $wheel-hero-inset = grid-units(7);
   --wheel-line: var(--color-purple);
   --wheel-muted: var(--grey-5);
   --wheel-card-ink: var(--text-color);
-  --wheel-card-base: unquote('color-mix(in srgb, var(--grey-1) 5%, transparent)');
+  --wheel-card-base: unquote('color-mix(in srgb, var(--grey-1) 0.5%, transparent)');
   --wheel-card-cover-base: unquote('color-mix(in srgb, var(--grey-1) 25%, transparent)');
   --wheel-card-shadow: var(--grey-6-a2);
   --wheel-card-scrim: unquote('color-mix(in srgb, var(--grey-1) 87%, transparent)');
@@ -572,10 +572,10 @@ $wheel-hero-inset = grid-units(7);
   margin-left: var(--wheel-card-indent);
   border-radius: $space-8;
   background: var(--wheel-card-base);
-  box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
 
   &:has(.wheel-card-cover:not([hidden])) {
     background: var(--wheel-card-cover-base);
+    box-shadow: 0 $grid-half grid-units(1.75) var(--wheel-card-shadow);
   }
 
   &:has(.wheel-card-cover:not([hidden]))::after {

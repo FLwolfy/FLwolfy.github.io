@@ -32,11 +32,12 @@ test('straight-edged cards use the article card radius and keep their cover trea
   const articleRadius = [...article.matchAll(/border-radius: ([^;]+);/g)].at(-1)[1];
   assert.doesNotMatch(css, /\.wheel-card \{[^}]*clip-path:/);
   assert.equal(css.match(/\.wheel-card \{[^}]*border-radius: ([^;]+);/)[1], articleRadius);
-  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: color-mix\(in srgb, var\(--grey-1\) 5%, transparent\);[^}]*--wheel-card-cover-base: color-mix\(in srgb, var\(--grey-1\) 25%, transparent\);[^}]*--wheel-card-scrim: color-mix\(in srgb, var\(--grey-1\) 87%, transparent\);[^}]*--wheel-card-veil: var\(--wheel-card-cover-base\);[^}]*--wheel-card-cover-filter: none;/);
+  assert.match(css, /\.osu-container \{[^}]*--wheel-card-ink: var\(--text-color\);[^}]*--wheel-card-base: color-mix\(in srgb, var\(--grey-1\) 0\.5%, transparent\);[^}]*--wheel-card-cover-base: color-mix\(in srgb, var\(--grey-1\) 25%, transparent\);[^}]*--wheel-card-scrim: color-mix\(in srgb, var\(--grey-1\) 87%, transparent\);[^}]*--wheel-card-veil: var\(--wheel-card-cover-base\);[^}]*--wheel-card-cover-filter: none;/);
   assert.match(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-ink: #fbfdff;[^}]*--wheel-card-cover-base: rgba\(27,31,39,0\.87\);[^}]*--wheel-card-cover-filter: brightness\(0\.77\);/);
   assert.doesNotMatch(css, /\[data-theme="dark"\] \.osu-container \{[^}]*--wheel-card-base:/);
   assert.match(css, /\.wheel-card \{[^}]*color: var\(--wheel-card-ink\);[^}]*background: var\(--wheel-card-base\);/);
-  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: var\(--wheel-card-cover-base\);/);
+  assert.doesNotMatch(css, /\.wheel-card \{[^}]*box-shadow:/);
+  assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\) \{[^}]*background: var\(--wheel-card-cover-base\);[^}]*box-shadow: [^;]*var\(--wheel-card-shadow\);/);
   assert.match(css, /\.wheel-card:has\(\.wheel-card-cover:not\(\[hidden\]\)\)::after \{[^}]*background: linear-gradient\(90deg, var\(--wheel-card-scrim\), var\(--wheel-card-veil\) 62%, transparent\);/);
   assert.match(css, /\.wheel-card-text \{[^}]*text-shadow: var\(--wheel-card-text-shadow\);/);
   assert.match(css, /\.wheel-card-cover \{[^}]*object-fit: cover;/);
