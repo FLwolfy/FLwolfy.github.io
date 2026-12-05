@@ -23,14 +23,27 @@
 
   .toc-link {
     box-sizing: border-box;
-    display: block;
+    display: flex;
+    align-items: flex-start;
+    gap: $space-4;
     max-width: none;
     min-width: 0;
     overflow: hidden;
     padding-right: $space-5-6;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     width: 100%;
+  }
+
+  .toc-number {
+    flex: none;
+  }
+
+  .toc-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   .toc-child {

@@ -327,6 +327,11 @@ test('the shared header links to the configured GitHub profile and the wheel own
   const nav = theme('source/css/_common/outline/header/nav.styl');
   assert.match(nav, /inset: 100% 0 auto;/);
   assert.match(nav, /transition: clip-path .22s ease, opacity .22s ease, visibility .22s;[\s\S]*?prefers-reduced-motion: reduce/);
+  const links = theme('layout/_partials/sidebar/menu.pug');
+  assert.match(links, /<span class="nav-label">/);
+  const menuStyles = theme('source/css/_common/outline/header/menu.styl');
+  assert.match(menuStyles, /:not\(\.dropdown\) > a \.nav-label,[\s\S]*?text-decoration: underline;/);
+  assert.match(menuStyles, /\.item\.dropdown \.submenu \{[^&]*width: auto;[\s\S]*?&:is\(\.active, :hover\) > a,[\s\S]*?background: var\(--grey-9-a1\);/);
   assert.doesNotMatch(theme('layout/_partials/footer.pug'), /site-search|pagefind/);
   assert.doesNotMatch(theme('layout/_partials/layout.pug'), /pagefind_mount/);
   assert.doesNotMatch(theme('client/pjax/siteInit.ts'), /initializePagefindSearch|site-search/);
@@ -791,9 +796,8 @@ test('only detail pages opt in to the content panel', () => {
   assert.match(layout, /'content-detail': is_post\(\) \|\| Boolean\(page\.work\)/);
   assert.doesNotMatch(outline.match(/^#main \{[\s\S]+?^\}/m)[0], /background:|box-shadow:|border:/);
   assert.match(outline, /main\.content-detail #main \{[^}]*background:[^}]*box-shadow:/);
-  assert.match(outline, /\+mobile\(\) \{\s*main\.content-detail > \.inner \{\s*width: 100%/);
-  const post = readFileSync(new URL('../theme/source/css/_common/components/post/post.styl', import.meta.url), 'utf8');
-  assert.match(post, /\.post\.block \{[\s\S]*?\+mobile\(\) \{\s*padding-inline: \$space-16;/);
+  assert.match(outline, /^main \{[\s\S]*?>\.inner \{[\s\S]*?\+mobile\(\) \{\s*width: 100%;/m);
+  assert.match(outline, /\+mobile\(\) \{\s*> \.wrap \{\s*padding: \$content-mobile-padding \$space-16;\s*> \.post\.block \{\s*padding-inline: 0;/);
 });
 
 test('the sticky TOC shares the visible nav offset and the waves fade over two grid units', () => {
@@ -812,5 +816,8 @@ test('the sticky TOC shares the visible nav offset and the waves fade over two g
   assert.match(styles, /#sidebar \{\s*position: fixed;\s*top: auto;\s*right: 24px;\s*bottom: 96px;[^}]*height: auto;[^}]*max-height: calc\(100dvh - var\(--toc-offset\) - 112px\)/);
   assert.match(styles, /#tool\.affix \{[^}]*right: 24px;\s*bottom: 16px;/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\) \{\s*#sidebar \{\s*transition: none;/);
+  assert.match(styles, /\.contents \.toc-link \{[^}]*display: flex;/);
+  assert.match(styles, /\.contents \.toc-number \{[^}]*flex: none;/);
+  assert.match(styles, /\.contents \.toc-text \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;[^}]*overflow-wrap: anywhere;/);
   assert.match(styles, /#waves \+ main::before \{[^}]*top: -16px;[^}]*height: 16px;[^}]*background: linear-gradient\(to bottom, transparent, var\(--grey-1\)\);/);
 });

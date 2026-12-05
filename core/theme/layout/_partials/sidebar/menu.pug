@@ -3,15 +3,16 @@ mixin item(name, path, parent, sublist)
     - var path = path.split('||')
     - var itemURL = path[0].trim()
     - if (!itemURL.startsWith('http')){ itemURL = itemURL.replace('//', '/') }
-    - var menuIcon = '<i class="ic i-' + trimn(path[1]) + '"></i>'
+    - var menuIcon = '<i class="ic i-' + trimn(path[1]) + '" aria-hidden="true"></i>'
     - var menuText = __('menu.' + name).replace('menu.', '')
+    - var menuLabel = menuIcon + '<span class="nav-label">' + menuText + '</span>'
     if parent
         li(class="item dropdown")
             if itemURL === '/'
                 a(href="#" onclick="return false;")
-                    != menuIcon + menuText
+                    != menuLabel
             else
-                != _url(itemURL, menuIcon + menuText, {rel: 'section'})
+                != _url(itemURL, menuLabel, {rel: 'section'})
             ul(class="submenu")
                 each subvalue, subname in sublist
                     - var path = subvalue.split('||')
@@ -21,12 +22,12 @@ mixin item(name, path, parent, sublist)
                     if subname === 'default'
                         - var menuText = __('menu.' + name).replace('menu.', '')
                     else
-                        - var menuIcon = '<i class="ic i-' + trimn(path[1]) + '"></i>'
+                        - var menuIcon = '<i class="ic i-' + trimn(path[1]) + '" aria-hidden="true"></i>'
                         li(class="item")
-                            != _url(itemURL, menuIcon + menuText, {rel: 'section'})
+                            != _url(itemURL, menuIcon + '<span class="nav-label">' + menuText + '</span>', {rel: 'section'})
     else
         li(class="item")
-            != _url(itemURL, menuIcon + menuText, {rel: 'section'})
+            != _url(itemURL, menuLabel, {rel: 'section'})
 
 each value, name in theme.menu
     if value && typeof value === 'object'
