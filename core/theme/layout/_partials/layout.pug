@@ -28,6 +28,24 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 link(rel="preload" href!=covers as="image" fetchpriority="high")
 
         != partial('_partials/head/head_com.pug')
+        if hasHeroWheel && is_post()
+            script.
+                (() => {
+                    const frame = window.frameElement;
+                    if (!frame?.classList.contains('wheel-preview-frame')) return;
+                    const root = document.documentElement;
+                    root.classList.add('wheel-preview-document');
+                    window.addEventListener('storage', event => {
+                        if (event.key !== 'theme') return;
+                        if (event.newValue === 'dark') root.dataset.theme = 'dark';
+                        else root.removeAttribute('data-theme');
+                    });
+                    window.addEventListener('keydown', event => {
+                        if (event.key === 'Escape' && !event.defaultPrevented) {
+                            frame.dispatchEvent(new Event('wheel-preview-escape'));
+                        }
+                    });
+                })();
         - var transitionEnabled = theme.widgets.pageTransition
         - var transitionHome = page.home || site.data.home
         - var transitionInk = transitionHome && transitionHome.intro && transitionHome.intro.ink
@@ -45,6 +63,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(data-dark=String(theme.darkmode)).
                 (() => {
                     const root = document.documentElement;
+                    if (root.classList.contains('wheel-preview-document')) return;
                     try {
                         const mark = JSON.parse(sessionStorage.getItem('page-transition'));
                         sessionStorage.removeItem('page-transition');
@@ -191,7 +210,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                         .wheel-covers.wheel-panel-covers(aria-hidden="true")
                             img.wheel-hero-cover(class=initialCover ? 'is-current' : null src=initialCover ? _image_url(initialCover, initialPost.path) : null alt="" decoding="async")
                             img.wheel-hero-cover(alt="" decoding="async")
-                        != partial('_partials/third-party/track.pug', { posts: wheelPosts })
+                        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost })
 
         if is_post() || workDetail
             template#image-viewer-loading

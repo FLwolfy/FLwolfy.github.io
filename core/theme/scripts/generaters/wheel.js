@@ -14,6 +14,7 @@ function metadata(post) {
     const cover = post.cover || post.photos?.[0];
     return {
         href: url_for.call(context, post.link || post.path),
+        preview: post.duration ? undefined : url_for.call(context, post.path),
         cover: cover ? helpers.get('_image_url').call(context, cover, post.path) : '',
         title: post.title,
         description: (stripHTML(String(post.description || '')).trim() ||

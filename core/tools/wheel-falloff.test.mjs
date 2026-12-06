@@ -157,19 +157,21 @@ test('the card window tracks the offset without scaling with the number of posts
   assert.equal(window.cardWindow(2999, 900, 92, 84, 3000)[1], 2999);
 });
 
-test('leaving the active position hides the old glow and the new glow waits for selection to settle', () => {
+test('leaving the active position hides the old glow and the new glow waits for the summary', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   const window = { matchMedia: () => ({ matches: false }) };
   const getComputedStyle = () => ({ getPropertyValue: () => 'desktop' });
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
-    window.run = (posts, elements, selection) => {
+    window.run = (posts, elements, summary) => {
       sourceTracks = posts;
+      container = { classList: { toggle() {}, add() {} }, closest: () => null };
       osuWheel = { getAttribute() {}, setAttribute() {} };
       wheelWidth = 580;
       wheelHeight = 670;
       cardHeight = 92;
       getSlot = index => elements[index];
-      syncHeroCover = () => { selection.current = selectedPost; };
+      syncHeroCover = showPreview = () => {};
+      syncHeroSelection = post => { selectedPost = summary.current = post; };
       return (position, target, animate) => {
         offset = position;
         targetOffset = target;
@@ -179,7 +181,7 @@ test('leaving the active position hides the old glow and the new glow waits for 
     };
   })();`), { window, document: {}, getComputedStyle });
   const posts = [{ title: 'First' }, { title: 'Second' }];
-  const selection = {};
+  const summary = {};
   const elements = posts.map(() => {
     const classes = new Set();
     return {
@@ -193,20 +195,20 @@ test('leaving the active position hides the old glow and the new glow waits for 
       glow: { style: { opacity: 0 } }
     };
   });
-  const render = window.run(posts, elements, selection);
+  const render = window.run(posts, elements, summary);
   const selected = () => elements.map(element => element.classes.has('is-selected'));
   const glow = () => elements.map(element => element.glow.style.opacity);
   render(0, 0, false);
-  assert.equal(selection.current, posts[0]);
+  assert.equal(summary.current, posts[0]);
   assert.deepEqual(selected(), [true, false]);
   assert.deepEqual(glow(), [1, 0]);
   render(1, 1, true);
   assert.ok(elements[1].classes.has('active'));
-  assert.equal(selection.current, posts[0]);
+  assert.equal(summary.current, posts[0]);
   assert.deepEqual(selected(), [true, false]);
   assert.deepEqual(glow(), [0, 0]);
   render(1, 1, false);
-  assert.equal(selection.current, posts[1]);
+  assert.equal(summary.current, posts[1]);
   assert.deepEqual(selected(), [false, true]);
   assert.deepEqual(glow(), [0, 1]);
 });
@@ -242,4 +244,93 @@ test('the selection glow reverses from its painted opacity and recycling clears 
   assert.equal(slot.glowAnimation, null);
   assert.equal(slot.glow.style.opacity, 0);
   assert.equal(slot.track.hidden, true);
+});
+
+test('Blog previews only mount on larger screens and are destroyed on switch, resize or close', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const frames = [];
+  const loader = { hidden: true };
+  const window = { matchMedia: () => ({ matches: false }) };
+  const document = { createElement(tag) {
+    assert.equal(tag, 'iframe');
+    return {
+      setAttribute() {}, removeAttribute() {},
+      addEventListener(event, callback) { this[event] = callback; },
+      remove() { this.removed = true; }
+    };
+  } };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.setup = (host, loader) => {
+      heroPreview = host;
+      previewLoader = loader;
+      return { showPreview, clearPreview };
+    };
+  })();`), { window, document });
+  let closed = true;
+  const { showPreview, clearPreview } = window.setup({
+    closest: () => closed, appendChild: frame => { frames.push(frame); return frame; }
+  }, loader);
+  const first = { preview: '/blog/first/', title: 'First' };
+  showPreview(first);
+  assert.equal(frames.length, 0);
+  closed = false;
+  showPreview(first, true);
+  assert.equal(frames.length, 0);
+  showPreview(first);
+  showPreview(first);
+  assert.equal(frames.length, 1);
+  assert.equal(frames[0].src, first.preview);
+  assert.equal(loader.hidden, false);
+  frames[0].load();
+  assert.equal(loader.hidden, true);
+  const second = { preview: '/blog/second/', title: 'Second' };
+  showPreview(second);
+  assert.equal(frames[0].removed, true);
+  showPreview(second, true);
+  assert.equal(frames[1].removed, true);
+  assert.equal(frames.length, 2);
+  showPreview(second);
+  assert.equal(frames.length, 3);
+  clearPreview();
+  assert.equal(frames[2].removed, true);
+  assert.equal(loader.hidden, true);
+});
+
+test('summary height retargets from the displayed height and skips motion when reduced', () => {
+  const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  const window = { matchMedia: () => ({ matches: true }) };
+  runInNewContext(source.replace(/\}\)\(\);\s*$/, `
+    window.select = (summary, post) => {
+      heroSummary = { firstElementChild: summary };
+      container = { dataset: {} };
+      syncHeroSelection(post);
+    };
+  })();`), { window, document: {} });
+  const animations = [];
+  const description = { textContent: 'Two lines' };
+  let displayedHeight;
+  const summary = {
+    querySelector: selector => selector === '.wheel-description' ? description : {},
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ height: displayedHeight ?? ({ 'Two lines': 180, Short: 148, '': 112 })[description.textContent] }),
+    animate(frames, { duration }) {
+      const animation = { frames, duration, cancel() { this.cancelled = true; displayedHeight = undefined; } };
+      animations.push(animation);
+      return animation;
+    }
+  };
+  window.select(summary, { description: 'Short', groups: [] });
+  assert.equal(animations[0].frames[0].height, '180px');
+  assert.equal(animations[0].frames[1].height, '148px');
+  assert.equal(animations[0].duration, 240);
+  displayedHeight = 165;
+  window.select(summary, { description: '', groups: [] });
+  assert.equal(animations[0].cancelled, true);
+  assert.equal(animations[1].frames[0].height, '165px');
+  assert.equal(animations[1].frames[1].height, '112px');
+  window.matchMedia = () => ({ matches: false });
+  window.select(summary, { description: 'Two lines', groups: [] });
+  assert.equal(animations[1].cancelled, true);
+  assert.equal(animations.length, 2);
+  assert.equal(summary.getBoundingClientRect().height, 180);
 });

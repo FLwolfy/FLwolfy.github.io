@@ -3,3 +3,29 @@
 @import "_common/components/post"
 @import "_common/components/tags"
 @import "_common/components/pages"
+
+.wheel-preview-document {
+  &, body, #container, main, main.content-detail #main {
+    background: transparent;
+  }
+
+  #container {
+    display: block;
+  }
+
+  :is(#header, #waves, #footer, #sidebar, #tool, #browse-overlay, #page-transition, .post > footer, .post-nav) {
+    display: none;
+  }
+
+  main > .inner, main.content-detail #main {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    box-shadow: none;
+  }
+
+  #main > .article.wrap {
+    padding: 0;
+    margin: 0;
+  }
+}
