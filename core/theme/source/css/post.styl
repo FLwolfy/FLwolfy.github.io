@@ -16,12 +16,34 @@
     inset: 0;
     overflow: clip;
     padding: 0;
-    zoom: unit($type-wheel-9, '');
     pointer-events: none;
   }
 
   .article .post {
     margin: 0;
     padding: 0;
+  }
+
+  .article .md {
+    display: flow-root;
+    font-size: $type-wheel-9;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin: $grid-half 0;
+      padding-inline: 0;
+      font-size: $type-wheel-92;
+      text-align: center;
+    }
+
+    p {
+      margin: 0 0 $grid-half;
+    }
+  }
+
+  &[data-theme="dark"] body {
+    color: var(--grey-7);
+    color-scheme: dark;
   }
 }

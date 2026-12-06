@@ -103,6 +103,7 @@ test('desktop wedges share the same slant and phones stack only the controls and
   assert.match(css, /--wheel-viewport-top: var\(--wheel-controls-bottom, var\(--wheel-controls-height\)\);/);
   assert.doesNotMatch(css, /--wheel-mobile-preview-height/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: 0;/);
+  assert.match(css, /\.wheel-preview-column \{[^}]*width: 50vw;[^}]*max-width: 60%;/);
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);
@@ -122,6 +123,18 @@ test('desktop wedges share the same slant and phones stack only the controls and
   assert.match(css, /\.wheel-card \{[^}]*margin-left: calc\(var\(--wheel-card-indent\) \+ var\(--wheel-card-gutter\)\);/);
   assert.match(css, /\.track\.active \.wheel-card \{\s*margin-left: var\(--wheel-card-gutter\);/);
   assert.match(css, /\.wheel-panel-backdrop::before \{\s*inset: 0;\s*transform: none;/);
+});
+
+test('the read-only article preview uses the compact wheel typography', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/post.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file)
+    .define('hexo-config', function (key) {
+      return key.val === 'index.cover' || key.val === 'footer.icon.color' ? 'none' : false;
+    })
+    .render();
+  assert.match(css, /\.wheel-preview-document \.article \.md \{[^}]*font-size: 0\.9em;[^}]*line-height: 1\.42;/);
+  assert.match(css, /\.wheel-preview-document \.article \.md :is\(h1,[^}]*margin: 4px 0;[^}]*font-size: 0\.92em;/);
+  assert.match(css, /\.wheel-preview-document \.article \.md p \{\s*margin: 0 0 4px;/);
 });
 
 test('the slanted frosted wheel surface owns pointer scrolling without clipping cards', () => {
