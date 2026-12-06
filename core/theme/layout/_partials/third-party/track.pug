@@ -1,30 +1,6 @@
 include ../../_mixin/braid.pug
 include ../../_mixin/collection-empty.pug
 
-mixin metrics(post)
-    span
-        i.ic.i-pen(aria-hidden="true")
-        = symbolsCount(post)
-    span
-        i.ic.i-clock(aria-hidden="true")
-        = readingMinutes(post) + ' ' + __('symbols_count_time.time_minutes')
-    span
-        i.ic.i-calendar(aria-hidden="true")
-        = post.duration || date(post.date)
-
-mixin summary(post)
-    - var categories = filmMode ? post.categories : post.categories.toArray().map(item => item.name)
-    - var byline = post.author || config.author
-    - var category = categories.join(', ')
-    - var description = _striptags(String(post.description || '')).trim() || _striptags(String(post.excerpt || '')).trim()
-    .wheel-info
-        h1
-            a(href=url_for(post.link || post.path))= post.title || __('post.untitled')
-        p.wheel-description= description
-        .wheel-metrics
-            +metrics(post)
-        p.wheel-byline= [byline, category].filter(Boolean).join(' · ')
-
 mixin dropdown(id, name, options, multiple)
     .wheel-dropdown(data-multiple=multiple ? 'true' : 'false')
         button.wheel-dropdown-trigger(id='wheel-' + id type="button" aria-expanded="false" aria-controls='wheel-options-' + id)
@@ -37,18 +13,10 @@ mixin dropdown(id, name, options, multiple)
                     input(type=multiple ? 'checkbox' : 'radio' name=id value=option[0] checked=!multiple && index === 0)
                     span= option[1]
 
-- var readingMinutes = post => Math.max(1, Math.round((post.length || (filmMode && post._content.length) || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
 - var allTags = [...new Set(posts.flatMap(post => filmMode ? post.tags : post.tags.toArray().map(item => item.name)))].sort()
 - var allCategories = [...new Set(posts.flatMap(post => filmMode ? post.categories : post.categories.toArray().map(item => item.name)))].sort()
 - var searchIndex = theme.pagefind && theme.pagefind.enable ? url_for('/pagefind/pagefind.js') : undefined
 .osu-container(class=filmMode ? 'wheel-film-mode' : null data-initial=filmMode ? url_for(initialPost.path) : null data-wheel-index=url_for((filmMode ? '/wheel/works.json' : '/wheel/index.json') + '?v=' + _wheel_version()) data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
-    if !filmMode
-        .wheel-preview-column
-            .wheel-post-summary
-                +summary(initialPost)
-            .track-detail
-                .wheel-preview-loader(hidden)
-                    +loadingBraid('preview-braid-fade', __('loading'), 'compact')
     form.wheel-controls(role="search" aria-label=filmMode ? __('works.search') : __('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
         .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row

@@ -369,7 +369,7 @@ test('the blog hero keeps the cover layers and the browse panel owns the only po
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
   const track = theme('layout/_partials/third-party/track.pug');
-  for (const selector of ['.wheel-post-summary', '.wheel-controls', '#wheel-search', "+dropdown('sort'", "+dropdown('group'", "+dropdown('collection'", '.wheel-card-meta', 'i.ic.i-clock', 'i.ic.i-calendar', 'i.ic.i-pen']) {
+  for (const selector of ['.wheel-controls', '#wheel-search', "+dropdown('sort'", "+dropdown('group'", "+dropdown('collection'", '.wheel-card-meta', 'i.ic.i-clock', 'i.ic.i-calendar', 'i.ic.i-pen']) {
     assert.ok(track.includes(selector), selector);
   }
   assert.match(track, /input\(type=multiple \? 'checkbox' : 'radio'/);
@@ -379,16 +379,10 @@ test('the blog hero keeps the cover layers and the browse panel owns the only po
   assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 
-test('wheel summary places the description before stats, and the preview contains only article content', () => {
+test('the wheel panel contains controls and cards, but no separate article summary or preview', () => {
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
-  const [, summary] = track.split(/^mixin /m).slice(1, 3);
-  assert.match(summary, /post\.description[^\n]*post\.excerpt/);
-  assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /if !filmMode\n\s+\.wheel-preview-column[\s\S]*?\.track-detail\n\s+\.wheel-preview-loader\(hidden\)\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    form/);
-  const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  assert.match(script, /createElement\('iframe'\)[\s\S]*?frame\.src = post\.preview;/);
-  assert.match(script, /function clearPreview[\s\S]*?previewFrame\?\.remove\(\)/);
-  assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
+  assert.match(track, /form\.wheel-controls[\s\S]*?\.osu-wheel\(role="listbox"/);
+  assert.doesNotMatch(track, /wheel-post-summary|wheel-preview|track-detail|track-cover|track-info-title|read_more|readmore/);
 });
 
 test('wheel renders a single anchor-free card template and fetches independent data routes', () => {
@@ -404,7 +398,7 @@ test('wheel renders a single anchor-free card template and fetches independent d
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
-  assert.match(generator, /preview: post\.duration \? undefined : url_for\.call\(context, post\.path\)/);
+  assert.doesNotMatch(generator, /\bpreview:/);
   assert.match(generator, /path: 'wheel\/index\.json'/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /\/track\.css\?v=' \+ _wheel_version\(\)/);
