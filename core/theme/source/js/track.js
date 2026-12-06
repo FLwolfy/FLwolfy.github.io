@@ -62,9 +62,7 @@
     let selectedPost;
     let summaryTemplate, cardTemplate, openPostLink;
     let indexedMatches;
-    let previewPost, previewRequest, previewBlocks, summaryHeightAnimation;
-    let previewTemplate, previewBody, previewLoader, previewLayer;
-    const previewCache = new Map();
+    let previewPost, previewFrame, previewLoader, summaryHeightAnimation;
     const slots = new Map();
     const spareSlots = [];
     let coverLayer = 0;
@@ -137,7 +135,6 @@
         resizeRafId = requestAnimationFrame(() => {
             resizeRafId = null;
             updateWheelMetrics();
-            if (previewLayer === previewBody) fillPreview();
         });
     }
 
@@ -207,6 +204,7 @@
     function syncHeroSelection(post) {
         if (post === selectedPost) return;
         selectedPost = post;
+        if (!heroSummary) return;
         const current = heroSummary.firstElementChild;
         const previousHeight = current?.getBoundingClientRect().height;
         summaryHeightAnimation?.cancel();
@@ -232,9 +230,6 @@
                     [{ height: previousHeight + 'px' }, { height: height + 'px' }],
                     { duration: 240, easing: 'ease-out' }
                 );
-                summaryHeightAnimation.onfinish = () => {
-                    if (previewLayer === previewBody) fillPreview();
-                };
             }
         }
     }
@@ -262,99 +257,28 @@
         current.classList.remove('is-current');
     }
 
-    function abortPreviewRequest() {
-        previewRequest?.abort();
-        previewRequest = null;
+    function clearPreview(loading = false) {
+        previewFrame?.remove();
+        previewFrame = null;
+        previewPost = null;
+        if (previewLoader) previewLoader.hidden = !loading;
     }
 
-    function fadePreviewLayer(layer, visible) {
-        const opacity = Number(getComputedStyle(layer).opacity);
-        for (const animation of layer.getAnimations()) animation.cancel();
-        const target = Number(visible);
-        layer.style.opacity = target;
-        if (visible) layer.hidden = false;
-        if (layer === previewLoader) layer.setAttribute('aria-hidden', String(!visible));
-        const finish = () => {
-            if (visible) return;
-            if (layer === previewBody || layer === previewLoader) layer.hidden = true;
-            else layer.remove();
-        };
-        if (opacity === target || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-            finish();
-            return;
-        }
-        layer.animate([{ opacity }, { opacity: target }], { duration: 180, easing: 'ease-out' }).onfinish = finish;
-    }
-
-    function showPreviewLayer(next) {
-        if (next === previewLayer) return;
-        const previous = previewLayer;
-        previewLayer = next;
-        if (previous) fadePreviewLayer(previous, false);
-        if (next) fadePreviewLayer(next, true);
-    }
-
-    function fillPreview() {
-        if (!previewBody || !previewBlocks || !heroPreview.clientHeight) return;
-        const body = previewBody;
-        const limit = heroPreview.clientHeight * 1.08;
-        const contents = document.createDocumentFragment();
-        const block = document.createElement('template');
-        for (const html of previewBlocks) {
-            block.innerHTML = html;
-            for (const image of block.content.querySelectorAll('img')) {
-                image.loading = 'lazy';
-                image.decoding = 'async';
-            }
-            contents.append(block.content);
-        }
-        body.replaceChildren(contents);
-        const top = body.getBoundingClientRect().top;
-        const firstOutside = Array.from(body.children).find(el => el.getBoundingClientRect().top - top >= limit);
-        if (firstOutside) {
-            while (body.lastElementChild !== firstOutside) body.lastElementChild.remove();
-        }
-    }
-
-    function displayPreview(post, blocks) {
-        if (previewBody?.hidden) previewBody.remove();
+    function showPreview(post) {
+        if (!post.preview || post === previewPost || heroPreview.closest('[inert]')) return;
+        clearPreview(true);
+        const frame = document.createElement('iframe');
+        frame.className = 'wheel-preview-frame';
+        frame.title = post.title;
+        frame.src = post.preview;
+        frame.setAttribute('data-loading', '');
+        frame.addEventListener('load', () => {
+            frame.removeAttribute('data-loading');
+            previewLoader.hidden = true;
+        }, { once: true });
+        frame.addEventListener('wheel-preview-escape', () => document.getElementById('browse-toggle').click());
         previewPost = post;
-        previewBlocks = blocks;
-        previewBody = previewTemplate.cloneNode(true);
-        heroPreview.insertBefore(previewBody, previewLoader);
-        if (blocks) fillPreview();
-        else previewBody.textContent = post.description;
-        showPreviewLayer(previewBody);
-    }
-
-    async function showPreview(post) {
-        if (!post || previewRequest) return;
-        if (previewPost === post) {
-            showPreviewLayer(previewBody);
-            return;
-        }
-        if (!heroPreview.clientHeight) return;
-        const cached = previewCache.get(post.preview);
-        if (cached) {
-            displayPreview(post, cached);
-            return;
-        }
-        showPreviewLayer(previewLoader);
-        const request = new AbortController();
-        previewRequest = request;
-        try {
-            const response = await fetch(post.preview, { signal: request.signal });
-            if (!response.ok) throw new Error('Preview unavailable');
-            const blocks = await response.json();
-            if (request.signal.aborted || previewRequest !== request) return;
-            if (previewCache.size >= 16) previewCache.delete(previewCache.keys().next().value);
-            previewCache.set(post.preview, blocks);
-            displayPreview(post, blocks);
-        } catch {
-            if (!request.signal.aborted && previewRequest === request) displayPreview(post, null);
-        } finally {
-            if (previewRequest === request) previewRequest = null;
-        }
+        previewFrame = heroPreview.appendChild(frame);
     }
 
     function searchPath(url) {
@@ -549,8 +473,7 @@
             empty.setAttribute('aria-hidden', String(!(noResults && !waiting)));
             if (noResults && !waiting) {
                 osuWheel.removeAttribute('aria-activedescendant');
-                abortPreviewRequest();
-                showPreviewLayer(null);
+                clearPreview();
                 syncHeroSelection(null);
                 syncHeroCover('');
             }
@@ -801,17 +724,12 @@
 
         if (wheelMoving !== lastWheelMovingState) {
             container.classList.toggle('is-wheel-moving', wheelMoving);
-            if (wheelMoving) abortPreviewRequest();
+            if (wheelMoving) clearPreview(!container.closest('[inert]'));
             lastWheelMovingState = wheelMoving;
         }
 
-        if (wheelMoving) {
-            const target = sourceTracks[clampOffset(Math.round(targetOffset))];
-            const ready = previewBody && (target === previewPost || previewCache.has(target.preview));
-            showPreviewLayer(ready ? previewBody : previewLoader);
-        } else {
+        if (!wheelMoving) {
             const post = sourceTracks[activeIndex];
-            if (post !== selectedPost) abortPreviewRequest();
             syncHeroSelection(post);
             syncHeroCover(post.cover);
             showPreview(post);
@@ -1024,12 +942,7 @@
         osuWheel = container.querySelector('.osu-wheel');
         scrollSurface = container.querySelector('.wheel-scroll-surface');
         heroCovers = panel.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
-        heroSummary = container.querySelector('.wheel-post-summary');
-        heroPreview = container.querySelector('.track-detail');
         timelineSlider = container.querySelector('#osu-timeline-slider');
-        previewTemplate = heroPreview.querySelector('template').content.firstElementChild;
-        previewLayer = previewLoader = heroPreview.querySelector('.wheel-preview-loader');
-        summaryTemplate = heroSummary.firstElementChild.cloneNode(true);
         allTracks = sourceTracks = prepareTracks(JSON.parse(container.querySelector('.wheel-seed').textContent));
         const initial = searchPath(container.dataset.initial);
         selectedPost = allTracks.find(post => post.searchPath === initial);
@@ -1047,17 +960,10 @@
             const index = sourceTracks.findIndex(post => post.searchPath === searchPath(detail));
             if (index < 0) return;
             const post = sourceTracks[index];
-            if (post !== selectedPost) abortPreviewRequest();
             timelineSlider.value = String(index);
             syncHeroSelection(post);
             syncHeroCover(post.cover);
-            showPreview(post);
         });
-        panel.addEventListener('browse-panel-open', () => showPreview(selectedPost));
-        new ResizeObserver(() => {
-            if (previewBody && previewLayer === previewBody) fillPreview();
-            else showPreview(selectedPost);
-        }).observe(heroPreview);
         timelineSlider.addEventListener('input', () =>
             panel.dispatchEvent(new CustomEvent('film-seek', { detail: Number(timelineSlider.value) })));
         new ResizeObserver(updateWheelMetrics).observe(container.querySelector('.wheel-controls'));
@@ -1079,8 +985,7 @@
         const timeline = container?.querySelector('.osu-timeline');
         timelineSlider = document.getElementById('osu-timeline-slider');
         if (!container || !osuWheel) return;
-        previewTemplate = heroPreview.querySelector('template').content.firstElementChild;
-        previewLayer = previewLoader = heroPreview.querySelector('.wheel-preview-loader');
+        previewLoader = heroPreview.querySelector('.wheel-preview-loader');
         container.classList.add('is-wheel-revealed');
         updateWheelMetrics();
         lastTimelineValue = NaN;
@@ -1169,6 +1074,7 @@
             panel.addEventListener('browse-panel-close', () => {
                 cancelAnimationFrame(animationFrameId);
                 animationFrameId = null;
+                clearPreview();
             });
         }
         if (!panel?.inert) startAnimation();
@@ -1183,6 +1089,7 @@
         });
     }
 
+    if (document.documentElement?.classList.contains('wheel-preview-document')) return;
     if (document.documentElement?.classList.contains('page-transition-pending')) {
         document.addEventListener('page-transition-reveal', initOsuWheel, { once: true });
     } else if (document.documentElement) {

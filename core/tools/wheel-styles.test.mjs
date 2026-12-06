@@ -100,6 +100,7 @@ test('desktop wedges share the same slant and mobile stacks the controls, previe
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
   assert.match(css, /\.wheel-preview-column \{\s*top: var\(--wheel-controls-bottom, var\(--wheel-controls-height\)\);[^}]*width: 100%;[^}]*height: var\(--wheel-mobile-preview-height\);/);
+  assert.match(css, /--wheel-mobile-preview-height: 45%;/);
   assert.match(css, /--wheel-viewport-top: calc\(var\(--wheel-controls-bottom, var\(--wheel-controls-height\)\) \+ var\(--wheel-mobile-preview-height\)\);/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: 0;/);
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
@@ -110,8 +111,8 @@ test('desktop wedges share the same slant and mobile stacks the controls, previe
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
   assert.doesNotMatch(css, /\.track-detail::before|\.track-detail \{[^}]*\btransform:/);
   assert.doesNotMatch(css, /\.track-detail \{[^}]*mask-image:/);
-  assert.match(css, /\.track-info-description\.track-md\.md \{[^}]*inset: 8px 8px 0;[^}]*mask-image:/);
-  assert.doesNotMatch(css, /\.track-info-description\.track-md\.md \{[^}]*\bright:/);
+  assert.match(css, /\.wheel-preview-frame \{[^}]*width: 100%;[^}]*min-height: 0;/);
+  assert.match(css, /\.wheel-preview-frame\[data-loading\] \{\s*visibility: hidden;/);
   assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
   assert.match(css, /\.wheel-preview-loader \{[^}]*justify-content: center;[^}]*align-items: center;/);

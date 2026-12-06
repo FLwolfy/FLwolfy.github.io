@@ -28,6 +28,24 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 link(rel="preload" href!=covers as="image" fetchpriority="high")
 
         != partial('_partials/head/head_com.pug')
+        if hasHeroWheel && is_post()
+            script.
+                (() => {
+                    const frame = window.frameElement;
+                    if (!frame?.classList.contains('wheel-preview-frame')) return;
+                    const root = document.documentElement;
+                    root.classList.add('wheel-preview-document');
+                    window.addEventListener('storage', event => {
+                        if (event.key !== 'theme') return;
+                        if (event.newValue === 'dark') root.dataset.theme = 'dark';
+                        else root.removeAttribute('data-theme');
+                    });
+                    window.addEventListener('keydown', event => {
+                        if (event.key === 'Escape' && !event.defaultPrevented) {
+                            frame.dispatchEvent(new Event('wheel-preview-escape'));
+                        }
+                    });
+                })();
         - var transitionEnabled = theme.widgets.pageTransition
         - var transitionHome = page.home || site.data.home
         - var transitionInk = transitionHome && transitionHome.intro && transitionHome.intro.ink
@@ -45,6 +63,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(data-dark=String(theme.darkmode)).
                 (() => {
                     const root = document.documentElement;
+                    if (root.classList.contains('wheel-preview-document')) return;
                     try {
                         const mark = JSON.parse(sessionStorage.getItem('page-transition'));
                         sessionStorage.removeItem('page-transition');
@@ -145,7 +164,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                             if enableCover && (enableFixedCover || covers)
                                 img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
                 if worksList || workDetail
-                    .works-film-stock(aria-hidden="true")
+                    .works-film-stock.works-film-stock-top(aria-hidden="true")
                 block heroContent
                 if !page.landingOnly
                     button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
@@ -161,7 +180,9 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                         use(xlink:href="#gentle-wave" x="48" y="5")
                         use(xlink:href="#gentle-wave" x="48" y="7")
             block belowHero
-                main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || workDetail})
+                main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || workDetail, 'works-film-body': worksList || workDetail})
+                    if worksList || workDetail
+                        .works-film-stock.works-film-stock-bottom(aria-hidden="true")
                     div(class="inner")
                         div(id="main" class="pjax")
                             block content

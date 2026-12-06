@@ -3,6 +3,7 @@
     const panel = document.getElementById('browse-panel');
     if (!trigger || !panel) return;
     const overlay = panel.parentElement;
+    if (document.documentElement.classList.contains('wheel-preview-document')) return;
     const background = [];
 
     function isolate(branch) {
@@ -42,7 +43,7 @@
             event.preventDefault();
             toggle(false);
         } else if (event.key === 'Tab') {
-            const visible = [...panel.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+            const visible = [...panel.querySelectorAll('a[href], button, input, select, textarea, iframe, [tabindex]')]
                 .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') &&
                     !el.closest('[inert]') && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
             const index = visible.indexOf(document.activeElement);

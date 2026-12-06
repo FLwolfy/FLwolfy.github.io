@@ -221,16 +221,17 @@ test('the film sits below the shared controls and the themed sprocket bands are 
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
-  assert.match(css, /\.works-film-stock::before\s*\{\s*top: [\d.]+px;/);
-  assert.match(css, /\.works-film-stock::after\s*\{\s*bottom: 0;/);
+  assert.match(css, /\.works-film-stock-top\s*\{\s*top: 36px;/);
+  assert.match(css, /\.works-film-body > \.works-film-stock-bottom\s*\{\s*bottom: 100%;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);
-  assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background-color: var\(--grey-1\);\s*mask: url\("data:image\/svg\+xml/);
-  assert.match(css, /\[data-theme="dark"\] \.works-film-stock::before,\s*\[data-theme="dark"\] \.works-film-stock::after\s*\{\s*background-color: #000;/);
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.works-film-stock::before,\s*\.works-film-stock::after\s*\{\s*transition: background-color 240ms ease-in-out;/);
+  assert.match(css, /\.works-film-stock\s*\{[^}]*background-color: var\(--grey-1\);\s*mask: url\("data:image\/svg\+xml/);
+  assert.match(css, /\[data-theme="dark"\] \.works-film-stock\s*\{\s*background-color: #000;/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.works-film-stock\s*\{\s*transition: background-color 240ms ease-in-out;/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /if worksList \|\| workDetail\n\s*\.works-film-stock/);
+  assert.match(layout, /if worksList \|\| workDetail\n\s*\.works-film-stock\.works-film-stock-top/);
+  assert.match(layout, /main\(class=.*'works-film-body':[^\n]+\n\s+if worksList \|\| workDetail\n\s+\.works-film-stock\.works-film-stock-bottom/);
   assert.match(layout, /#browse-panel\.browse-panel[\s\S]*filmMode: true[^\n]*\n\s*include works-film.pug/);
 });
 

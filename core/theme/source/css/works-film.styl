@@ -29,6 +29,8 @@
 }
 
 .wheel-film-mode {
+  --wheel-panel-angle: 0deg;
+  --wheel-panel-slant: none;
   bottom: var(--film-area-height);
   z-index: $zindex-2;
 
@@ -36,11 +38,18 @@
     display: none;
   }
 
-  +mobile() {
-    .wheel-preview-column {
-      bottom: 0;
-      height: auto;
+  .wheel-controls {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+
+    +mobile() {
+      width: 100%;
     }
+  }
+
+  .wheel-panel-backdrop {
+    left: 0;
   }
 }
 
@@ -70,35 +79,42 @@
 .works-film-stock {
   --film-band-height: $space-64;
   position: absolute;
-  inset: 0;
-  z-index: $zindex-1;
+  inset-inline: 0;
+  height: var(--film-band-height);
+  background-color: var(--grey-1);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H72V64H0Z M25 16h22q5 0 5 5v22q0 5-5 5H25q-5 0-5-5V21q0-5 5-5Z'/%3E%3C/svg%3E") center / $space-72 100% repeat-x;
   pointer-events: none;
 
   +mobile() {
     --film-band-height: $space-40;
   }
 
-  &::before, &::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    height: var(--film-band-height);
-    background-color: var(--grey-1);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H72V64H0Z M25 16h22q5 0 5 5v22q0 5-5 5H25q-5 0-5-5V21q0-5 5-5Z'/%3E%3C/svg%3E") center / $space-72 100% repeat-x;
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: background-color $theme-color-duration $theme-color-easing;
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color $theme-color-duration $theme-color-easing;
   }
+}
 
-  &::before { top: $nav-height; }
-  &::after { bottom: 0; }
+.works-film-stock-top {
+  top: $nav-height - $space-16;
+  z-index: $zindex-1;
 }
 
 [data-theme="dark"] .works-film-stock {
-  &::before, &::after {
-    background-color: $ink-wheel-black;
+  background-color: $ink-wheel-black;
+}
+
+.works-film-body {
+  position: relative;
+
+  > .works-film-stock-bottom {
+    bottom: 100%;
   }
+}
+
+:is(.works-film-hero, .works-film-detail) #waves {
+  position: relative;
+  z-index: $zindex-1;
+  pointer-events: none;
 }
 
 .works-film {

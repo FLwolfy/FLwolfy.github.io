@@ -164,7 +164,7 @@ test('leaving the active position hides the old glow and the new glow waits for 
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
     window.run = (posts, elements, summary) => {
       sourceTracks = posts;
-      container = { classList: { toggle() {}, add() {} } };
+      container = { classList: { toggle() {}, add() {} }, closest: () => null };
       osuWheel = { getAttribute() {}, setAttribute() {} };
       wheelWidth = 580;
       wheelHeight = 670;
@@ -246,47 +246,46 @@ test('the selection glow reverses from its painted opacity and recycling clears 
   assert.equal(slot.track.hidden, true);
 });
 
-test('preview opacity retargets from the painted value and skips motion when reduced', () => {
+test('switching Blog previews destroys the old document and closing clears the current one', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  let motion = true;
-  const window = { matchMedia: () => ({ matches: motion }) };
-  function layer(opacity) {
+  const frames = [];
+  const loader = { hidden: true };
+  const window = { matchMedia: () => ({ matches: false }) };
+  const document = { createElement(tag) {
+    assert.equal(tag, 'iframe');
     return {
-      opacity, style: {}, setAttribute() {},
-      getAnimations() { return this.animation ? [this.animation] : []; },
-      animate(frames, options) {
-        this.animation = { frames, options, cancel: () => { this.animation = null; } };
-        return this.animation;
-      },
+      setAttribute() {}, removeAttribute() {},
+      addEventListener(event, callback) { this[event] = callback; },
+      remove() { this.removed = true; }
     };
-  }
-  const body = layer(1);
-  const loader = layer(0);
+  } };
   runInNewContext(source.replace(/\}\)\(\);\s*$/, `
-    window.setup = (body, loader) => {
-      previewLayer = previewBody = body;
+    window.setup = (host, loader) => {
+      heroPreview = host;
       previewLoader = loader;
-      return showPreviewLayer;
+      return { showPreview, clearPreview };
     };
-  })();`), { window, document: {}, getComputedStyle: el => ({ opacity: el.opacity }) });
-  const show = window.setup(body, loader);
-  show(loader);
-  assert.equal(body.animation.frames[1].opacity, 0);
-  assert.equal(loader.animation.frames[1].opacity, 1);
-  assert.equal(loader.animation.options.duration, 180);
-  body.opacity = .66;
-  loader.opacity = .34;
-  show(body);
-  assert.equal(body.animation.frames[0].opacity, .66);
-  assert.equal(loader.animation.frames[0].opacity, .34);
-  loader.animation.onfinish();
-  assert.equal(loader.hidden, true);
-  motion = false;
-  show(loader);
-  assert.equal(body.hidden, true);
+  })();`), { window, document });
+  let closed = true;
+  const { showPreview, clearPreview } = window.setup({
+    closest: () => closed, appendChild: frame => { frames.push(frame); return frame; }
+  }, loader);
+  const first = { preview: '/blog/first/', title: 'First' };
+  showPreview(first);
+  assert.equal(frames.length, 0);
+  closed = false;
+  showPreview(first);
+  showPreview(first);
+  assert.equal(frames.length, 1);
+  assert.equal(frames[0].src, first.preview);
   assert.equal(loader.hidden, false);
-  assert.equal(loader.animation, null);
-  assert.equal(loader.style.opacity, 1);
+  frames[0].load();
+  assert.equal(loader.hidden, true);
+  showPreview({ preview: '/blog/second/', title: 'Second' });
+  assert.equal(frames[0].removed, true);
+  clearPreview();
+  assert.equal(frames[1].removed, true);
+  assert.equal(loader.hidden, true);
 });
 
 test('summary height retargets from the displayed height and skips motion when reduced', () => {

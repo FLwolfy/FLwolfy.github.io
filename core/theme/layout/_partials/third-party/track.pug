@@ -42,14 +42,13 @@ mixin dropdown(id, name, options, multiple)
 - var allCategories = [...new Set(posts.flatMap(post => filmMode ? post.categories : post.categories.toArray().map(item => item.name)))].sort()
 - var searchIndex = theme.pagefind && theme.pagefind.enable ? url_for('/pagefind/pagefind.js') : undefined
 .osu-container(class=filmMode ? 'wheel-film-mode' : null data-initial=filmMode ? url_for(initialPost.path) : null data-wheel-index=url_for((filmMode ? '/wheel/works.json' : '/wheel/index.json') + '?v=' + _wheel_version()) data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
-    .wheel-preview-column
-        .wheel-post-summary
-            +summary(initialPost)
-        .track-detail
-            template
-                .track-info-description.track-md.md(inert)
-            .wheel-preview-loader
-                +loadingBraid('preview-braid-fade', __('loading'), 'compact')
+    if !filmMode
+        .wheel-preview-column
+            .wheel-post-summary
+                +summary(initialPost)
+            .track-detail
+                .wheel-preview-loader(hidden)
+                    +loadingBraid('preview-braid-fade', __('loading'), 'compact')
     form.wheel-controls(role="search" aria-label=filmMode ? __('works.search') : __('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
         .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row

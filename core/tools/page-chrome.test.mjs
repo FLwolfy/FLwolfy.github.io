@@ -384,7 +384,10 @@ test('wheel summary places the description before stats, and the preview contain
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /\.track-detail\n\s+template\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    form/);
+  assert.match(track, /if !filmMode\n\s+\.wheel-preview-column[\s\S]*?\.track-detail\n\s+\.wheel-preview-loader\(hidden\)\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    form/);
+  const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
+  assert.match(script, /createElement\('iframe'\)[\s\S]*?frame\.src = post\.preview;/);
+  assert.match(script, /function clearPreview[\s\S]*?previewFrame\?\.remove\(\)/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
 
@@ -401,7 +404,7 @@ test('wheel renders a single anchor-free card template and fetches independent d
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
-  assert.match(generator, /JSON\.stringify\(previewBlocks\(/);
+  assert.match(generator, /preview: post\.duration \? undefined : url_for\.call\(context, post\.path\)/);
   assert.match(generator, /path: 'wheel\/index\.json'/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /\/track\.css\?v=' \+ _wheel_version\(\)/);
