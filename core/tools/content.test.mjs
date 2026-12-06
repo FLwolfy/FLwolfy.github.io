@@ -224,7 +224,9 @@ test('the film frame and selection backdrop stay inside the modal, framing the c
   assert.match(css, /\.works-film-stock::after\s*\{\s*bottom: 0;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);
-  assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background: #000;\s*mask: url\("data:image\/svg\+xml/);
+  assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background-color: var\(--grey-1\);\s*mask: url\("data:image\/svg\+xml/);
+  assert.match(css, /\[data-theme="dark"\] \.works-film-stock::before,\s*\[data-theme="dark"\] \.works-film-stock::after\s*\{\s*background-color: #000;/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.works-film-stock::before,\s*\.works-film-stock::after\s*\{\s*transition: background-color 240ms ease-in-out;/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /#browse-panel\.browse-panel[^\n]*\n\s*if hasFilmPanel\n\s*include works-film.pug/);
