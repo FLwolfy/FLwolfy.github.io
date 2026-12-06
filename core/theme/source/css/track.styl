@@ -1,8 +1,6 @@
 @import "_variables";
 @import "_mixins";
 
-$wheel-hero-inset = grid-units(7);
-
 .blog-wheel-hero {
   .hero-scroll-down {
     +mobile() {
@@ -103,7 +101,7 @@ $wheel-hero-inset = grid-units(7);
 
 .osu-container {
   position: absolute;
-  inset: $wheel-hero-inset 0 grid-units(5);
+  inset: 0;
   color: var(--text-color);
   text-shadow: none;
   pointer-events: none;
@@ -111,7 +109,8 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-indent: 15%;
   --wheel-card-gutter: 0%;
   --wheel-card-padding-inline: grid-units(3);
-  --wheel-viewport-top: grid-units(10);
+  --wheel-controls-height: grid-units(10);
+  --wheel-viewport-top: var(--wheel-controls-bottom, var(--wheel-controls-height));
   --wheel-panel-angle: 11deg;
   --wheel-panel-slant: skewX(calc(0deg - var(--wheel-panel-angle)));
   --wheel-surface: var(--grey-1);
@@ -139,7 +138,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-preview-column, .wheel-controls {
   position: absolute;
-  top: -($wheel-hero-inset);
+  top: 0;
 }
 
 .wheel-preview-column {
@@ -164,7 +163,7 @@ $wheel-hero-inset = grid-units(7);
 .wheel-post-summary {
   position: relative;
   flex: 0 0 auto;
-  padding: ($wheel-hero-inset + grid-units(2)) 14% grid-units(2) grid-units(2.5);
+  padding: grid-units(2) 14% grid-units(2) grid-units(2.5);
   z-index: 2;
   overflow: hidden;
   pointer-events: auto;
@@ -208,7 +207,6 @@ $wheel-hero-inset = grid-units(7);
   background: var(--grey-0-a7);
   overflow: clip;
   padding: grid-units(1);
-  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
 }
 
 .wheel-preview-loader {
@@ -227,7 +225,8 @@ $wheel-hero-inset = grid-units(7);
 
 .track-info-description.track-md.md {
   position: absolute;
-  inset: $space-8 $space-8 auto;
+  inset: $space-8 $space-8 0;
+  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
   opacity: 0;
   overflow-wrap: anywhere;
   font-size: $type-wheel-9;
@@ -294,7 +293,7 @@ $wheel-hero-inset = grid-units(7);
 .wheel-controls {
   right: 0;
   width: 43%;
-  padding: ($wheel-hero-inset + $grid-half) $space-8 $space-8 $space-8;
+  padding: $grid-half $space-8 $space-8;
   z-index: 3;
   display: grid;
   gap: $grid-half;
@@ -527,7 +526,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-scroll-surface {
   position: absolute;
-  top: var(--wheel-controls-bottom, var(--wheel-viewport-top));
+  top: var(--wheel-viewport-top);
   bottom: 0;
   inset-inline: 58% 0;
   clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%,
@@ -841,19 +840,18 @@ $wheel-hero-inset = grid-units(7);
 
 +mobile() {
   .osu-container {
-    bottom: grid-units(4);
     --wheel-card-height: grid-units(9);
     --wheel-card-gutter: $space-16;
     --wheel-card-padding-inline: grid-units(2);
     --wheel-mobile-preview-height: 30%;
-    --wheel-mobile-controls-height: grid-units(15);
-    --wheel-viewport-top: calc(var(--wheel-controls-bottom, var(--wheel-mobile-controls-height)) + var(--wheel-mobile-preview-height));
+    --wheel-controls-height: grid-units(15);
+    --wheel-viewport-top: calc(var(--wheel-controls-bottom, var(--wheel-controls-height)) + var(--wheel-mobile-preview-height));
     --wheel-panel-slant: none;
     --wheel-panel-angle: 0deg;
   }
 
   .wheel-preview-column {
-    top: var(--wheel-controls-bottom, var(--wheel-mobile-controls-height));
+    top: var(--wheel-controls-bottom, var(--wheel-controls-height));
     bottom: auto;
     width: 100%;
     height: var(--wheel-mobile-preview-height);
@@ -908,7 +906,6 @@ $wheel-hero-inset = grid-units(7);
   }
 
   .wheel-scroll-surface {
-    top: var(--wheel-viewport-top);
     inset-inline-start: 0;
     clip-path: none;
   }

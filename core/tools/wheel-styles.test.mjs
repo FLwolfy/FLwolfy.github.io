@@ -84,8 +84,11 @@ test('cover loaders compensate for card transforms and keep a fixed viewport-rig
 test('desktop wedges share the same slant and mobile stacks the controls, preview, and wheel', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
-  assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
-  assert.match(css, /\.wheel-preview-column,\s*\.wheel-controls \{[^}]*top: -56px;/);
+  assert.match(css, /\.osu-container \{[^}]*inset: 0;/);
+  assert.doesNotMatch(css, /\.osu-container \{[^}]*bottom:/);
+  assert.match(css, /\.wheel-preview-column,\s*\.wheel-controls \{[^}]*top: 0;/);
+  assert.match(css, /\.wheel-post-summary \{[^}]*padding: 16px 14% 16px 20px;/);
+  assert.match(css, /\.wheel-controls \{[^}]*padding: 4px 8px 8px;/);
   assert.match(css, /--wheel-panel-angle: 11deg;[^}]*--wheel-panel-slant: skewX\(calc\(0deg - var\(--wheel-panel-angle\)\)\)/);
   assert.match(css, /\.wheel-dropdown-row \{[^}]*translate: var\(--wheel-filter-row-shift, 0\) 0;/);
   assert.match(css, /\.wheel-post-summary::before,\s*\.wheel-panel-backdrop::before \{[^}]*border-radius: 8px;[^}]*background: var\(--wheel-preview\);[^}]*backdrop-filter: blur\(16px\);[^}]*transform: var\(--wheel-panel-slant\)/);
@@ -96,8 +99,8 @@ test('desktop wedges share the same slant and mobile stacks the controls, previe
   assert.match(css, /\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
-  assert.match(css, /\.wheel-preview-column \{\s*top: var\(--wheel-controls-bottom, var\(--wheel-mobile-controls-height\)\);[^}]*width: 100%;[^}]*height: var\(--wheel-mobile-preview-height\);/);
-  assert.match(css, /--wheel-viewport-top: calc\(var\(--wheel-controls-bottom, var\(--wheel-mobile-controls-height\)\) \+ var\(--wheel-mobile-preview-height\)\);/);
+  assert.match(css, /\.wheel-preview-column \{\s*top: var\(--wheel-controls-bottom, var\(--wheel-controls-height\)\);[^}]*width: 100%;[^}]*height: var\(--wheel-mobile-preview-height\);/);
+  assert.match(css, /--wheel-viewport-top: calc\(var\(--wheel-controls-bottom, var\(--wheel-controls-height\)\) \+ var\(--wheel-mobile-preview-height\)\);/);
   assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: 0;/);
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
@@ -106,7 +109,8 @@ test('desktop wedges share the same slant and mobile stacks the controls, previe
   assert.doesNotMatch(css, /\.track-detail \{[^}]*\bborder(?:-(?!radius)[\w-]+)?:/);
   assert.match(css, /\.track-detail \{[^}]*overflow: clip;/);
   assert.doesNotMatch(css, /\.track-detail::before|\.track-detail \{[^}]*\btransform:/);
-  assert.match(css, /\.track-info-description\.track-md\.md \{[^}]*inset: 8px 8px auto;/);
+  assert.doesNotMatch(css, /\.track-detail \{[^}]*mask-image:/);
+  assert.match(css, /\.track-info-description\.track-md\.md \{[^}]*inset: 8px 8px 0;[^}]*mask-image:/);
   assert.doesNotMatch(css, /\.track-info-description\.track-md\.md \{[^}]*\bright:/);
   assert.doesNotMatch(css, /\[data-theme="(?:light|dark)"\] \.track-detail \{[^}]*background:/);
   assert.doesNotMatch(css, /translateX\(-101%\)/);
@@ -123,7 +127,7 @@ test('desktop wedges share the same slant and mobile stacks the controls, previe
 test('the slanted frosted wheel surface owns pointer scrolling without clipping cards', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
-  assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-controls-bottom[^}]*clip-path: polygon\([^;]*0?\.076% 45\.3%, 0?\.044% 45\.15%, 0?\.032% 45%, 0?\.034% 44\.85%, 0?\.053% 44\.7%\);[^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
+  assert.match(css, /\.wheel-scroll-surface \{[^}]*top: var\(--wheel-viewport-top\);[^}]*bottom: 0;[^}]*clip-path: polygon\([^;]*0?\.076% 45\.3%, 0?\.044% 45\.15%, 0?\.032% 45%, 0?\.034% 44\.85%, 0?\.053% 44\.7%\);[^}]*backdrop-filter: blur\(4px\);[^}]*pointer-events: auto;/);
   assert.match(css, /\.wheel-scroll-surface \{[^}]*background: color-mix\(in srgb, var\(--grey-0\) 24%, transparent\);/);
   assert.match(css, /\.is-wheel-revealed \.osu-wheel\.is-wheel-ready,\s*\.is-wheel-revealed \.wheel-scroll-surface \{\s*animation: wheel-enter-right 0?\.38s ease-out both;/);
   assert.match(css, /\.osu-container:not\(\.is-wheel-revealed\) \.wheel-scroll-surface \{\s*opacity: 0;/);
