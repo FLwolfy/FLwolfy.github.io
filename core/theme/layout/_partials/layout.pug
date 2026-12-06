@@ -4,6 +4,8 @@ include ../_mixin/braid.pug
 - var covers
 - var wheelPosts = theme.widgets.osuWheel && page.wheelPosts && page.wheelPosts.toArray()
 - var hasHeroWheel = Boolean(wheelPosts && wheelPosts.length)
+- var hasFilmPanel = Boolean(page.worksFilm && (site.data.works.length || page.worksFilm.samples?.length))
+- var browseLabel = hasFilmPanel ? page.worksFilm.label : __('wheel.search')
 - covers = page.landingOnly || page.worksFilm || hasHeroWheel ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
@@ -65,6 +67,9 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if theme.widgets.osuWheel && hasHeroWheel
             link(rel="preload" as="fetch" href=url_for('/wheel/index.json?v=' + _wheel_version()) crossorigin="anonymous")
             script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
+            script(src=url_for(theme.statics + theme.js + '/blog-covers.js') defer)
+        if hasHeroWheel || hasFilmPanel
+            script(src=url_for(theme.statics + theme.js + '/browse-panel.js') defer)
         block head
         title
             block title
@@ -93,6 +98,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if hasHeroWheel
             link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
             != _css('post.css')
+        if hasHeroWheel || hasFilmPanel
+            != _css('browse-panel.css')
         block pageStyles
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")
@@ -102,6 +109,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                             block header
                                 if page.worksFilm
                                     h1.artboard(itemprop="name headline")= page.worksFilm.title
+                                else if hasHeroWheel
+                                    h1.blog-title(itemprop="name headline") Blog
                                 else
                                     a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
                                         if alternate
@@ -113,7 +122,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                                         p(class="meta" itemprop="description")
                                             != `= ${subtitle} =`
 
-                    != partial('_partials/header.pug')
+                    != partial('_partials/header.pug', { browseLabel: hasHeroWheel || hasFilmPanel ? browseLabel : null })
                 div(id="imgs" class="pjax")
                     if hasHeroWheel
                         block wheelCover
@@ -147,6 +156,11 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 footer(id="footer")
                     div(class="inner")
                         != partial('_partials/footer.pug', {}, {cache: true})
+
+        if hasHeroWheel || hasFilmPanel
+            #browse-overlay.browse-overlay
+                #browse-panel.browse-panel(role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert)
+                    block browsePanel
 
         if is_post() || page.work
             template#image-viewer-loading

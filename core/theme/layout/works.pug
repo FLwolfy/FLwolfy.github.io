@@ -34,6 +34,9 @@ prepend hero
 block heroContent
     if page.worksFilm
         .works-film-stock(aria-hidden="true")
+
+block browsePanel
+    if hasFilmPanel
         include _partials/works-film.pug
 
 block indexContent

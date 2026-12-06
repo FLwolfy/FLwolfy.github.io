@@ -314,13 +314,20 @@ test('the navigation uses the brand instead of a separate home item', () => {
   assert.ok(!Object.hasOwn(site.menu, 'home') && !Object.hasOwn(theme.menu, 'home'));
 });
 
-test('the shared header links to the configured GitHub profile and the wheel owns the search UI', () => {
+test('the shared header links to the configured GitHub profile and can trigger a page-specific browse panel', () => {
   const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
   const header = theme('layout/_partials/header.pug');
   assert.match(header, /var github = site\.data\.home\?\.github\n\s*if github/);
   assert.match(header, /href='https:\/\/github\.com\/' \+ encodeURIComponent\(github\) target="_blank" rel="noopener" aria-label="GitHub"/);
   assert.match(header, /i-github/);
-  assert.doesNotMatch(header, /i-search|pagefind/);
+  assert.doesNotMatch(header, /pagefind/);
+  assert.match(header, /if browseLabel\n\s*li\.item\.browse\n\s*button#browse-toggle\(type="button" aria-label=browseLabel aria-controls="browse-panel" aria-expanded="false" aria-haspopup="dialog" hidden\)\n\s*i\.ic\.i-search\(aria-hidden="true"\)\n\s*li\(class="item theme"\)/);
+  const layout = theme('layout/_partials/layout.pug');
+  assert.match(layout, /if hasHeroWheel \|\| hasFilmPanel\n\s*#browse-overlay\.browse-overlay\n\s*#browse-panel\.browse-panel\(role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert\)\n\s*block browsePanel/);
+  assert.match(layout, /else if hasHeroWheel\n\s*h1\.blog-title\(itemprop="name headline"\) Blog/);
+  const panel = theme('source/js/browse-panel.js');
+  assert.match(panel, /panel\.focus\(\{ preventScroll: true \}\)[\s\S]*trigger\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(panel, /event\.key === 'Escape'[\s\S]*?toggle\(false\)/);
   const menu = theme('client/pjax/domInit.ts');
   assert.match(menu, /const overflow = required > available[\s\S]*?toggleAttribute\('data-menu-overflow', overflow\)/);
   assert.match(menu, /menu\.inert = siteNav\.hasAttribute\('data-menu-overflow'\) && !open/);
@@ -345,13 +352,13 @@ test('the shared header links to the configured GitHub profile and the wheel own
   assert.match(wheel, /data-pagefind=searchIndex/);
 });
 
-test('the index hero owns the only post wheel and does not render a slideshow', () => {
+test('the blog hero keeps the cover layers and the browse panel owns the only post wheel', () => {
   const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
   const layout = theme('layout/_partials/layout.pug');
   const index = theme('layout/index.pug');
   assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasHeroWheel\n\s+block wheelCover/);
   assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?div\(id="waves"\)/);
-  assert.match(index, /block heroContent\n\s+if hasHeroWheel\n\s+!= partial\('_partials\/third-party\/track\.pug'/);
+  assert.match(index, /block browsePanel\n\s+if hasHeroWheel[\s\S]*?!= partial\('_partials\/third-party\/track\.pug'/);
   assert.equal((index.match(/img\.wheel-hero-cover/g) || []).length, 2);
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);

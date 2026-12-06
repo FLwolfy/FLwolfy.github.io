@@ -56,14 +56,14 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.doesNotMatch(css, /lazer|difficulty/);
 });
 
-test('the wheel extends independently to the main edge below the fish and waves', () => {
+test('the wheel uses its panel bounds and the fish stay in the main hero', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
-  assert.match(css, /\.osu-wheel \{[^}]*bottom: var\(--wheel-viewport-bottom, 0\);/);
+  assert.match(css, /\.osu-wheel \{[^}]*bottom: 0;/);
   assert.match(css, /\.blog-wheel-hero #waves \{[^}]*z-index: 1;[^}]*pointer-events: none;/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  assert.match(script, /document\.querySelector\('#waves \+ main'\)/);
-  assert.match(script, /container\.getBoundingClientRect\(\)\.bottom - main\.getBoundingClientRect\(\)\.top/);
+  assert.doesNotMatch(script, /#waves \+ main|--wheel-viewport-bottom/);
+  assert.match(script, /panel.addEventListener\('browse-panel-open', startAnimation\)/);
   const fish = readFileSync(new URL('../theme/layout/_partials/third-party/fish.pug', import.meta.url), 'utf8');
   assert.match(fish, /page\.contains\('blog-wheel-hero'\) \? 'header'/);
   const fishCss = stylus("@import 'fish'").include(cssFolder).render();
@@ -81,7 +81,7 @@ test('cover loaders compensate for card transforms and keep a fixed viewport-rig
   assert.match(script, /setProperty\('--wheel-card-x', visual\.x \+ 'px'\);\s*track\.style\.setProperty\('--wheel-card-scale', visual\.scale\);/);
 });
 
-test('desktop wedges use the same slant and rounded corners; mobile only shows full-width controls', () => {
+test('desktop wedges share the same slant and mobile stacks the controls, preview, and wheel', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-container \{[^}]*inset: 56px 0/);
@@ -96,9 +96,9 @@ test('desktop wedges use the same slant and rounded corners; mobile only shows f
   assert.match(css, /\.wheel-dropdown-menu \{[^}]*background: var\(--wheel-surface\);[^}]*border-radius: 8px;/);
   assert.match(css, /--wheel-panel-slant: none/);
   assert.match(css, /\.wheel-search-button \{[^}]*background: transparent;/);
-  assert.match(css, /\.wheel-preview-column \{\s*display: none;\s*\}/);
-  assert.match(css, /\.osu-container \{[^}]*--wheel-bottom-inset: calc\(100% \+ 56px - 100vh \+ 24px\);/);
-  assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: var\(--wheel-viewport-bottom, 0\);/);
+  assert.match(css, /\.wheel-preview-column \{\s*top: var\(--wheel-controls-bottom, var\(--wheel-mobile-controls-height\)\);[^}]*width: 100%;[^}]*height: var\(--wheel-mobile-preview-height\);/);
+  assert.match(css, /--wheel-viewport-top: calc\(var\(--wheel-controls-bottom, var\(--wheel-mobile-controls-height\)\) \+ var\(--wheel-mobile-preview-height\)\);/);
+  assert.match(css, /\.wheel-preview-column \{[^}]*left: 0;[^}]*bottom: 0;/);
   assert.match(css, /\.wheel-description \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.wheel-description:empty \{\s*display: none;/);
   assert.match(css, /\.wheel-info \{\s*overflow: clip;/);

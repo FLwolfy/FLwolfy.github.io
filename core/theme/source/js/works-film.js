@@ -2,7 +2,8 @@
     const film = document.querySelector('.works-film');
     const root = document.documentElement;
     if (!film) return;
-    const header = film.closest('#header');
+    const panel = film.closest('.browse-panel');
+    const header = document.getElementById('header');
     const brand = header.querySelector('#brand');
     const waveLayer = header.nextElementSibling;
     const waves = waveLayer?.querySelector('.waves');
@@ -92,6 +93,7 @@
 
     function resize() {
         const previousWidth = width;
+        if (active) film.style.setProperty('--film-fit-width', `${Math.floor(panel.clientHeight / filmAspect)}px`);
         width = scroll.clientWidth;
         film.style.setProperty('--film-scroll-width', `${width}px`);
         header.style.setProperty('--film-title-half-height', `${brand.getBoundingClientRect().height / 2}px`);
@@ -103,7 +105,12 @@
                 + (crest - view.y) * box.height / view.height;
             header.style.setProperty('--film-svg-wave-top', `${waveTop}px`);
         }
-        if (active) header.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
+        if (active) {
+            film.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
+            header.style.setProperty('--film-hero-depth-height', `${header.clientWidth * filmAspect}px`);
+        } else {
+            header.style.removeProperty('--film-hero-depth-height');
+        }
         height = scroll.clientHeight;
         pitch = frames[0].getBoundingClientRect().width;
         if (!active && width !== previousWidth && pitch) {
@@ -315,7 +322,9 @@
         snap(nearestSlot(snapDestination ?? getOffset()) + direction);
     });
     window.addEventListener('pagehide', stopMotion);
+    panel.addEventListener('browse-panel-close', stopMotion);
     const observer = new ResizeObserver(resize);
+    observer.observe(panel);
     observer.observe(scroll);
     observer.observe(brand);
     if (waves) observer.observe(waves);

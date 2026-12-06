@@ -67,7 +67,8 @@
     }
   }
 
-  .works-film-ready #header:has(.works-film) :is(#brand, .works-film) {
+  .works-film-ready #header:has(.works-film-stock) #brand,
+  .works-film-ready .browse-panel[data-visited] .works-film {
     animation: landing-fade-in $landing-rise-duration $landing-rise-easing;
   }
 }

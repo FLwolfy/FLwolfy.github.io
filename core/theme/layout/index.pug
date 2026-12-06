@@ -2,16 +2,21 @@ extends _partials/layout.pug
 include _mixin/postmeta.pug
 include _mixin/segment.pug
 
-block wheelCover
-    - var initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
-    - var cover = initialPost.cover || initialPost.photos?.[0]
-    .wheel-covers(aria-hidden="true")
-        img.wheel-hero-cover(class=cover ? 'is-current' : null src=cover ? _image_url(cover, initialPost.path) : null alt="" decoding="async" fetchpriority="high")
+mixin wheelCovers(cover, scope, covers)
+    .wheel-covers(class=scope data-covers=covers && JSON.stringify(covers) aria-hidden="true")
+        img.wheel-hero-cover(class=cover ? 'is-current' : null src=cover || null alt="" decoding="async" fetchpriority=covers ? 'high' : null)
         img.wheel-hero-cover(alt="" decoding="async")
 
-block heroContent
+block wheelCover
+    - var postCovers = [...new Set(wheelPosts.map(post => (post.cover || post.photos?.[0]) && _image_url(post.cover || post.photos[0], post.path)).filter(Boolean))]
+    +wheelCovers(postCovers[0], 'blog-covers', postCovers.slice(1))
+
+block browsePanel
     if hasHeroWheel
-        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost: wheelPosts[Math.floor(wheelPosts.length / 2)] })
+        - var initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
+        - var initialCover = initialPost.cover || initialPost.photos?.[0]
+        +wheelCovers(initialCover && _image_url(initialCover, initialPost.path), 'wheel-panel-covers')
+        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost })
 
 block pageStyles
     != _css('page.css')

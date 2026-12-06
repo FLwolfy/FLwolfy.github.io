@@ -1,19 +1,22 @@
 @import "_variables";
 @import "_mixins";
 
-.works-film-hero #header {
+.works-film-hero {
   --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
   --film-frame-height: calc(var(--film-frame-width) * .52);
+
+  +mobile() {
+    --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
+  }
+}
+
+.works-film-hero #header {
   --film-viewport-height: $viewport-height-100;
   --film-viewport-height: $dynamic-viewport-height-100;
   --film-water-top: unquote('min(var(--film-fish-top, var(--film-viewport-height)), var(--film-svg-wave-top, var(--film-viewport-height)))');
-  --film-height: var(--film-frame-height);
+  --film-height: var(--film-hero-depth-height, var(--film-frame-height));
   --film-title-gap: $space-16;
   --film-top: unquote('max(calc(var(--film-water-top) - var(--film-height)), calc(var(--film-viewport-height) / 2 + var(--film-title-half-height, 0%) + var(--film-title-gap)))');
-
-  &:has(.works-film[data-depth]) {
-    --film-height: var(--film-depth-height, var(--film-frame-height));
-  }
 
   #imgs {
     background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
@@ -24,7 +27,7 @@
     }
   }
 
-  &:has(.works-film) {
+  &:has(.works-film-stock) {
     --film-band-height: $space-64;
     --film-nav-height: $nav-height;
     --film-bottom-band-top: unquote('min(calc(var(--film-viewport-height) - var(--film-band-height)), calc(var(--film-top) + var(--film-height)))');
@@ -66,23 +69,16 @@
     }
   }
 
-  &:has(.works-film) #brand {
+  &:has(.works-film-stock) #brand {
     z-index: $zindex-1;
-    top: calc((var(--film-nav-height) + var(--film-band-height) + var(--film-top)) / 2);
+    top: calc((var(--film-nav-height) + var(--film-band-height) + var(--film-bottom-band-top)) / 2);
     transform: translateY(-50%);
     pointer-events: none;
   }
-
-  &:not(:has(.works-film)) #brand {
-    height: 35%;
-  }
-
-  +mobile() {
-    --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
-  }
 }
 
-.works-film-pending #header:has(.works-film) :is(#brand, .works-film) {
+.works-film-pending #header:has(.works-film-stock) #brand,
+.works-film-pending .works-film {
   visibility: hidden;
   opacity: 0;
 }
@@ -125,17 +121,24 @@
   &::after { top: var(--film-bottom-band-top); }
 }
 
-.works-film-hero #header:has(.works-film) + #waves {
+.works-film-hero #header:has(.works-film-stock) + #waves {
   position: relative;
   z-index: $zindex-1;
   pointer-events: none;
 }
 
+.works-film-hero .browse-panel {
+  background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
+}
+
 .works-film {
   position: absolute;
   z-index: $zindex-1;
-  inset: var(--film-top) 0 auto;
-  height: unquote('max(0%, calc(var(--film-viewport-height) - var(--film-top)))');
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: var(--film-frame-height);
+  max-height: 100%;
   --film-glow-stroke: $wheel-frame-stroke;
   --film-glow-blur: grid-units(1.5);
   --film-glow-focus-inset: $grid-half;
@@ -242,6 +245,9 @@
 }
 
 .works-film[data-depth] {
+  width: var(--film-fit-width, 100%);
+  max-width: 100%;
+  height: var(--film-depth-height, var(--film-frame-height));
   .works-film-canvas { visibility: visible; }
   .works-film-scroll { overflow: clip; }
   .works-film-frames { justify-content: start; }

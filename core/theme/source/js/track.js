@@ -107,11 +107,6 @@
     }
 
     function updateWheelMetrics() {
-        const main = document.querySelector('#waves + main');
-        if (main) {
-            const bottom = container.getBoundingClientRect().bottom - main.getBoundingClientRect().top;
-            container.style.setProperty('--wheel-viewport-bottom', bottom + 'px');
-        }
         const controls = container.querySelector('.wheel-controls');
         const search = controls.querySelector('.wheel-search-row');
         const filters = controls.querySelector('.wheel-dropdown-row');
@@ -707,8 +702,6 @@
 
     function observeWheelGeometry() {
         resizeObserver = new ResizeObserver(handleResize);
-        const waves = document.getElementById('waves');
-        if (waves) resizeObserver.observe(waves);
         resizeObserver.observe(osuWheel);
         resizeObserver.observe(heroPreview);
         resizeObserver.observe(container.querySelector('.wheel-controls'));
@@ -1023,7 +1016,8 @@
         container = wheel;
         osuWheel = document.querySelector('.osu-wheel');
         scrollSurface = container?.querySelector('.wheel-scroll-surface');
-        heroCovers = document.querySelectorAll('.wheel-hero-cover');
+        const panel = container?.closest('.browse-panel');
+        heroCovers = panel?.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
         heroSummary = container?.querySelector('.wheel-post-summary');
         heroPreview = container?.querySelector('.track-detail');
         const timeline = container?.querySelector('.osu-timeline');
@@ -1109,8 +1103,19 @@
         container.addEventListener('touchcancel', handleTouchEnd);
         osuWheel.addEventListener('keydown', handleKey);
 
-        lastTime = null;
-        animate();
+        function startAnimation() {
+            if (animationFrameId !== null) return;
+            lastTime = null;
+            animate();
+        }
+        if (panel) {
+            panel.addEventListener('browse-panel-open', startAnimation);
+            panel.addEventListener('browse-panel-close', () => {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            });
+        }
+        if (!panel?.inert) startAnimation();
         render();
         filters.activate();
         indexRequest.then(tracks => {

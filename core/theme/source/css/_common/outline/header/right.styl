@@ -14,11 +14,15 @@
     font-size: $font-size-large;
   }
 
-  .theme button {
+  :is(.theme, .browse) button {
     color: inherit;
     font: inherit;
     background: none;
     border: 0;
     cursor: inherit;
+  }
+
+  .browse:has(button[hidden]) {
+    display: none;
   }
 }

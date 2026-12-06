@@ -15,7 +15,26 @@ $wheel-hero-inset = grid-units(7);
   }
 
   #brand {
-    display: none;
+    position: absolute;
+    inset: 0 0 auto;
+    height: $viewport-height-100;
+    height: $dynamic-viewport-height-100;
+    min-height: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  #brand .blog-title {
+    margin: 0;
+    font-family: $font-family-logo;
+    font-size: $font-size-logo * 1.35;
+    font-weight: normal;
+    line-height: 1.2;
+    text-shadow: 0 0 $space-8 var(--landscape-ink);
+
+    +mobile() {
+      font-size: clamp($font-size-title * 1.25, $viewport-width-100 * .12, $font-size-logo * 1.35);
+    }
   }
 
   #waves {
@@ -54,6 +73,11 @@ $wheel-hero-inset = grid-units(7);
   }
 
   .wheel-hero-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     opacity: 0;
     filter: blur(grid-units(2)) saturate(.87);
     transform: scale(1.05);
@@ -65,6 +89,11 @@ $wheel-hero-inset = grid-units(7);
     &.is-current {
       opacity: 1;
     }
+  }
+
+  .blog-covers .wheel-hero-cover {
+    filter: none;
+    transform: none;
   }
 }
 
@@ -83,7 +112,6 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-gutter: 0%;
   --wheel-card-padding-inline: grid-units(3);
   --wheel-viewport-top: grid-units(10);
-  --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $viewport-height-100 $space-24));
   --wheel-panel-angle: 11deg;
   --wheel-panel-slant: skewX(calc(0deg - var(--wheel-panel-angle)));
   --wheel-surface: var(--grey-1);
@@ -95,12 +123,6 @@ $wheel-hero-inset = grid-units(7);
   --wheel-card-shadow: var(--grey-6-a2);
   --wheel-card-scrim: unquote('color-mix(in srgb, var(--grey-1) 87%, transparent)');
   --wheel-card-veil: var(--wheel-card-base);
-}
-
-@supports (height: $dynamic-viewport-height-100) {
-  .osu-container {
-    --wheel-bottom-inset: unquote('calc(100% + %s - %s + %s)' % ($wheel-hero-inset $dynamic-viewport-height-100 $space-24));
-  }
 }
 
 [data-theme="dark"] .osu-container {
@@ -122,7 +144,7 @@ $wheel-hero-inset = grid-units(7);
 
 .wheel-preview-column {
   left: 0;
-  bottom: var(--wheel-viewport-bottom, 0);
+  bottom: 0;
   width: 50%;
   display: flex;
   flex-direction: column;
@@ -487,7 +509,7 @@ $wheel-hero-inset = grid-units(7);
 .osu-wheel {
   position: absolute;
   top: var(--wheel-viewport-top);
-  bottom: var(--wheel-viewport-bottom, 0);
+  bottom: 0;
   right: 0;
   width: 46%;
   z-index: 1;
@@ -506,7 +528,7 @@ $wheel-hero-inset = grid-units(7);
 .wheel-scroll-surface {
   position: absolute;
   top: var(--wheel-controls-bottom, var(--wheel-viewport-top));
-  bottom: var(--wheel-viewport-bottom, 0);
+  bottom: 0;
   inset-inline: 58% 0;
   clip-path: polygon(8% 0, 100% 0, 100% 100%, 14% 100%,
     .076% 45.3%, .044% 45.15%, .032% 45%, .034% 44.85%, .053% 44.7%);
@@ -823,13 +845,31 @@ $wheel-hero-inset = grid-units(7);
     --wheel-card-height: grid-units(9);
     --wheel-card-gutter: $space-16;
     --wheel-card-padding-inline: grid-units(2);
-    --wheel-viewport-top: var(--wheel-controls-bottom, grid-units(15));
+    --wheel-mobile-preview-height: 30%;
+    --wheel-mobile-controls-height: grid-units(15);
+    --wheel-viewport-top: calc(var(--wheel-controls-bottom, var(--wheel-mobile-controls-height)) + var(--wheel-mobile-preview-height));
     --wheel-panel-slant: none;
     --wheel-panel-angle: 0deg;
   }
 
   .wheel-preview-column {
-    display: none;
+    top: var(--wheel-controls-bottom, var(--wheel-mobile-controls-height));
+    bottom: auto;
+    width: 100%;
+    height: var(--wheel-mobile-preview-height);
+    overflow: clip;
+  }
+
+  .wheel-post-summary {
+    padding: $space-8 $space-16;
+
+    h1 {
+      font-size: grid-units(2);
+    }
+  }
+
+  .track-detail {
+    width: 100%;
   }
 
   .wheel-controls {
@@ -868,6 +908,7 @@ $wheel-hero-inset = grid-units(7);
   }
 
   .wheel-scroll-surface {
+    top: var(--wheel-viewport-top);
     inset-inline-start: 0;
     clip-path: none;
   }

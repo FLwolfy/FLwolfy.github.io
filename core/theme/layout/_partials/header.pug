@@ -12,6 +12,10 @@ nav(id="nav")
         if menuItems.trim()
             ul(class="menu" id="header-menu")!= menuItems
         ul(class="right" id="rightNav")
+            if browseLabel
+                li.item.browse
+                    button#browse-toggle(type="button" aria-label=browseLabel aria-controls="browse-panel" aria-expanded="false" aria-haspopup="dialog" hidden)
+                        i.ic.i-search(aria-hidden="true")
             li(class="item theme")
                 button(type="button" aria-label=__('accessibility.theme_toggle') aria-pressed="false")
                     i(class="ic i-sun" aria-hidden="true")
