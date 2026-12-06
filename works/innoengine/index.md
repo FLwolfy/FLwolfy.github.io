@@ -1,5 +1,7 @@
 ---
+production: solo
 title: InnoEngine：跨平台游戏引擎
+sticky: true
 description: 用同一套资产、场景和脚本机制，支撑可替换后端和不同平台的编辑器及运行时。
 categories: [引擎开发]
 tags: [C#, .NET, 插件架构]

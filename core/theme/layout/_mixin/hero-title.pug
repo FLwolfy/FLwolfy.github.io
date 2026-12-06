@@ -1,0 +1,5 @@
+mixin heroTitle(label, subtitle)
+    h1.home-title(itemprop="name headline" aria-label=label data-label=label)&attributes(attributes)
+        span.home-title-text(aria-hidden="true")= label
+    if subtitle
+        p.meta.home-subtitle(itemprop="description")= `= ${subtitle} =`

@@ -32,6 +32,7 @@ menu:
   blog: /blog/ || feather
   about:
     default: / || address-card
+    aboutme: /cv/ || user
     aboutsite: /aboutsite/ || guanyu
 
 pagefind:

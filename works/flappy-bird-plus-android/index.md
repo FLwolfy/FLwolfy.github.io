@@ -1,4 +1,5 @@
 ---
+production: solo
 title: FlappyBird Plus：Android 游戏
 description: 加入额外机制的 Android 飞鸟游戏，用独立线程处理逻辑、绘制和音频。
 categories: [游戏系统]

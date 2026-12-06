@@ -1,3 +1,15 @@
+mixin workMeta(item)
+    .meta.work-meta
+        span.item
+            span.icon
+                i.ic.i-calendar(aria-hidden="true")
+            span= item.duration
+        if item.production
+            span.item(title=__('works.production'))
+                span.icon
+                    i.ic(class=item.production === 'team' ? 'i-address-card' : 'i-user' aria-hidden="true")
+                span= __('works.' + item.production)
+
 mixin PMRender(item, full)
     - full ||= false
     div(class="meta")

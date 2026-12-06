@@ -1,4 +1,5 @@
 ---
+production: solo
 title: Pay To Teleport：传送经济模组
 description: 为 Minecraft 多人服务器加入以物品为货币的传送、航点和费用配置。
 categories: [游戏系统]

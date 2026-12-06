@@ -7,6 +7,7 @@ http://localhost:4321/. No template changes are needed:
 | --- | --- |
 | `title` | Homepage heading and site-wide navigation brand |
 | `subtitle` | Optional line below the heading; omit the setting to hide it |
+| `publication.works`, `publication.blog` | Optional subtitles under Portfolio and Blog, respectively |
 | `sky.image` | Sky image under `home/assets/` (WebP, AVIF, PNG or JPEG); set `sky: false` to hide it |
 | `sky.fadeStart`, `sky.fadeEnd` | Hero-height percentages where the sky starts fading and becomes fully transparent |
 | `sky.lightOpacity` | Overall sky opacity in light mode (0 to 1); dark mode always uses 1 before the height fade |

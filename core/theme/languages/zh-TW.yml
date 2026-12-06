@@ -1,6 +1,9 @@
 ---
 name: 繁體中文
 works:
+  production: 製作方式
+  solo: 個人
+  team: 團隊
   search: 搜尋作品
   no_matches: 沒有符合的作品
   newest: 最新作品
@@ -20,6 +23,7 @@ menu:
   about: 關於
   search: 檢索
   census: 博客訪問統計
+  aboutme: 關於我
   aboutsite: 關於本站
   updata: 更新日誌
   admiration: 讚賞博主

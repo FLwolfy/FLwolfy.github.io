@@ -5,27 +5,23 @@
 @import "_common/components/pages"
 
 .wheel-preview-document {
-  &, body, #container, main, main.content-detail #main {
+  &, body {
+    margin: 0;
+    overflow: clip;
     background: transparent;
   }
 
-  #container {
-    display: block;
-  }
-
-  :is(#header, #waves, #footer, #sidebar, #tool, #browse-overlay, #page-transition, .post > footer, .post-nav) {
-    display: none;
-  }
-
-  main > .inner, main.content-detail #main {
-    display: block;
-    width: 100%;
-    min-height: 0;
-    box-shadow: none;
-  }
-
-  #main > .article.wrap {
+  .article {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
     padding: 0;
+    zoom: unit($type-wheel-9, '');
+    pointer-events: none;
+  }
+
+  .article .post {
     margin: 0;
+    padding: 0;
   }
 }

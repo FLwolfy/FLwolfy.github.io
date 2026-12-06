@@ -58,6 +58,10 @@ test('homepage settings validate intro options and activity data', t => {
   assert.equal(readHome(root).subtitle, 'A line');
   write('home.yml', { ...home, subtitle: [] });
   assert.throws(() => readHome(root), /home\/home.yml: subtitle must be/);
+  write('home.yml', { ...home, publication: { works: 'Projects', blog: 'Notes' } });
+  assert.deepEqual(readHome(root).publication, { works: 'Projects', blog: 'Notes' });
+  write('home.yml', { ...home, publication: { works: [] } });
+  assert.throws(() => readHome(root), /publication.works must be/);
   const sky = { image: 'assets/sky.webp', fadeStart: 22, fadeEnd: 58 };
   write('home.yml', { ...home, sky });
   assert.throws(() => readHome(root), /home\/home.yml: sky.image does not exist/);
@@ -82,8 +86,8 @@ test('portfolio supports an empty collection and validates Markdown periods and 
   mkdirSync(join(root, 'works'));
   assert.deepEqual(readWorks(root), []);
   mkdirSync(join(root, 'works/sample/assets'), { recursive: true });
-  const write = end => writeFileSync(join(root, 'works/sample/index.md'),
-    `---\ntitle: Title\nstart: '2025-10'\nend: '${end}'\ncover: assets/cover.webp\n---\n## Markdown body`);
+  const write = (end, sticky = true, production = 'team') => writeFileSync(join(root, 'works/sample/index.md'),
+    `---\ntitle: Title\nstart: '2025-10'\nend: '${end}'\ncover: assets/cover.webp\nsticky: ${sticky}\nproduction: ${production}\n---\n## Markdown body`);
   write('2025-09');
   assert.throws(() => readWorks(root), /end must be present or use the same precision as start and be no earlier/);
   write('present');
@@ -95,8 +99,14 @@ test('portfolio supports an empty collection and validates Markdown periods and 
   stagePost(work, join(root, 'staged'), { root: '/' }, 'works');
   const page = readFileSync(join(root, 'staged/works/sample/index.md'), 'utf8');
   assert.match(page, /layout: work/);
+  assert.match(page, /sticky: true/);
+  assert.match(page, /production: team/);
   assert.match(page, /cover: \/works\/sample\/assets\/cover.webp/);
   assert.match(page, /## Markdown body/);
+  write('present', '"yes"');
+  assert.throws(() => readWorks(root), /sticky must be true or false/);
+  write('present', true, 'other');
+  assert.throws(() => readWorks(root), /production must be solo or team/);
 
   const writePeriod = period => writeFileSync(join(root, 'works/sample/index.md'),
     `---\ntitle: Title\n${period}\ncover: assets/cover.webp\n---\n`);
@@ -112,14 +122,31 @@ test('portfolio supports an empty collection and validates Markdown periods and 
   assert.deepEqual({ duration, date, workSortDate }, { duration: '6 天（Game Jam）', date: undefined, workSortDate: '0000' });
 });
 
+test('Works uses Blog segment cards with duration and production metadata', () => {
+  const file = fileURLToPath(new URL('../theme/layout/_mixin/segment.pug', import.meta.url));
+  const card = pug.render(readFileSync(file, 'utf8') + '\n+SMRender(work, false)', {
+    filename: file,
+    work: { layout: 'work', path: '/works/demo/', cover: '/cover.webp', title: 'Demo', description: 'Excerpt',
+      duration: '2025.01 – 至今', production: 'team' },
+    theme: { homeConfig: {} },
+    _cover: work => work.cover,
+    _url: (href, text, attrs) => `<a href="${href}" class="${attrs.class || ''}">${text}</a>`,
+    __: key => key === 'works.team' ? '团队' : key,
+  });
+  assert.match(card, /class="item".*class="cover".*href="\/works\/demo\/".*src="\/cover.webp"/);
+  assert.match(card, /class="meta work-meta".*i-calendar.*2025\.01 – 至今.*i-address-card.*团队/);
+  assert.match(card, /<h3>.*Demo.*<div class="excerpt">Excerpt<\/div>.*class="btn">more/);
+});
+
 test('the works film links to Markdown work pages and contains no large sprocket bands', () => {
   const work = pug.renderFile(fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url)), {
-    works: [{ path: 'works/demo/', title: 'Demo', cover: '/works/demo/assets/cover.webp' }],
+    pinnedWorks: [{ path: 'works/demo/', title: 'Demo', cover: '/works/demo/assets/cover.webp', sticky: true }],
     url_for: value => '/' + value,
     _image_url: value => value,
     __: value => value,
   });
   assert.match(work, /href="\/works\/demo\/".*src="\/works\/demo\/assets\/cover\.webp"/);
+  assert.match(work, /aria-label="Demo · post.sticky".*class="works-film-pin"/);
   assert.doesNotMatch(work, /works-film-stock|data-film-number|works-film-marks/);
 });
 
@@ -221,7 +248,7 @@ test('the film sits below the shared controls and the themed sprocket bands are 
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
-  assert.match(css, /\.works-film-stock-top\s*\{\s*top: 36px;/);
+  assert.match(css, /\.works-film-stock-top\s*\{\s*top: 0;/);
   assert.match(css, /\.works-film-body > \.works-film-stock-bottom\s*\{\s*bottom: 100%;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);
@@ -241,7 +268,7 @@ test('the modal reel waits for initial geometry and fades without moving', () =>
   assert.match(css, /\.works-film-pending \.works-film\s*\{\s*visibility: hidden;\s*opacity: 0;/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const chrome = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
-  assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.works-film-hero #brand,\s*\.works-film-ready \.browse-panel\[data-visited\] \.works-film \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
+  assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.publication-hero #brand,\s*\.works-film-ready \.browse-panel\[data-visited\] \.works-film \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
   assert.match(chrome, /@keyframes landing-fade-in\s*\{\s*from\s*\{\s*opacity: 0;\s*\}\s*\}/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /classList.add\('works-film-pending'\);\s*script\(src=[^\n]*works-film\.js[^\n]*defer onerror=[^\n]*classList.remove\('works-film-pending'\)/);

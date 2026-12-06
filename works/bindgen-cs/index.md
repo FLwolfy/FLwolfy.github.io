@@ -1,4 +1,5 @@
 ---
+production: solo
 title: BindGen-CS：C/C++ 绑定生成器
 description: 把原生头文件和目标平台配置转成 C# 绑定、桥接源码及诊断信息。
 categories: [开发工具]

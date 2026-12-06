@@ -1,5 +1,8 @@
 title: Wolfiora
 subtitle: '寄蜉蝣于天地 · 渺沧海之一粟'
+publication:
+  works: '以代码造物 · 记一路所作'
+  blog: '记技术与日常 · 留所学所思'
 github: FLwolfy
 sky:
   image: assets/starry-sky.webp

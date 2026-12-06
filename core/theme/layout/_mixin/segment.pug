@@ -17,7 +17,10 @@ mixin SMRender(item, lazy)
                 else
                     != _url(link1, '<img loading="eager" decoding="async" src="'+ cover +'" alt="article cover">', {itemprop: 'url', title: postText})
         div(class="info")
-            +PMRender(item)
+            if item.layout === 'work'
+                +workMeta(item)
+            else
+                +PMRender(item)
             h3
                 != _url(link1, postText + (postTitleIcon || ''), {itemprop: 'url', title: postText})
             div(class="excerpt")

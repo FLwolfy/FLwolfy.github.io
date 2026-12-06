@@ -1,4 +1,5 @@
 ---
+production: solo
 title: TriggerFlow：Unity 触发器插件
 description: 用可组合的约束和动作，替代散落在场景中的一次性触发脚本。
 categories: [开发工具]

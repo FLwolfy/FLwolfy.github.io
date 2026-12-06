@@ -1,21 +1,6 @@
 @import "_variables";
 @import "_mixins";
 
-.works-film-hero #header #brand {
-  position: absolute;
-  inset: 0;
-  height: $dynamic-viewport-height-100;
-  min-height: 0;
-  padding: 0;
-  pointer-events: none;
-
-  h1.artboard {
-    margin: 0;
-    font-weight: normal;
-    letter-spacing: normal;
-  }
-}
-
 .works-browse-panel {
   --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
   --film-frame-height: calc(var(--film-frame-width) * .52);
@@ -95,7 +80,7 @@
 }
 
 .works-film-stock-top {
-  top: $nav-height - $space-16;
+  top: 0;
   z-index: $zindex-1;
 }
 
@@ -272,13 +257,14 @@
     pointer-events: none;
   }
 
-  span {
+  .works-film-pin {
     position: relative;
     justify-self: start;
     padding: $grid-half $space-8;
     margin: $grid-half;
     border-radius: $grid-half;
     background: var(--landscape-ink);
+    color: var(--landscape-glow);
     font-size: $font-size-smallest;
   }
 

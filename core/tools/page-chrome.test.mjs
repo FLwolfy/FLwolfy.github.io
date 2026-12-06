@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -12,9 +13,11 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /block pageStyles\n\s*!= _css\('post\.css'\)/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /if transitionInk && \(transitionEnabled \|\| \(page\.landingOnly && theme\.widgets\.titleTyping\)\)\n\s+script\(src=.*\/vendor\/aquainkgl\/renderer\.js'\) defer\)\n\s+script\(src=.*\/landing-ink\.js'\) defer\)/);
-  assert.match(landing, /h1\.home-title.*\n\s*span\.home-title-text.*= homeName/);
+  const heroTitle = readFileSync(new URL('../theme/layout/_mixin/hero-title.pug', import.meta.url), 'utf8');
+  assert.match(landing, /\+heroTitle\(homeName, page\.home\.subtitle\)\(data-typing-delay=/);
+  assert.match(heroTitle, /h1\.home-title.*\n\s*span\.home-title-text.*= label/);
   assert.doesNotMatch(landing, /a\.logo\b/);
-  assert.match(landing, /if page\.home\.subtitle\n\s+p\.meta\.home-subtitle.*page\.home\.subtitle/);
+  assert.match(heroTitle, /if subtitle\n\s+p\.meta\.home-subtitle.*subtitle/);
   assert.match(landing, /^block belowHero\s*$/m);
   const ridge = readFileSync(new URL('../theme/layout/_mixin/activity-ridge.pug', import.meta.url), 'utf8');
   assert.match(ridge, /data-activity=mountain\.activity/);
@@ -27,6 +30,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
+  assert.match(css, /\.landing-only #brand \.home-title,\s*\.publication-hero #brand \.home-title \{[^}]*font-size: [^;]+;[^}]*line-height: 1\.2;/);
+  assert.match(css, /\.publication-hero #brand \{[^}]*height: calc\(100dvh - var\(--hero-wave-height\)\)/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{[^}]*overscroll-behavior: none;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
@@ -326,7 +331,7 @@ test('the shared header links to the configured GitHub profile and can trigger a
   assert.match(header, /if browseLabel\n\s*li\.item\.browse\n\s*button#browse-toggle\(type="button" aria-label=browseLabel aria-controls="browse-panel" aria-expanded="false" aria-haspopup="dialog" hidden\)\n\s*i\.ic\.i-search\(aria-hidden="true"\)\n\s*li\(class="item theme"\)/);
   const layout = theme('layout/_partials/layout.pug');
   assert.match(layout, /if hasHeroWheel \|\| hasFilmPanel\n\s*#browse-overlay\.browse-overlay\n\s*#browse-panel\.browse-panel\([^\n]*role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert\)\n\s*if hasFilmPanel/);
-  assert.match(layout, /else if blogList\n\s*h1\.blog-title\(itemprop="name headline"\) Blog/);
+  assert.match(layout, /if worksList\n\s*\+heroTitle\('Portfolio', publication\.works\)\n\s*else if blogList\n\s*\+heroTitle\('Blog', publication\.blog\)/);
   const panel = theme('source/js/browse-panel.js');
   assert.match(panel, /panel\.focus\(\{ preventScroll: true \}\)[\s\S]*trigger\.focus\(\{ preventScroll: true \}\)/);
   assert.match(panel, /event\.key === 'Escape'[\s\S]*?toggle\(false\)/);
@@ -386,9 +391,50 @@ test('wheel summary places the description before stats, and the preview contain
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
   assert.match(track, /if !filmMode\n\s+\.wheel-preview-column[\s\S]*?\.track-detail\n\s+\.wheel-preview-loader\(hidden\)\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    form/);
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  assert.match(script, /createElement\('iframe'\)[\s\S]*?frame\.src = post\.preview;/);
-  assert.match(script, /function clearPreview[\s\S]*?previewFrame\?\.remove\(\)/);
+  assert.match(script, /frame\.src = post\.preview/);
+  assert.match(script, /function clearPreview[\s\S]*?previewBody\?\.remove\(\)/);
+  assert.match(script, /outgoing\.animate\(\[\{ opacity \}, \{ opacity: 0 \}\], \{ duration: 180/);
+  assert.match(script, /frame\.animate\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration: 180/);
+  assert.match(script, /frame\.inert = true/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
+});
+
+test('the About menu links to a blank CV page without removing site information', () => {
+  const config = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
+  const locale = yaml.load(readFileSync(new URL('../theme/languages/zh-CN.yml', import.meta.url), 'utf8'));
+  const page = readFileSync(new URL('../site/static/cv/index.md', import.meta.url), 'utf8');
+  assert.match(config.menu.about.aboutme, /^\/cv\/ \|\|/);
+  assert.match(config.menu.about.aboutsite, /^\/aboutsite\/ \|\|/);
+  assert.equal(locale.menu.aboutme, '关于我');
+  const [, frontMatter, body] = page.split(/^---$/m);
+  assert.equal(yaml.load(frontMatter).title, locale.menu.aboutme);
+  assert.equal(body.trim(), '');
+});
+
+test('wheel previews preserve rendered Markdown and scripts but omit heading links and long tails', () => {
+  const file = new URL('../theme/scripts/generaters/wheel.js', import.meta.url);
+  const hexo = { extend: { filter: { register() {} }, helper: { register() {} }, generator: { register() {} } } };
+  const preview = runInNewContext(readFileSync(file, 'utf8') + '\npreviewBlocks;', {
+    hexo, require: createRequire(file)
+  });
+  const blocks = Array.from(preview(
+    '<div class="note"><p>Info <strong>here</strong></p><script>omitted()</script></div>' +
+    '<p><img src="assets/example.webp"></p><div id="chart-test"></div><script>drawChart()</script>' +
+    '<h2><a class="anchor" href="#topic">#</a>Topic</h2><h3>Related<a class="headerlink" href="#related">#</a></h3>' +
+    '<p><a href="/works/">Read more</a></p>' +
+    '<p>' + 'x'.repeat(7000) + '</p><p>Tail not sent</p>'
+  ));
+  assert.equal(blocks[0], '<div class="note"><p>Info <strong>here</strong></p><script>omitted()</script></div>');
+  assert.equal(blocks[1], '<p><img src="assets/example.webp"></p>');
+  assert.deepEqual(blocks.slice(2, 7), ['<div id="chart-test"></div>', '<script>drawChart()</script>', '<h2>Topic</h2>', '<h3>Related</h3>', '<p><a href="/works/">Read more</a></p>']);
+  assert.equal(blocks.length, 8);
+  assert.ok(blocks.slice(0, 2).concat(blocks.at(-1)).join('').length < 4300);
+  assert.ok(blocks.at(-1).length < 4200);
+  assert.doesNotMatch(blocks.join(''), /Tail not sent/);
+  const excerpt = readFileSync(new URL('../theme/layout/wheel-preview.pug', import.meta.url), 'utf8');
+  const post = readFileSync(new URL('../theme/layout/_partials/post/post.pug', import.meta.url), 'utf8');
+  assert.match(excerpt, /main\.article\(inert\)[\s\S]*?\+articleBody\(page\.post, page\.excerptHtml\)/);
+  assert.match(post, /\+articleBody\(post, post\.content\)/);
 });
 
 test('wheel renders a single anchor-free card template and fetches independent data routes', () => {
@@ -404,7 +450,7 @@ test('wheel renders a single anchor-free card template and fetches independent d
   assert.match(track, /template\.wheel-card-template\n\s+\.track/);
   assert.match(track, /span\.wheel-card-title/);
   assert.doesNotMatch(track, /each post in posts|a\.wheel-card-title|wheel-preview-template/);
-  assert.match(generator, /preview: post\.duration \? undefined : url_for\.call\(context, post\.path\)/);
+  assert.match(generator, /preview: post\.duration \? undefined : url_for\.call\(context, previewPath\(post\.path\)/);
   assert.match(generator, /path: 'wheel\/index\.json'/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /\/track\.css\?v=' \+ _wheel_version\(\)/);

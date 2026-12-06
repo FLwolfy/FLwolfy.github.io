@@ -1,6 +1,9 @@
 ---
 name: 日本語
 works:
+  production: 制作形態
+  solo: 個人
+  team: チーム
   search: 作品を探す
   no_matches: 一致する作品がありません
   newest: 新しい作品順
@@ -20,6 +23,7 @@ menu:
   about: プロフィール
   search: 検索
   census: ブログ訪問統計
+  aboutme: 自己紹介
   aboutsite: このサイトについて
   updata: 更新履歴
   admiration: ブロガーへの感謝

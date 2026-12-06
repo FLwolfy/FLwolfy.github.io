@@ -94,9 +94,12 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     height: auto;
     min-height: 0;
   }
+}
 
+.landing-only, .publication-hero {
   #brand {
     position: absolute;
+    inset: 0 0 auto;
     z-index: $zindex-1;
     height: 100%;
     min-height: 0;
@@ -135,7 +138,9 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
       margin-top: $space-12;
     }
   }
+}
 
+.landing-only {
   &:has(.hero-sky) #nav:not(.show) {
     background: unquote('color-mix(in srgb, var(--landscape-sky) 75%, transparent)');
     backdrop-filter: blur($space-20-px);
@@ -354,11 +359,19 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 }
 
 .publication-hero {
-  #brand, #waves {
-    z-index: $zindex-1;
+  --hero-wave-height: clamp($space-50, $viewport-height-15, $space-150);
+
+  +mobile() {
+    --hero-wave-height: clamp($space-50, $viewport-height-10, $space-150);
+  }
+
+  #brand {
+    height: "calc(%s - var(--hero-wave-height))" % $viewport-height-100;
+    height: "calc(%s - var(--hero-wave-height))" % $dynamic-viewport-height-100;
   }
 
   #waves {
+    z-index: $zindex-1;
     position: relative;
     pointer-events: none;
   }

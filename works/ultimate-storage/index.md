@@ -1,4 +1,5 @@
 ---
+production: solo
 title: Ultimate Storage：跨维度共享仓库
 description: 用原版容器菜单访问服务器共享仓库，支持实体仓储和按需合成。
 categories: [游戏系统]

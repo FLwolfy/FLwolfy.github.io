@@ -62,7 +62,8 @@
     let selectedPost;
     let summaryTemplate, cardTemplate, openPostLink;
     let indexedMatches;
-    let previewPost, previewFrame, previewLoader, summaryHeightAnimation;
+    let previewPost, previewBody, previewLoader, summaryHeightAnimation;
+    let outgoingPreview;
     const slots = new Map();
     const spareSlots = [];
     let coverLayer = 0;
@@ -225,12 +226,10 @@
         summary.querySelector('.wheel-byline').textContent = [post.author, post.groups.join(', ')].filter(Boolean).join(' · ');
         if (previousHeight && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
             const height = summary.getBoundingClientRect().height;
-            if (height !== previousHeight) {
-                summaryHeightAnimation = summary.animate(
-                    [{ height: previousHeight + 'px' }, { height: height + 'px' }],
-                    { duration: 240, easing: 'ease-out' }
-                );
-            }
+            summaryHeightAnimation = summary.animate(
+                [{ height: previousHeight + 'px', opacity: 0 }, { height: height + 'px', opacity: 1 }],
+                { duration: 240, easing: 'ease-out' }
+            );
         }
     }
 
@@ -257,32 +256,49 @@
         current.classList.remove('is-current');
     }
 
-    function clearPreview(loading = false) {
-        previewFrame?.remove();
-        previewFrame = null;
+    function clearPreview(loading = false, fade = false) {
+        if (previewBody || !fade) {
+            outgoingPreview?.remove();
+            outgoingPreview = null;
+        }
+        if (previewBody && !('loading' in previewBody.dataset) && fade && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            const outgoing = outgoingPreview = previewBody;
+            const opacity = Number(getComputedStyle(outgoing).opacity);
+            outgoing.animate([{ opacity }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
+                outgoing.remove();
+                if (outgoingPreview === outgoing) outgoingPreview = null;
+            };
+        } else {
+            previewBody?.remove();
+        }
+        previewBody = null;
         previewPost = null;
         if (previewLoader) previewLoader.hidden = !loading;
     }
 
     function showPreview(post, portrait) {
         if (portrait) {
-            if (previewFrame) clearPreview();
+            if (previewPost || outgoingPreview) clearPreview();
             return;
         }
         if (!post.preview || post === previewPost || heroPreview.closest('[inert]')) return;
-        clearPreview(true);
-        const frame = document.createElement('iframe');
+        clearPreview(true, true);
+        previewPost = post;
+        const frame = previewBody = document.createElement('iframe');
         frame.className = 'wheel-preview-frame';
         frame.title = post.title;
-        frame.src = post.preview;
-        frame.setAttribute('data-loading', '');
+        frame.inert = true;
+        frame.dataset.loading = '';
         frame.addEventListener('load', () => {
-            frame.removeAttribute('data-loading');
+            if (frame !== previewBody) return;
             previewLoader.hidden = true;
+            delete frame.dataset.loading;
+            if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+            }
         }, { once: true });
-        frame.addEventListener('wheel-preview-escape', () => document.getElementById('browse-toggle').click());
-        previewPost = post;
-        previewFrame = heroPreview.appendChild(frame);
+        frame.src = post.preview;
+        heroPreview.append(frame);
     }
 
     function searchPath(url) {
@@ -348,6 +364,8 @@
                 (!groups.length || groups.some(group => post.groups.includes(group))) &&
                 (!tags.length || tags.some(tag => post.tags.includes(tag)));
         }).sort((a, b) => {
+            const pinned = Number(b.sticky === true) - Number(a.sticky === true);
+            if (pinned) return pinned;
             if (sort === 'title') return a.title.localeCompare(b.title);
             if (sort === 'time') return a.minutes - b.minutes;
             return b.date.localeCompare(a.date);
@@ -477,7 +495,7 @@
             empty.setAttribute('aria-hidden', String(!(noResults && !waiting)));
             if (noResults && !waiting) {
                 osuWheel.removeAttribute('aria-activedescendant');
-                clearPreview();
+                clearPreview(false, !isPortraitMode());
                 syncHeroSelection(null);
                 syncHeroCover('');
             }
@@ -728,7 +746,7 @@
 
         if (wheelMoving !== lastWheelMovingState) {
             container.classList.toggle('is-wheel-moving', wheelMoving);
-            if (wheelMoving) clearPreview(!container.closest('[inert]'));
+            if (wheelMoving) clearPreview(!portrait && !container.closest('[inert]'), !portrait);
             lastWheelMovingState = wheelMoving;
         }
 
@@ -1078,7 +1096,7 @@
             panel.addEventListener('browse-panel-close', () => {
                 cancelAnimationFrame(animationFrameId);
                 animationFrameId = null;
-                clearPreview();
+                clearPreview(false, !isPortraitMode());
             });
         }
         if (!panel?.inert) startAnimation();
@@ -1093,7 +1111,6 @@
         });
     }
 
-    if (document.documentElement?.classList.contains('wheel-preview-document')) return;
     if (document.documentElement?.classList.contains('page-transition-pending')) {
         document.addEventListener('page-transition-reveal', initOsuWheel, { once: true });
     } else if (document.documentElement) {

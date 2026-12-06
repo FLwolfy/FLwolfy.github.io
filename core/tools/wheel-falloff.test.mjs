@@ -76,6 +76,9 @@ test('post selection combines text, category and tag filters before sorting by r
   const tracks = [post, second, withoutCover, { ...post, groups: ['Travel'] }, { ...post, tags: ['city'] }];
   const controls = { query: 'night ARI', groups: ['Photography'], tags: ['stars'], sort: 'time' };
   assert.deepEqual(Array.from(window.filterTracks(tracks, controls)), [second, post, withoutCover]);
+  const pinned = { ...withoutCover, sticky: true };
+  assert.deepEqual(Array.from(window.filterTracks([second, pinned, post], controls)), [pinned, second, post]);
+  assert.deepEqual(Array.from(window.filterTracks([second, pinned], { ...controls, query: 'another' })), [second]);
   const combined = { ...controls, groups: ['Photography', 'Travel'], tags: ['stars', 'city'] };
   assert.equal(window.filterTracks(tracks, combined).length, 5);
   assert.equal(window.filterTracks(tracks, { ...controls, query: 'missing' }).length, 0);
@@ -246,16 +249,16 @@ test('the selection glow reverses from its painted opacity and recycling clears 
   assert.equal(slot.track.hidden, true);
 });
 
-test('Blog previews only mount on larger screens and are destroyed on switch, resize or close', () => {
+test('Blog excerpts only load while the larger-screen panel is open', () => {
   const source = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  const frames = [];
+  const bodies = [];
   const loader = { hidden: true };
   const window = { matchMedia: () => ({ matches: false }) };
   const document = { createElement(tag) {
     assert.equal(tag, 'iframe');
     return {
-      setAttribute() {}, removeAttribute() {},
-      addEventListener(event, callback) { this[event] = callback; },
+      dataset: {},
+      addEventListener(event, listener) { assert.equal(event, 'load'); this.load = listener; },
       remove() { this.removed = true; }
     };
   } };
@@ -267,32 +270,32 @@ test('Blog previews only mount on larger screens and are destroyed on switch, re
     };
   })();`), { window, document });
   let closed = true;
-  const { showPreview, clearPreview } = window.setup({
-    closest: () => closed, appendChild: frame => { frames.push(frame); return frame; }
-  }, loader);
-  const first = { preview: '/blog/first/', title: 'First' };
+  const host = { closest: () => closed, append: body => bodies.push(body) };
+  const { showPreview, clearPreview } = window.setup(host, loader);
+  const first = { preview: '/wheel/previews/first/', title: 'First' };
   showPreview(first);
-  assert.equal(frames.length, 0);
+  assert.equal(bodies.length, 0);
   closed = false;
   showPreview(first, true);
-  assert.equal(frames.length, 0);
+  assert.equal(bodies.length, 0);
   showPreview(first);
   showPreview(first);
-  assert.equal(frames.length, 1);
-  assert.equal(frames[0].src, first.preview);
-  assert.equal(loader.hidden, false);
-  frames[0].load();
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].src, first.preview);
+  assert.equal(bodies[0].inert, true);
+  bodies[0].load();
   assert.equal(loader.hidden, true);
-  const second = { preview: '/blog/second/', title: 'Second' };
+  const second = { preview: '/wheel/previews/second/', title: 'Second' };
   showPreview(second);
-  assert.equal(frames[0].removed, true);
+  assert.equal(loader.hidden, false);
+  assert.equal(bodies[0].removed, true);
   showPreview(second, true);
-  assert.equal(frames[1].removed, true);
-  assert.equal(frames.length, 2);
+  assert.equal(bodies[1].removed, true);
+  bodies[1].load();
+  assert.equal(loader.hidden, true);
   showPreview(second);
-  assert.equal(frames.length, 3);
   clearPreview();
-  assert.equal(frames[2].removed, true);
+  assert.equal(bodies[2].removed, true);
   assert.equal(loader.hidden, true);
 });
 
@@ -322,6 +325,8 @@ test('summary height retargets from the displayed height and skips motion when r
   window.select(summary, { description: 'Short', groups: [] });
   assert.equal(animations[0].frames[0].height, '180px');
   assert.equal(animations[0].frames[1].height, '148px');
+  assert.equal(animations[0].frames[0].opacity, 0);
+  assert.equal(animations[0].frames[1].opacity, 1);
   assert.equal(animations[0].duration, 240);
   displayedHeight = 165;
   window.select(summary, { description: '', groups: [] });

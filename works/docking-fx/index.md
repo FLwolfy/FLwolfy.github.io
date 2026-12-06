@@ -1,4 +1,5 @@
 ---
+production: solo
 title: Docking-FX：JavaFX 停靠面板
 description: 用于桌面编辑器的停靠窗口库，支持浮动、标签、拆分和布局恢复。
 categories: [开发工具]

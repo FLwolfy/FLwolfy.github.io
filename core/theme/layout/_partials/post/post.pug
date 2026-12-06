@@ -1,3 +1,5 @@
+include ../../_mixin/article-body.pug
+
 - var temp = post.lang || config.language
 article(itemscope itemtype="http://schema.org/Article" class="post block" data-pagefind-body lang=temp)
     link(itemprop="mainEntityOfPage" href!=post.permalink)
@@ -8,12 +10,7 @@ article(itemscope itemtype="http://schema.org/Article" class="post block" data-p
         meta(itemprop="description" content=`${ subtitle }, ${ description }`)
     span(hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization")
         meta(itemprop="name" content=title)
-    div(class=`body md${post.direction && post.direction.toLowerCase() === 'rtl'? rtl:""}` itemprop="articleBody")
-        if post.photos && post.photos.length
-            div(class="gallery" itemscope itemtype="http://schema.org/ImageGallery")
-                each photo in post.photos
-                    img(loading="lazy" decoding="async" src=_image_url(photo, post.path) itemprop="contentUrl")
-        != post.content
+    +articleBody(post, post.content)
 
     //- 添加选择可以不显示页脚
     if page.footer !== false

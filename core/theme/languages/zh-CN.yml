@@ -24,6 +24,9 @@ ridge:
   total: '这一层共 %s 次提交'
   weeks: '周起始日：%s 至 %s（每 %s 周取一周）'
 works:
+  production: 制作方式
+  solo: 个人
+  team: 团队
   search: 搜索作品
   no_matches: 没有匹配的作品
   newest: 最新作品
@@ -42,6 +45,7 @@ menu:
   about: 关于
   search: 搜索
   census: 博客访问统计
+  aboutme: 关于我
   aboutsite: 站点信息
   updata: 更新日志
   admiration: 赞赏博主

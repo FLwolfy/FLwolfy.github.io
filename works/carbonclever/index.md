@@ -1,4 +1,5 @@
 ---
+production: team
 title: CarbonClever：低碳出行研究小程序
 description: 参与开发微信小程序，为基于 GPS 轨迹的出行方式识别研究采集标注数据。
 categories: [研究]

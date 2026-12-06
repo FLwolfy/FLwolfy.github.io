@@ -28,9 +28,11 @@ function readWorks(root) {
   const period = /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/;
   return readMarkdown(root, 'works').map(work => {
     const meta = work.frontMatter;
-    const { start, end, duration, cover } = meta;
+    const { start, end, duration, cover, sticky, production } = meta;
     const file = `works/${work.slug}/index.md`;
     const { fail, text, asset } = validator(root, file);
+    if (sticky !== undefined && typeof sticky !== 'boolean') fail('sticky', 'must be true or false');
+    if (production !== undefined && !['solo', 'team'].includes(production)) fail('production', 'must be solo or team');
     let sortEnd = '', sortStart = '';
     if (start === undefined && end === undefined) {
       text(duration, 'duration');
@@ -63,6 +65,13 @@ function readHome(root) {
   };
   text(home?.title, 'title');
   if (Object.hasOwn(home, 'subtitle')) text(home.subtitle, 'subtitle');
+  if (Object.hasOwn(home, 'publication')) {
+    const publication = home.publication;
+    if (!publication || typeof publication !== 'object' || Array.isArray(publication)) fail('publication', 'must be a mapping');
+    for (const section of ['works', 'blog']) {
+      if (Object.hasOwn(publication, section)) text(publication[section], 'publication.' + section);
+    }
+  }
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(home.github ?? '')) {
     fail('github', 'must be a GitHub username');
   }

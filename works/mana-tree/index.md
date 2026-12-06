@@ -1,4 +1,5 @@
 ---
+production: solo
 title: Mana Tree：双人暗标策略桌游
 description: 用秘密出价争夺夜间战斗优势，或保留法力购买白天的道具。
 categories: [游戏设计]

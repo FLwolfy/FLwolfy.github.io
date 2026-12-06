@@ -12,29 +12,6 @@
     background: unquote('color-mix(in srgb, var(--landscape-sky) 80%, transparent)');
   }
 
-  #brand {
-    position: absolute;
-    inset: 0 0 auto;
-    height: $viewport-height-100;
-    height: $dynamic-viewport-height-100;
-    min-height: 0;
-    padding: 0;
-    pointer-events: none;
-  }
-
-  #brand .blog-title {
-    margin: 0;
-    font-family: $font-family-logo;
-    font-size: $font-size-logo * 1.35;
-    font-weight: normal;
-    line-height: 1.2;
-    text-shadow: 0 0 $space-8 var(--landscape-ink);
-
-    +mobile() {
-      font-size: clamp($font-size-title * 1.25, $viewport-width-100 * .12, $font-size-logo * 1.35);
-    }
-  }
-
   #waves {
     position: relative;
     z-index: $zindex-1;
@@ -192,6 +169,7 @@
   background: var(--grey-0-a7);
   overflow: clip;
   padding: grid-units(1);
+  mask-image: linear-gradient(to bottom, $ink-site-wheel-3 86%, transparent);
 }
 
 .wheel-preview-loader {
@@ -209,13 +187,15 @@
 }
 
 .wheel-preview-frame {
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
+  position: absolute;
+  inset: $space-8;
+  width: "calc(100% - %s)" % $space-16;
+  height: "calc(100% - %s)" % $space-16;
   border: 0;
+  pointer-events: none;
 
   &[data-loading] {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 
@@ -773,11 +753,19 @@
     opacity: 0;
   }
 
-  .is-wheel-revealed :is(.wheel-post-summary, .wheel-controls) {
+  .is-wheel-moving .wheel-info {
+    opacity: 0;
+  }
+
+  .wheel-info {
+    transition: opacity .18s ease-out;
+  }
+
+  [data-open] .is-wheel-revealed :is(.wheel-post-summary, .wheel-controls) {
     animation: wheel-enter-top .34s ease-out both;
   }
 
-  .is-wheel-revealed .track-detail {
+  [data-open] .is-wheel-revealed .track-detail {
     animation: wheel-enter-left .34s ease-out both;
   }
 
@@ -785,8 +773,8 @@
     opacity: 0;
   }
 
-  .is-wheel-revealed .osu-wheel.is-wheel-ready,
-  .is-wheel-revealed .wheel-scroll-surface {
+  [data-open] .is-wheel-revealed .osu-wheel.is-wheel-ready,
+  [data-open] .is-wheel-revealed .wheel-scroll-surface {
     animation: wheel-enter-right .38s ease-out both;
   }
 

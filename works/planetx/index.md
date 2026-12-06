@@ -1,4 +1,5 @@
 ---
+production: team
 title: PlanetX：国家发展与外交策略模拟
 description: 在 Unity 策略模拟中实现事件周期、延迟生效机制与数据导入工具。
 categories: [游戏开发]

@@ -1,0 +1,31 @@
+include _mixin/article-body.pug
+
+doctype html
+html.wheel-preview-document(lang=page.post.lang || config.language)
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width,initial-scale=1")
+        meta(name="robots" content="noindex")
+        base(href=url_for(page.post.path))
+        title= page.post.title
+        script.
+            (() => {
+                const root = document.documentElement;
+                const sync = () => {
+                    if (localStorage.getItem('theme') === 'dark') root.dataset.theme = 'dark';
+                    else root.removeAttribute('data-theme');
+                };
+                sync();
+                window.addEventListener('storage', sync);
+            })();
+        if theme.font && theme.font.loadFromGoogle
+            != _vendor_font()
+        != _css('post.css')
+        != _css('mermaid.css')
+        link(rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/KaTeX/0.16.9/katex.min.css")
+        if theme.widgets.postCalendar
+            != partial('_partials/third-party/site-data.pug')
+    body
+        main.article(inert)
+            article.post.block
+                +articleBody(page.post, page.excerptHtml)

@@ -62,12 +62,16 @@
       animation: landing-water-in $landing-rise-duration $landing-rise-easing;
     }
 
-    :is(#brand, #imgs, #header .osu-container, #container > main, #footer) {
+    :is(#imgs, #header .osu-container, #container > main, #footer) {
+      animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
+    }
+
+    &:not(.publication-hero) #brand {
       animation: landing-mountains-in $landing-rise-duration $landing-rise-easing;
     }
   }
 
-  .works-film-hero #brand,
+  .publication-hero #brand,
   .works-film-ready .browse-panel[data-visited] .works-film {
     animation: landing-fade-in $landing-rise-duration $landing-rise-easing;
   }

@@ -1,11 +1,13 @@
 include ../_mixin/sidebar.pug
 include ../_mixin/braid.pug
+include ../_mixin/hero-title.pug
 
 - var covers
 - var blogList = Boolean(page.__index)
 - var worksList = Boolean(page.worksList)
 - var workDetail = page.layout === 'work'
 - var works = worksList || workDetail ? _works(site.pages) : []
+- var pinnedWorks = works.slice().sort((a, b) => Number(b.sticky === true) - Number(a.sticky === true))
 - var wheelPosts = theme.widgets.osuWheel && (blogList || is_post()) ? (page.wheelPosts || site.posts.sort('-date')).toArray() : []
 - var hasHeroWheel = Boolean(wheelPosts.length)
 - var hasFilmPanel = Boolean(works.length)
@@ -28,24 +30,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 link(rel="preload" href!=covers as="image" fetchpriority="high")
 
         != partial('_partials/head/head_com.pug')
-        if hasHeroWheel && is_post()
-            script.
-                (() => {
-                    const frame = window.frameElement;
-                    if (!frame?.classList.contains('wheel-preview-frame')) return;
-                    const root = document.documentElement;
-                    root.classList.add('wheel-preview-document');
-                    window.addEventListener('storage', event => {
-                        if (event.key !== 'theme') return;
-                        if (event.newValue === 'dark') root.dataset.theme = 'dark';
-                        else root.removeAttribute('data-theme');
-                    });
-                    window.addEventListener('keydown', event => {
-                        if (event.key === 'Escape' && !event.defaultPrevented) {
-                            frame.dispatchEvent(new Event('wheel-preview-escape'));
-                        }
-                    });
-                })();
         - var transitionEnabled = theme.widgets.pageTransition
         - var transitionHome = page.home || site.data.home
         - var transitionInk = transitionHome && transitionHome.intro && transitionHome.intro.ink
@@ -63,7 +47,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(data-dark=String(theme.darkmode)).
                 (() => {
                     const root = document.documentElement;
-                    if (root.classList.contains('wheel-preview-document')) return;
                     try {
                         const mark = JSON.parse(sessionStorage.getItem('page-transition'));
                         sessionStorage.removeItem('page-transition');
@@ -127,7 +110,7 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                 })();
         if hasHeroWheel || blogList || hasFilmPanel
             link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
-            if blogList || hasFilmPanel
+            if hasHeroWheel || blogList || hasFilmPanel
                 != _css('post.css')
         if worksList || workDetail
             != _css('works-film.css')
@@ -140,10 +123,11 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     div(id="brand")
                         div(class="pjax")
                             block header
+                                - var publication = site.data.home?.publication || {}
                                 if worksList
-                                    h1.artboard(itemprop="name headline") Portfolio
+                                    +heroTitle('Portfolio', publication.works)
                                 else if blogList
-                                    h1.blog-title(itemprop="name headline") Blog
+                                    +heroTitle('Blog', publication.blog)
                                 else
                                     a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
                                         if alternate
@@ -198,11 +182,11 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             #browse-overlay.browse-overlay
                 #browse-panel.browse-panel(class=hasFilmPanel ? 'works-browse-panel' : null role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert)
                     if hasFilmPanel
-                        - const initialWork = works.find(work => work.path === page.path) || works[0]
+                        - const initialWork = pinnedWorks.find(work => work.path === page.path) || pinnedWorks[0]
                         .wheel-covers.wheel-panel-covers(aria-hidden="true")
                             img.wheel-hero-cover.is-current(src=_image_url(initialWork.cover, initialWork.path) alt="" decoding="async")
                             img.wheel-hero-cover(alt="" decoding="async")
-                        != partial('_partials/third-party/track.pug', { posts: works, initialPost: initialWork, filmMode: true })
+                        != partial('_partials/third-party/track.pug', { posts: pinnedWorks, initialPost: initialWork, filmMode: true })
                         include works-film.pug
                     else
                         - const initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]

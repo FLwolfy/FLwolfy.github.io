@@ -1,21 +1,20 @@
 extends index.pug
 
 block indexContent
-    h2.divider= __('menu.works')
     if works.length
-        .segments
+        - const featured = pinnedWorks.filter(work => work.sticky === true)
+        if featured.length
+            h2.divider= __('post.sticky')
+            .segments.sticky
+                each work in featured
+                    +SMRender(work, false)
+        h2.divider= __('menu.works')
+        .segments.posts
             each work in works
-                article.item
-                    if work.cover
-                        .cover
-                            img(src=_image_url(work.cover, work.path) alt="" loading="lazy")
-                    .info
-                        h3
-                            a(href=url_for(work.path))= work.title
-                        p= work.duration
-                        p.excerpt= work.description
-                        p= work.tags.join(' · ')
+                if work.sticky !== true
+                    +SMRender(work, true)
     else
+        h2.divider= __('menu.works')
         +collectionEmpty(__('works.empty'))
 
 block indexPagination

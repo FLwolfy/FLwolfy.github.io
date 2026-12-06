@@ -1,4 +1,5 @@
 ---
+production: solo
 title: Gfx-Engine：OpenGL 引擎原型
 description: 从 C++ 和 OpenGL 入手的引擎实验，为 InnoEngine 的设计打下基础。
 categories: [引擎开发]

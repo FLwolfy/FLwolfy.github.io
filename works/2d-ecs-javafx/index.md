@@ -1,4 +1,5 @@
 ---
+production: solo
 title: 2D ECS：JavaFX 游戏框架
 description: 以 GameScene、GameObject 和组件组织 JavaFX 游戏逻辑与碰撞。
 categories: [引擎开发]
