@@ -480,7 +480,7 @@
         });
     }
 
-    function bindFilters() {
+    function bindFilters(onFilmResults) {
         const form = container.querySelector('.wheel-controls');
         const control = id => form.querySelector('#wheel-' + id);
         const searching = scrollSurface.querySelector('[data-wheel-status="searching"]');
@@ -535,7 +535,7 @@
         }
         function applyFilters(reason) {
             const previousIndex = clampOffset(Math.round(targetOffset));
-            const current = sourceTracks[previousIndex];
+            const current = onFilmResults ? selectedPost : sourceTracks[previousIndex];
             const matchingTracks = filterTracks(allTracks, {
                 query,
                 indexedMatches,
@@ -553,6 +553,14 @@
                 showPreviewLayer(null);
                 syncHeroSelection(null);
                 syncHeroCover('');
+            }
+            if (onFilmResults) {
+                sourceTracks = matchingTracks;
+                control('matches').value = form.dataset.matches.replace('%s', sourceTracks.length);
+                timeline.hidden = !sourceTracks.length;
+                timelineSlider.max = String(getMaxOffset());
+                onFilmResults(current);
+                return;
             }
             if (matchingTracks.length === sourceTracks.length && matchingTracks.every((post, index) => post === sourceTracks[index])) return;
             sourceTracks = matchingTracks;
@@ -1010,7 +1018,55 @@
         return response.json();
     }).catch(() => null);
 
+    function initFilmBrowser() {
+        container = wheel;
+        const panel = container.closest('.browse-panel');
+        osuWheel = container.querySelector('.osu-wheel');
+        scrollSurface = container.querySelector('.wheel-scroll-surface');
+        heroCovers = panel.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
+        heroSummary = container.querySelector('.wheel-post-summary');
+        heroPreview = container.querySelector('.track-detail');
+        timelineSlider = container.querySelector('#osu-timeline-slider');
+        previewTemplate = heroPreview.querySelector('template').content.firstElementChild;
+        previewLayer = previewLoader = heroPreview.querySelector('.wheel-preview-loader');
+        summaryTemplate = heroSummary.firstElementChild.cloneNode(true);
+        allTracks = sourceTracks = prepareTracks(JSON.parse(container.querySelector('.wheel-seed').textContent));
+        const initial = searchPath(container.dataset.initial);
+        selectedPost = allTracks.find(post => post.searchPath === initial);
+        let lastResult = '';
+        const filters = bindFilters(current => {
+            const urls = sourceTracks.map(post => new URL(post.href, document.baseURI).href);
+            const signature = JSON.stringify(urls);
+            if (signature === lastResult) return;
+            lastResult = signature;
+            panel.dispatchEvent(new CustomEvent('film-filter', { detail: {
+                urls, href: current ? new URL(current.href, document.baseURI).href : urls[0]
+            } }));
+        });
+        panel.addEventListener('film-selection', ({ detail }) => {
+            const index = sourceTracks.findIndex(post => post.searchPath === searchPath(detail));
+            if (index < 0) return;
+            const post = sourceTracks[index];
+            if (post !== selectedPost) abortPreviewRequest();
+            timelineSlider.value = String(index);
+            syncHeroSelection(post);
+            syncHeroCover(post.cover);
+            showPreview(post);
+        });
+        panel.addEventListener('browse-panel-open', () => showPreview(selectedPost));
+        new ResizeObserver(() => {
+            if (previewBody && previewLayer === previewBody) fillPreview();
+            else showPreview(selectedPost);
+        }).observe(heroPreview);
+        timelineSlider.addEventListener('input', () =>
+            panel.dispatchEvent(new CustomEvent('film-seek', { detail: Number(timelineSlider.value) })));
+        new ResizeObserver(updateWheelMetrics).observe(container.querySelector('.wheel-controls'));
+        container.classList.add('is-wheel-revealed');
+        indexRequest.then(() => filters.indexSettled());
+    }
+
     function initOsuWheel() {
+        if (wheel?.classList.contains('wheel-film-mode')) return initFilmBrowser();
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         resetWheelRuntimeState();
         container = wheel;

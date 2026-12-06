@@ -1,59 +1,35 @@
-const { activityRows, ridgePaths } = require('../../content/ridge.cjs');
+const { ridgePaths } = require('../../content/ridge.cjs');
 
-let publicationMountains;
-hexo.extend.helper.register('_publication_mountains', section => publicationMountains?.[section] || []);
+function works(pages) {
+  return pages.toArray().filter(page => page.layout === 'work').sort((a, b) =>
+    b.workSortDate.localeCompare(a.workSortDate) || a.title.localeCompare(b.title));
+}
 
-function personalPages({ works }) {
+function personalPages() {
   return [
     { path: 'index.html', layout: 'landing' },
     { path: 'works/index.html', layout: 'works' },
-    ...works.map(work => ({
-      path: `works/${work.slug}/index.html`, layout: 'work', title: work.title,
-      description: work.summary, work
-    })),
   ];
 }
 
-hexo.extend.generator.register('personal', async ({ data, posts }) => {
+hexo.extend.helper.register('_works', works);
+
+hexo.extend.generator.register('personal', ({ data }) => {
   const { ridge, ...home } = data.home;
   const mountains = ridge ? ridgePaths(ridge.rows, ridge.since) : [];
-  const now = new Date();
-  const worksDates = data.works.length ? data.works.flatMap(work => work.date ? [work.date] : []) :
-    (data.worksFilm?.samples || []).map((_, index) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(),
-      now.getUTCDate() - 2 - (index % 20) * 7, (index * 5 + 8) % 24));
-  const publicationRidge = dates => {
-    const { rows, since } = activityRows(dates, now);
-    return ridgePaths(rows, since);
-  };
-  publicationMountains = {
-    blog: publicationRidge(posts.map(post => post.date)),
-    works: publicationRidge(worksDates),
-  };
-  const pages = personalPages(data);
-  return Promise.all(pages.map(async ({ path, layout, work, title, description }) => {
-    if (work) {
-      const blocks = await Promise.all(work.blocks.map(async block => block.note == null ? block : {
-        ...block, html: await hexo.render.render({ text: block.note, engine: 'md' })
-      }));
-      work = { ...work, blocks };
-    }
-    return {
-      path, layout,
-      data: {
-        title, description, work, sidebar: false,
-        ...(layout === 'landing' && { title: home.title, landingOnly: true, home, mountains }),
-        ...(layout === 'works' && { worksList: true }),
-        ...((layout === 'works' || layout === 'work') && data.worksFilm && { worksFilm: data.worksFilm }),
-      },
-    };
+  return personalPages().map(({ path, layout }) => ({
+    path, layout,
+    data: layout === 'landing' ? { title: home.title, landingOnly: true, home, mountains, sidebar: false } :
+      { worksList: true, sidebar: false }
   }));
 });
 
 hexo.extend.filter.register('before_generate', () => {
-  hexo.extend.generator.register('baidusitemap', ({ posts, data }) => {
+  hexo.extend.generator.register('baidusitemap', ({ posts, pages }) => {
     const origin = new URL(hexo.config.url);
     const urls = [
-      ...personalPages(data).map(({ path }) => ({ path })),
+      ...personalPages(),
+      ...works(pages),
       { path: hexo.config.index_generator.path },
       ...posts.toArray().filter(post => post.baidusitemap !== false),
     ].map(({ path, updated }) => {

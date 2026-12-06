@@ -1,6 +1,4 @@
-publication_ridge:
-  hour: '%s:00–%s:59 UTC · Publications: %s'
-  total: 'Publications in this layer: %s'
+
 name: English
 loading: Loading...
 skip_to_content: Scroll to content
@@ -25,6 +23,9 @@ ridge:
   total: 'Commits in this layer: %s'
   weeks: 'Week starts: %s – %s (every %s weeks)'
 works:
+  search: Search works
+  no_matches: No matching works
+  newest: Latest projects
   empty: No projects yet.
 
 favicon:
@@ -43,7 +44,6 @@ menu:
   census: Blog Visits Statistics
   aboutsite: About This Site
   updata: Update Log
-  statistics: Statistics
   admiration: Appreciation
   friends: Friends
   privacy: Privacy Policy

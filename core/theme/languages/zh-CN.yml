@@ -1,8 +1,6 @@
 ---
 name: 简体中文
-publication_ridge:
-  hour: '%s:00–%s:59 UTC · %s 次发布'
-  total: '这一层共 %s 次发布'
+
 loading: 加载中...
 skip_to_content: 向下滚动到正文
 wheel:
@@ -26,6 +24,9 @@ ridge:
   total: '这一层共 %s 次提交'
   weeks: '周起始日：%s 至 %s（每 %s 周取一周）'
 works:
+  search: 搜索作品
+  no_matches: 没有匹配的作品
+  newest: 最新作品
   empty: 暂无作品。
 favicon:
   show: （●´3｀●）やれやれだぜ
@@ -43,7 +44,6 @@ menu:
   census: 博客访问统计
   aboutsite: 站点信息
   updata: 更新日志
-  statistics: 站点统计
   admiration: 赞赏博主
   friends: 友链
   privacy: 隐私政策

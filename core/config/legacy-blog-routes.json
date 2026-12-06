@@ -1,4 +1,6 @@
 {
+  "/statistics/": "/blog/site-statistics/",
+  "/stats/": "/blog/site-statistics/",
   "/acg/guide/lucario-guide/": "/blog/lucario-guide/",
   "/acg/pilgrimage/sg-visit/": "/blog/sg-visit/",
   "/acg/pilgrimage/wuwa-2nd/": "/blog/wuwa-2nd/",

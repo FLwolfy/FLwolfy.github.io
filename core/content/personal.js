@@ -2,16 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('js-yaml');
 
-const variants = {
-  hero: ['full-bleed', 'framed'],
-  split: ['media-left', 'media-right'],
-  gallery: ['diptych', 'grid'],
-  compare: ['side-by-side'],
-  video: [],
-  text: [],
-  links: [],
-};
-const accents = ['plum', 'rose', 'aqua'];
+const { readMarkdown } = require('./posts');
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 
 function readYaml(root, file) {
@@ -22,14 +13,6 @@ function readYaml(root, file) {
 function validator(root, file) {
   const fail = (field, message) => { throw new Error(`${file}: ${field} ${message}`); };
   const text = (value, field) => { if (!nonempty(value)) fail(field, 'must be non-empty text'); };
-  const list = (value, field, check, min = 0) => {
-    if (!Array.isArray(value) || value.length < min) fail(field, min ? `must contain at least ${min} entries` : 'must be a list');
-    value.forEach((item, i) => check(item, `${field}[${i}]`));
-  };
-  const link = (item, field) => {
-    text(item?.label, field + '.label');
-    if (!/^(?:https?:\/\/[^\s]+|mailto:[^\s]+|\/(?!\/)[^\s\\]*)$/.test(item?.href ?? '')) fail(field + '.href', 'must be an HTTP, mailto or root-relative URL');
-  };
   const local = (src, field, pattern) => {
     if (typeof src !== 'string' || !pattern.test(src)) fail(field, 'must name a supported local file');
     const full = path.join(root, path.dirname(file), src);
@@ -38,96 +21,37 @@ function validator(root, file) {
   };
   const asset = (src, field, extensions) => local(src, field,
     new RegExp(`^assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\\.(?:${extensions})$`, 'i'));
-  const image = (item, field) => {
-    asset(item?.src, field + '.src', 'avif|webp|png|jpe?g|gif');
-    text(item?.alt, field + '.alt');
-    if (item.caption != null) text(item.caption, field + '.caption');
-  };
-  return { fail, text, list, link, local, asset, image };
-}
-
-function readWork(root, slug) {
-  const file = `works/${slug}/work.yml`;
-  const { fail, text, list, link, local, asset, image } = validator(root, file);
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) fail('folder', 'must be a lowercase URL slug');
-  const work = readYaml(root, file);
-  for (const field of ['title', 'summary', 'role', 'motif']) text(work?.[field], field);
-  if (work.date != null) {
-    const date = new Date(work.date);
-    if (!(work.date instanceof Date) &&
-        (typeof work.date !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2}))?$/.test(work.date)) ||
-        !Number.isFinite(date.getTime())) fail('date', 'must be a publication date or ISO timestamp with timezone');
-    work.date = date.toISOString();
-  }
-  if (!['editorial', 'exhibit'].includes(work.layout)) fail('layout', 'must be editorial or exhibit');
-  if (!accents.includes(work.accent)) fail('accent', 'must be plum, rose or aqua');
-  if (work.cover != null) image(work.cover, 'cover');
-  list(work.tags, 'tags', text, 1);
-  if (new Set(work.tags).size !== work.tags.length) fail('tags', 'must not repeat');
-  list(work.blocks, 'blocks', (block, field) => {
-    if (!Object.hasOwn(variants, block?.type)) fail(field + '.type', 'is unsupported');
-    if (block.variant != null && !variants[block.type].includes(block.variant)) fail(field + '.variant', 'is unsupported for this block');
-    if (block.title != null) text(block.title, field + '.title');
-    switch (block.type) {
-      case 'hero':
-        if (block.src != null) image(block, field);
-        else text(block.caption, field + '.caption');
-        break;
-      case 'split':
-        text(block.title, field + '.title');
-        text(block.text, field + '.text');
-        image(block.media, field + '.media');
-        break;
-      case 'gallery':
-      case 'compare':
-        list(block.items, field + '.items', image, block.type === 'compare' ? 2 : 1);
-        if (block.type === 'compare' && block.items.length !== 2) fail(field + '.items', 'must contain exactly two images');
-        break;
-      case 'video':
-        text(block.title, field + '.title');
-        asset(block.src, field + '.src', 'mp4|webm');
-        if (block.poster != null) asset(block.poster, field + '.poster', 'avif|webp|png|jpe?g');
-        if (block.captions != null) asset(block.captions, field + '.captions', 'vtt');
-        break;
-      case 'text':
-        if (block.markdown != null) {
-          if (block.text != null) fail(field, 'must use text or markdown, not both');
-          const note = local(block.markdown, field + '.markdown', /^[a-zA-Z0-9_-]+\.md$/);
-          block.note = fs.readFileSync(note, 'utf8');
-          if (/^ {0,3}<[a-z!/]/im.test(block.note)) fail(field + '.markdown', 'must not contain raw HTML blocks');
-        } else text(block.text, field + '.text');
-        break;
-      case 'links':
-        list(block.items, field + '.items', link, 1);
-        break;
-    }
-  }, 1);
-  return { ...work, slug };
+  return { fail, text, asset };
 }
 
 function readWorks(root) {
-  return fs.readdirSync(path.join(root, 'works'), { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name))
-    .sort((left, right) => (right.date || '').localeCompare(left.date || ''));
-}
-
-function readWorksFilm(root) {
-  const file = 'works/film.yml';
-  if (!fs.existsSync(path.join(root, file))) return null;
-  const film = readYaml(root, file);
-  const { fail, text, list } = validator(root, file);
-  text(film?.title, 'title');
-  text(film?.label, 'label');
-  text(film?.sampleLabel, 'sampleLabel');
-  list(film?.samples, 'samples', (sample, field) => {
-    text(sample?.title, field + '.title');
-    if (!/^images\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_-]+\.(?:avif|webp|png|jpe?g)$/i.test(sample?.cover ?? '') ||
-        sample.cover.split('/').some(part => part === '.' || part === '..') ||
-        !fs.statSync(path.join(root, 'core/site/static', sample.cover), { throwIfNoEntry: false })?.isFile()) {
-      fail(field + '.cover', 'must name an existing published image under core/site/static/images');
+  const period = /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/;
+  return readMarkdown(root, 'works').map(work => {
+    const meta = work.frontMatter;
+    const { start, end, duration, cover } = meta;
+    const file = `works/${work.slug}/index.md`;
+    const { fail, text, asset } = validator(root, file);
+    let sortEnd = '', sortStart = '';
+    if (start === undefined && end === undefined) {
+      text(duration, 'duration');
+    } else {
+      if (duration !== undefined) fail('duration', 'cannot be combined with start or end');
+      if (typeof start !== 'string' || !period.test(start)) fail('start', 'must be YYYY-MM or YYYY');
+      if (end !== 'present' && (typeof end !== 'string' || !period.test(end) || end.length !== start.length || end < start)) {
+        fail('end', 'must be present or use the same precision as start and be no earlier');
+      }
+      const sortPeriod = value => value.length === 4 ? value + '-00' : value;
+      sortEnd = end === 'present' ? '9999-99' : sortPeriod(end);
+      sortStart = sortPeriod(start);
+      const date = end === 'present' ? start : end;
+      meta.date = (date.length === 4 ? date + '-01' : date) + '-01';
+      meta.duration = start === end && start.length === 4 ? start :
+        `${start.replace('-', '.')} – ${end === 'present' ? '至今' : end.replace('-', '.')}`;
     }
-  });
-  return film;
+    asset(cover, 'cover', 'avif|webp|png|jpe?g|gif|svg');
+    Object.assign(meta, { layout: 'work', sidebar: false, footer: false, workSortDate: sortEnd ? sortEnd + ':' + sortStart : '0000' });
+    return work;
+  }).filter(work => !work.draft);
 }
 
 function readHome(root) {
@@ -186,4 +110,4 @@ function readRidge(root) {
   return ridge;
 }
 
-module.exports = { readYaml, readWorks, readWorksFilm, readHome, readRidge };
+module.exports = { readYaml, readWorks, readHome, readRidge };

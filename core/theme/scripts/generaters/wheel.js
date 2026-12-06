@@ -22,18 +22,18 @@ function metadata(post) {
         description: (stripHTML(String(post.description || '')).trim() ||
             stripHTML(String(post.excerpt || '')).trim()).slice(0, 420),
         author: post.author || hexo.config.author,
-        groups: post.categories.toArray().map(item => item.name),
-        tags: post.tags.toArray().map(item => item.name),
-        date: post.date.toISOString(),
-        dateLabel: helpers.get('date').call(context, post.date),
-        minutes: Math.max(1, Math.round((post.length || 0) / (awl * wpm))),
+        groups: post.duration ? post.categories : post.categories.toArray().map(item => item.name),
+        tags: post.duration ? post.tags : post.tags.toArray().map(item => item.name),
+        date: post.workSortDate || post.date.toISOString(),
+        dateLabel: post.duration || helpers.get('date').call(context, post.date),
+        minutes: Math.max(1, Math.round((post.length || post._content?.length || 0) / (awl * wpm))),
         symbols: helpers.get('symbolsCount')(post)
     };
 }
 
 hexo.extend.helper.register('_wheel_seed', posts => {
     const middle = Math.floor(posts.length / 2);
-    return JSON.stringify(posts.slice(Math.max(0, middle - 16), middle + 17).map(metadata)).replace(/</g, '\\u003c');
+    return JSON.stringify((posts[0]?.duration ? posts : posts.slice(Math.max(0, middle - 16), middle + 17)).map(metadata)).replace(/</g, '\\u003c');
 });
 
 function previewBlocks(content) {
@@ -55,14 +55,16 @@ function previewBlocks(content) {
     return blocks.length ? blocks : ['<p>' + escapeHTML(stripHTML(content).slice(0, remaining)) + '</p>'];
 }
 
-hexo.extend.generator.register('wheel', ({ posts }) => {
+hexo.extend.generator.register('wheel', ({ posts, pages }) => {
     if (!hexo.theme.config.widgets?.osuWheel) return [];
     const routes = [];
-    const index = posts.sort('-date').map(post => {
+    const entryFor = post => {
         const entry = metadata(post);
         routes.push({ path: 'wheel/previews/' + entry.preview.split('/').pop(), data: JSON.stringify(previewBlocks(String(post.content || ''))) });
         return entry;
-    });
+    };
+    const index = posts.sort('-date').map(entryFor);
+    routes.push({ path: 'wheel/works.json', data: JSON.stringify(hexo.extend.helper.get('_works')(pages).map(entryFor)) });
     routes.push({ path: 'wheel/index.json', data: JSON.stringify(index) });
     return routes;
 });

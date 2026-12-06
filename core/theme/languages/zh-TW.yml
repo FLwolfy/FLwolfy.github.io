@@ -1,8 +1,9 @@
 ---
 name: 繁體中文
-publication_ridge:
-  hour: '%s:00–%s:59 UTC · %s 次發布'
-  total: '這一層共 %s 次發布'
+works:
+  search: 搜尋作品
+  no_matches: 沒有符合的作品
+  newest: 最新作品
 ridge:
   hour: '%s:00–%s:59 UTC · %s 次提交'
   total: '這一層共 %s 次提交'
@@ -21,7 +22,6 @@ menu:
   census: 博客訪問統計
   aboutsite: 關於本站
   updata: 更新日誌
-  statistics: 統計
   admiration: 讚賞博主
   friends: 友鏈
   privacy: 隱私政策

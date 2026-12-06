@@ -10,12 +10,12 @@ mixin metrics(post)
         = readingMinutes(post) + ' ' + __('symbols_count_time.time_minutes')
     span
         i.ic.i-calendar(aria-hidden="true")
-        = date(post.date)
+        = post.duration || date(post.date)
 
 mixin summary(post)
-    - var categories = post.categories.toArray()
+    - var categories = filmMode ? post.categories : post.categories.toArray().map(item => item.name)
     - var byline = post.author || config.author
-    - var category = categories.map(item => item.name).join(', ')
+    - var category = categories.join(', ')
     - var description = _striptags(String(post.description || '')).trim() || _striptags(String(post.excerpt || '')).trim()
     .wheel-info
         h1
@@ -37,11 +37,11 @@ mixin dropdown(id, name, options, multiple)
                     input(type=multiple ? 'checkbox' : 'radio' name=id value=option[0] checked=!multiple && index === 0)
                     span= option[1]
 
-- var readingMinutes = post => Math.max(1, Math.round((post.length || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
-- var allTags = [...new Set(posts.flatMap(post => post.tags.toArray().map(item => item.name)))].sort()
-- var allCategories = [...new Set(posts.flatMap(post => post.categories.toArray().map(item => item.name)))].sort()
+- var readingMinutes = post => Math.max(1, Math.round((post.length || (filmMode && post._content.length) || 0) / (config.symbols_count_time.awl * config.symbols_count_time.wpm)))
+- var allTags = [...new Set(posts.flatMap(post => filmMode ? post.tags : post.tags.toArray().map(item => item.name)))].sort()
+- var allCategories = [...new Set(posts.flatMap(post => filmMode ? post.categories : post.categories.toArray().map(item => item.name)))].sort()
 - var searchIndex = theme.pagefind && theme.pagefind.enable ? url_for('/pagefind/pagefind.js') : undefined
-.osu-container(data-wheel-index=url_for('/wheel/index.json?v=' + _wheel_version()) data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
+.osu-container(class=filmMode ? 'wheel-film-mode' : null data-initial=filmMode ? url_for(initialPost.path) : null data-wheel-index=url_for((filmMode ? '/wheel/works.json' : '/wheel/index.json') + '?v=' + _wheel_version()) data-untitled=__('post.untitled') data-minutes=__('symbols_count_time.time_minutes'))
     .wheel-preview-column
         .wheel-post-summary
             +summary(initialPost)
@@ -50,16 +50,16 @@ mixin dropdown(id, name, options, multiple)
                 .track-info-description.track-md.md(inert)
             .wheel-preview-loader
                 +loadingBraid('preview-braid-fade', __('loading'), 'compact')
-    form.wheel-controls(role="search" aria-label=__('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
+    form.wheel-controls(role="search" aria-label=filmMode ? __('works.search') : __('wheel.search') data-all=__('wheel.all') data-selected=__('wheel.selected', '%s') data-matches=__('wheel.matches', '%s') data-pagefind=searchIndex)
         .wheel-panel-backdrop(aria-hidden="true")
         .wheel-search-row
             label.wheel-search
-                input#wheel-search(type="search" placeholder=__('wheel.placeholder') aria-label=__('wheel.search'))
+                input#wheel-search(type="search" placeholder=__('wheel.placeholder') aria-label=filmMode ? __('works.search') : __('wheel.search'))
                 output#wheel-matches(aria-live="polite")= __('wheel.matches', posts.length)
-            button.wheel-search-button(type="submit" aria-label=__('wheel.search'))
+            button.wheel-search-button(type="submit" aria-label=filmMode ? __('works.search') : __('wheel.search'))
                 i.ic.i-search(aria-hidden="true")
         .wheel-dropdown-row
-            +dropdown('sort', __('wheel.sort'), [['date', __('wheel.newest')], ['title', __('wheel.title')], ['time', __('wheel.reading_time')]], false)
+            +dropdown('sort', __('wheel.sort'), [['date', filmMode ? __('works.newest') : __('wheel.newest')], ['title', __('wheel.title')], ['time', __('wheel.reading_time')]], false)
             +dropdown('group', __('wheel.category'), allCategories.map(category => [category, category]), true)
             +dropdown('collection', __('wheel.tag'), allTags.map(tag => [tag, tag]), true)
         .osu-timeline(hidden)
@@ -70,7 +70,7 @@ mixin dropdown(id, name, options, multiple)
         .wheel-search-status(data-wheel-status="searching" aria-hidden="true")
             +loadingBraid('wheel-search-braid-fade', __('wheel.searching'), 'compact')
         .wheel-search-status(data-wheel-status="empty" aria-hidden="true")
-            +collectionEmpty(__('wheel.empty'), 'status')
+            +collectionEmpty(filmMode ? __('works.no_matches') : __('wheel.empty'), 'status')
     +braidSprite('wheel-cover-braid', 'wheel-cover-fade')
     .osu-wheel(role="listbox" tabindex="0" aria-label=__('wheel.selection'))
         template.wheel-card-template

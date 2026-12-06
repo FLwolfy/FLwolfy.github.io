@@ -32,7 +32,7 @@ test('both lists start with their newest available cover and rotate separately f
   const hero = readFileSync(new URL('../theme/layout/_partials/publication-hero.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/index.js', import.meta.url), 'utf8');
   assert.match(generator, /wheelPosts: posts.sort\('-date'\)/);
-  assert.match(hero, /const works = samples \? page.worksFilm\?\.samples/);
+  assert.match(hero, /const entries = worksList \? works :/);
   assert.match(hero, /publication-covers\(data-covers=JSON.stringify\(covers.slice\(1\)\)/);
   assert.match(hero, /img\.is-current\(src=covers\[0\]/);
   assert.match(layout, /initialPost = wheelPosts\[Math.floor\(wheelPosts.length \/ 2\)\]/);

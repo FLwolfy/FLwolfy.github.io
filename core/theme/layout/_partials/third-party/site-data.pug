@@ -3,6 +3,7 @@
 -   counts[date] = (counts[date] || 0) + 1;
 -   return counts;
 - }, {});
+- const taxonomy = collection => collection.map(({name, length}) => ({name, count: length}));
 script.
   (function() {
     // ======================================================
@@ -40,5 +41,5 @@ script.
         }
       });
     };
-    window.siteData = window.createReactiveObject({ dates: !{JSON.stringify(dates)} });
+    window.siteData = window.createReactiveObject(!{JSON.stringify({dates, categories: taxonomy(site.categories), tags: taxonomy(site.tags)}).replace(/</g, '\\u003c')});
   })();

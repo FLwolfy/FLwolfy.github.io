@@ -297,28 +297,33 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
     const elements = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-    const cards = frames.map(frame => {
+    const textures = new Map();
+    function cardFor(frame) {
         const cover = frame.firstElementChild;
         const img = cover.querySelector('img');
+        const src = img?.src;
+        if (textures.has(src)) return { frame, cover, image: textures.get(src), highlight: 0 };
         const texture = filmTexture(gl);
-        const card = { frame, cover, texture, aspect: 0, highlight: 0 };
+        const image = { texture, aspect: 0 };
+        textures.set(src, image);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([35, 29, 41, 255]));
         if (img) {
             const upload = () => {
                 if (!img.naturalWidth || gl.isContextLost()) return;
                 gl.bindTexture(gl.TEXTURE_2D, texture);
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-                card.aspect = img.naturalWidth / img.naturalHeight;
+                image.aspect = img.naturalWidth / img.naturalHeight;
                 invalidate();
             };
             if (img.complete) upload();
             else img.addEventListener('load', upload, { once: true });
         }
-        return card;
-    });
+        return { frame, cover, image, highlight: 0 };
+    }
+    let cards = frames.map(cardFor);
     let visible = new Set();
     let lastTime;
-    return function render(position, width, height, selected, now, keyboardFocus) {
+    function render(position, width, height, selected, now, keyboardFocus) {
         if (gl.isContextLost()) return;
         const ratio = filmPixelRatio(width, height, devicePixelRatio, bufferLimits);
         const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
@@ -342,7 +347,7 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         lastTime = now;
         for (const { index, left, from, to } of filmWindow(position, cards.length)) {
             const card = cards[index];
-            const { frame, cover, texture, aspect } = card;
+            const { frame, cover, image: { texture, aspect } } = card;
             shown.add(cover);
             for (let j = 0; j <= slices; j++) {
                 const s = mix(from, to, j / slices);
@@ -374,5 +379,7 @@ export function createFilmScene(canvas, gl, frames, invalidate) {
         }
         for (const card of cards) if (!shown.has(card.cover)) card.highlight = 0;
         visible = shown;
-    };
+    }
+    render.setFrames = next => { cards = next.map(cardFor); };
+    return render;
 }

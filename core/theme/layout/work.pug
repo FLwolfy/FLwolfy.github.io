@@ -1,65 +1,15 @@
-extends index.pug
+extends _partials/layout.pug
 
-mixin workFigure(image)
-    figure
-        img(src=image.src alt=image.alt loading="lazy" decoding="async")
-        if image.caption
-            figcaption= image.caption
-
-block indexContent
-    - const work = page.work
-    article.post.block(data-pagefind-body)
-      .md
-        p
-            a(href=url_for('/works/'))= __('menu.works')
-        p= work.role
-        p= work.summary
-        p= work.tags.join(' · ')
-        each block in work.blocks
-            section
-                case block.type
-                    when 'hero'
-                        if block.title
-                            h2= block.title
-                        if block.src
-                            +workFigure(block)
-                        else
-                            figure
-                                p= work.motif
-                                figcaption= block.caption
-                    when 'split'
-                        div
-                            h2= block.title
-                            p= block.text
-                        +workFigure(block.media)
-                    when 'gallery'
-                    when 'compare'
-                        if block.title
-                            h2= block.title
-                        each image in block.items
-                            +workFigure(image)
-                    when 'video'
-                        h2= block.title
-                        video(controls preload="metadata" poster=block.poster aria-label=block.title)
-                            source(src=block.src)
-                            if block.captions
-                                track(kind="captions" src=block.captions srclang="en" label="English")
-                    when 'text'
-                        if block.title
-                            h2= block.title
-                        if block.html != null
-                            div!= block.html
-                        else
-                            p= block.text
-                    when 'links'
-                        if block.title
-                            h2= block.title
-                        ul
-                            each item in block.items
-                                li
-                                    a(href=item.href)= item.label
+block title
+    = page.title
 
 block pageStyles
     != _css('post.css')
 
-block indexPagination
+block header
+    h1.title(itemprop="name headline")= page.title
+    p.meta= page.duration
+
+block content
+    .article.wrap
+        != partial('_partials/post/post.pug', { post: page })

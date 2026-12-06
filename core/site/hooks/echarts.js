@@ -10,21 +10,17 @@ hexo.extend.tag.register('echarts', function (args, content) {
   // -------------------------------
   // 全局只加载一次 ECharts
   // -------------------------------
-  function loadECharts(callback) {
-    if (window._echarts_loaded) {
-      callback();
-      return;
-    }
+  const library = window.echartsReady ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js";
-    script.onload = function() {
-      window._echarts_loaded = true;
-      callback();
-    };
+    script.onload = resolve;
+    script.onerror = reject;
     document.head.appendChild(script);
-  }
+  });
+  const documentReady = document.readyState !== 'loading' ? Promise.resolve() :
+    new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
 
-  loadECharts(function() {
+  Promise.all([library, documentReady]).then(() => {
     // -------------------------------
     // 获取 CSS 变量
     // -------------------------------
@@ -42,12 +38,15 @@ hexo.extend.tag.register('echarts', function (args, content) {
     // 初始化图表
     // -------------------------------
     const chartEl = document.getElementById('chart-${id}');
-    const chart = echarts.init(chartEl, null, { renderer: 'svg', devicePixelRatio: window.devicePixelRatio });
+    let chart;
 
     // -------------------------------
     // 渲染图表
     // -------------------------------
     function renderChart() {
+      if (!chartEl.clientWidth || !chartEl.clientHeight) return;
+      chart ??= echarts.init(chartEl, null, { renderer: 'svg' });
+      chart.resize();
       let option;
       try {
         option = eval('(' + \`${optionString}\` + ')');
@@ -82,11 +81,9 @@ hexo.extend.tag.register('echarts', function (args, content) {
     // -------------------------------
     // 窗口 resize
     // -------------------------------
-    window.addEventListener('resize', () => {
-      chart.resize();
-      renderChart();
-    });
-  });
+    new ResizeObserver(renderChart).observe(chartEl);
+    renderChart();
+  }).catch(error => console.error('ECharts initialization failed:', error));
 })();
 </script>
   `;

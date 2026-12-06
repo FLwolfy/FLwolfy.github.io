@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('js-yaml');
-const { readYaml, readWorks, readWorksFilm, readHome, readRidge } = require('./personal');
+const { readYaml, readWorks, readHome, readRidge } = require('./personal');
 const { readPosts, stagePost } = require('./posts');
 
 function stage(root) {
@@ -11,7 +11,6 @@ function stage(root) {
   const config = readYaml(root, 'core/config/site.yml');
   const posts = readPosts(root);
   const works = readWorks(root);
-  const worksFilm = readWorksFilm(root);
   const home = readHome(root);
   const ridge = home.mountains ? readRidge(root) : null;
   config.theme_config = readYaml(root, 'core/config/theme.yml');
@@ -20,21 +19,13 @@ function stage(root) {
   fs.rmSync(stageSource, { recursive: true, force: true });
   fs.cpSync(path.join(root, 'core/site/static'), stageSource, { recursive: true, preserveTimestamps: true });
   for (const post of posts) stagePost(post, stageSource, config);
-  fs.writeFileSync(path.join(stageSource, '_data/works.json'), JSON.stringify(works));
-  fs.writeFileSync(path.join(stageSource, '_data/worksFilm.json'), JSON.stringify(worksFilm));
+  for (const work of works) stagePost(work, stageSource, config, 'works');
   fs.writeFileSync(path.join(stageSource, '_data/home.json'), JSON.stringify({ ...home, ridge }));
   if (home.sky) {
     const image = path.join('home', home.sky.image);
     const destination = path.join(stageSource, image);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, image), destination);
-  }
-  for (const { slug } of works) {
-    const folder = `works/${slug}`;
-    const assets = path.join(root, folder, 'assets');
-    if (fs.existsSync(assets)) {
-      fs.cpSync(assets, path.join(stageSource, folder, 'assets'), { recursive: true, preserveTimestamps: true });
-    }
   }
   fs.rmSync(source, { recursive: true, force: true });
   fs.renameSync(stageSource, source);

@@ -13,6 +13,6 @@ hexo.extend.filter.register('after_post_render', data => {
   if (!data.contentAssetSlug) return data;
   data.content = data.content.replace(/<[a-z][^<>]*>/gi, tag =>
     tag.replace(/(\s(?:src|href)=)(["'])(assets\/[^"']+)\2/gi, (_, attr, quote, url) =>
-      attr + quote + publishedAssetPath(data.contentAssetSlug, url, hexo.config.root) + quote));
+      attr + quote + publishedAssetPath(data.contentAssetSlug, url, hexo.config.root, data.contentAssetSection) + quote));
   return data;
 }, 1);

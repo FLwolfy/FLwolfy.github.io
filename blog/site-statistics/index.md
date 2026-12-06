@@ -1,10 +1,15 @@
 ---
-title: 本站统计信息
-date: 2025-10-09 16:42:36
-
-footer: false
+title: 站点统计
+description: 用发布日历、分类饼图和标签玫瑰图查看本站博客的更新与主题分布。
+categories:
+  - 公告
+tags:
+  - 公告
+cover: assets/cover.svg
+date: 2025-04-13
 toc: false
 ---
+
 
 ## 文章发布日历
 
@@ -37,7 +42,7 @@ toc: false
     left: 'center',
     bottom: 60,
     textStyle: {
-        color: cssVars['--text-color'], 
+        color: cssVars['--text-color'],
         fontSize: 12,
         fontWeight: 'bold',
     },
@@ -58,10 +63,10 @@ toc: false
       const container = document.getElementById('chart-postCalendar');
       const width = container.clientWidth;
       const height = container.clientHeight;
-      return [width / 53, height / 20];
+      return [(width - 60) / 54, height / 20];
     })(),
     range: (new Date()).getFullYear().toString(),
-    itemStyle: { 
+    itemStyle: {
       borderWidth: 1,
       borderColor: cssVars['--grey-4'],
       color: cssVars['--grey-2'],
@@ -98,7 +103,112 @@ toc: false
 
 ## 分类标签统计
 
-- 这里展示的是我的网站文章分类和标签的可视化，是本站的**柄图小角落🎨**～
+- 这里展示的是我的网站文章分类和标签的可视化，是本站的**图表小角落🎨**～
   上方的分类统计采用饼图形式，清晰显示了每类文章的数量分布，让你一眼就能看到哪些主题更丰富；下方的标签统计则用环形玫瑰图，根据标签出现的频率拉伸扇区高度，让热门标签一目了然。
 
 ---
+
+{% echarts categoryPie %}
+{
+  title: {
+    text: '文章分类统计',
+    left: 'center',
+    textStyle: {
+      color: cssVars['--grey-6'],
+      fontSize: 20,
+      fontWeight: 'bold'
+    }
+  },
+  legend: {
+    type: 'scroll',
+    orient: 'horizontal',
+    bottom: 28,
+    left: 'center',
+    textStyle: {
+        color: cssVars['--text-color'],
+        fontSize: 12
+    }
+  },
+  tooltip: { trigger: 'item' },
+  series: [{
+    type: 'pie',
+    center: ['50%', '44%'],
+    radius: '45%',
+    data: window.siteData.categories.map(c => ({ name: c.name, value: c.count })),
+    label: {
+      color: cssVars['--text-color'],
+      fontSize: 14,
+      fontWeight: 'bold'
+    }
+  }],
+  media: [
+    {
+      query: { maxWidth: 768 },
+      option: {
+        legend: {
+          bottom: 0,
+          textStyle: { fontSize: 10 }
+        },
+        series: [{
+          center: ['50%', '40%'],
+          radius: '38%',
+          label: { fontSize: 11 }
+        }]
+      }
+    }
+  ]
+}
+{% endecharts %}
+
+{% echarts tagsRose %}
+{
+  title: {
+    text: '文章标签统计',
+    left: 'center',
+    textStyle: {
+      color: cssVars['--grey-6'],
+      fontSize: 20,
+      fontWeight: 'bold'
+    }
+  },
+  legend: {
+    type: 'scroll',
+    orient: 'horizontal',
+    bottom: 0,
+    left: 'center',
+    textStyle: {
+        color: cssVars['--text-color'],
+        fontSize: 12
+    }
+  },
+  tooltip: { trigger: 'item' },
+  series: [{
+    type: 'pie',
+    center: ['50%', '44%'],
+    radius: ['16%', '58%'],
+    roseType: 'area',
+    data: window.siteData.tags.map(t => ({ name: t.name, value: t.count })),
+    label: {
+      color: cssVars['--text-color'],
+      fontSize: 14,
+      fontWeight: 'bold'
+    }
+  }],
+  media: [
+    {
+      query: { maxWidth: 768 },
+      option: {
+        legend: {
+          bottom: 0,
+          textStyle: { fontSize: 10 }
+        },
+        series: [{
+          center: ['50%', '40%'],
+          radius: ['14%', '50%'],
+          label: { fontSize: 11 }
+        }]
+      }
+    }
+  ]
+}
+{% endecharts %}

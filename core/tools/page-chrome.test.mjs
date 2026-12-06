@@ -23,20 +23,20 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(landing, /--hero-sky-light-opacity: \$\{sky\.lightOpacity == null \? 1 : sky\.lightOpacity\}/);
   assert.match(ridge, /path\.mountain-ridge-hit\(d=mountain\.edge vector-effect="non-scaling-stroke"\)/);
   assert.match(ridge, /\.ridge-tooltip-heading\n\s+strong\.ridge-tooltip-hour\n\s+if icon\n\s+i\.ic\(class='i-' \+ icon aria-hidden="true"\)/);
-  assert.match(landing, /\+activityRidge\(page\.mountains, 'github', 'ridge'\)/);
+  assert.match(landing, /\+activityRidge\(page\.mountains, 'github'\)/);
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{[^}]*overscroll-behavior: none;/);
-  assert.match(css, /\.landing-only \.hero-landscape,\s*\.publication-hero \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
+  assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
   assert.match(css, /\.landing-only \.hero-ink \{[^}]*width: 100%;[^}]*height: 100%;[^}]*pointer-events: none;/);
   assert.match(css, /\.landing-only\[data-theme="dark"\] \.hero-ink \{\s*filter: brightness\(var\(--landing-ink-brightness\)\);/);
   assert.match(css, /\.landing-only #imgs \{[^}]*background: linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);/);
   assert.match(css, /\.landing-only \.hero-sky \{[^}]*height: var\(--hero-sky-height\);[^}]*background: center top\s*\/\s*cover no-repeat var\(--hero-sky-image\);[^}]*mask-image: linear-gradient\(var\(--grey-9\) var\(--hero-sky-fade-start\), transparent\);/);
   assert.match(css, /\.landing-only:not\(\[data-theme="dark"\]\) \.hero-sky \{\s*opacity: var\(--hero-sky-light-opacity, 1\);/);
   assert.match(css, /\.landing-only:has\(\.hero-sky\) #nav:not\(\.show\) \{\s*background: color-mix\(in srgb, var\(--landscape-sky\) 75%, transparent\);\s*backdrop-filter: blur\(20px\);/);
-  assert.match(css, /\.landing-only \.hero-landscape \.mountain-layer:nth-child\(2\) \.mountain-body,[^{]*\{[^}]*filter: blur\(12px\);/);
+  assert.match(css, /\.landing-only \.hero-landscape \.mountain-layer:nth-child\(2\) \.mountain-body\s*\{[^}]*filter: blur\(12px\);/);
   const mountainFills = [
     'var(--grey-7)',
     'color-mix(in srgb, var(--landscape-ink), var(--landscape-mist) 25%)',
@@ -46,8 +46,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   ];
   for (const [index, opacity] of [0.12, 0.26, 0.38, 0.5, 0.66].entries()) {
     const layer = ` .hero-landscape .mountain-layer:nth-child(${index + 1}) .mountain-body {\n`;
-    assert.ok(css.split(`.publication-hero${layer}`)[1]?.split('}')[0].includes(`opacity: ${opacity};`));
-    assert.ok(css.includes(`.publication-hero:not([data-theme="dark"])${layer}  fill: ${mountainFills[index]};`));
+    assert.ok(css.split(`.landing-only${layer}`)[1]?.split('}')[0].includes(`opacity: ${opacity};`));
+    assert.ok(css.includes(`.landing-only:not([data-theme="dark"])${layer}  fill: ${mountainFills[index]};`));
   }
   const typing = readFileSync(new URL('../theme/layout/_partials/third-party/binft.pug', import.meta.url), 'utf8');
   assert.doesNotMatch(typing, /onNearEnd:/);
@@ -67,7 +67,7 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const phaseDelays = [...css.matchAll(/\.mountain-layer:nth-child\(\d\) \{\s*animation-delay: ([\d.]+s);/g)];
   assert.equal(new Set(phaseDelays.map(([, delay]) => delay)).size, 5);
   assert.match(css, /\.mountain-ridge-hit \{[^}]*stroke-width: 20px;\s*pointer-events: none;/);
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only:not\(\.home-intro\) \.mountain-ridge-hit,[^{]*\.publication-hero \.hero-landscape\[data-ridges-ready\] \.mountain-ridge-hit \{\s*pointer-events: stroke;/);
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\s*\.landing-only:not\(\.home-intro\) \.mountain-ridge-hit,[^{]*\.landing-only \.hero-landscape\[data-ridges-ready\] \.mountain-ridge-hit \{\s*pointer-events: stroke;/);
   assert.match(css, /\.mountain-layer\[data-ridge-active\] > \.mountain-ridge \{\s*opacity: 1;/);
   assert.match(css, /\.ridge-tooltip\[data-visible\] \{\s*opacity: 1;/);
   assert.match(css, /\.ridge-tooltip-heading \{\s*display: flex;\s*align-items: baseline;\s*justify-content: space-between;\s*gap: 8px;/);
@@ -325,7 +325,7 @@ test('the shared header links to the configured GitHub profile and can trigger a
   assert.doesNotMatch(header, /pagefind/);
   assert.match(header, /if browseLabel\n\s*li\.item\.browse\n\s*button#browse-toggle\(type="button" aria-label=browseLabel aria-controls="browse-panel" aria-expanded="false" aria-haspopup="dialog" hidden\)\n\s*i\.ic\.i-search\(aria-hidden="true"\)\n\s*li\(class="item theme"\)/);
   const layout = theme('layout/_partials/layout.pug');
-  assert.match(layout, /if hasHeroWheel \|\| hasFilmPanel\n\s*#browse-overlay\.browse-overlay\n\s*#browse-panel\.browse-panel\(role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert\)\n\s*if hasFilmPanel/);
+  assert.match(layout, /if hasHeroWheel \|\| hasFilmPanel\n\s*#browse-overlay\.browse-overlay\n\s*#browse-panel\.browse-panel\([^\n]*role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert\)\n\s*if hasFilmPanel/);
   assert.match(layout, /else if blogList\n\s*h1\.blog-title\(itemprop="name headline"\) Blog/);
   const panel = theme('source/js/browse-panel.js');
   assert.match(panel, /panel\.focus\(\{ preventScroll: true \}\)[\s\S]*trigger\.focus\(\{ preventScroll: true \}\)/);
@@ -361,13 +361,10 @@ test('the blog hero keeps the cover layers and the browse panel owns the only po
   assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasListHero\n\s+include publication-hero.pug/);
   assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?div\(id="waves"\)/);
   assert.match(layout, /#browse-panel\.browse-panel[\s\S]*?!= partial\('_partials\/third-party\/track\.pug'/);
-  assert.equal((layout.match(/img\.wheel-hero-cover/g) || []).length, 2);
+  assert.equal((layout.match(/img\.wheel-hero-cover/g) || []).length, 4);
   assert.match(layout, /blogList \|\| is_post\(\).*site.posts.sort\('-date'\)/);
-  assert.match(layout, /if hasListHero\n\s+include publication-ridge.pug/);
-  const publication = theme('layout/_partials/publication-ridge.pug');
-  assert.match(publication, /const section = worksList \? 'works' : 'blog'/);
-  assert.match(publication, /const menuItem = theme.menu\?\.\[section\]/);
-  assert.match(publication, /\+activityRidge\(mountains, icon, 'publication_ridge', sampleLabel\)/);
+  assert.doesNotMatch(layout, /publication-ridge|landing-ridge\.js/);
+  assert.match(theme('layout/landing.pug'), /landing-ridge\.js/);
   assert.match(theme('layout/_mixin/collection-empty.pug'), /= message\n\s*br\n\s*span\(aria-hidden="true"\) ☹︎/);
   assert.doesNotMatch(layout + index, /heroCovers|imageAnimation/);
   assert.doesNotMatch(theme('layout/_partials/header.pug'), /item\.wheel/);
@@ -387,17 +384,17 @@ test('wheel summary places the description before stats, and the preview contain
   const [, summary] = track.split(/^mixin /m).slice(1, 3);
   assert.match(summary, /post\.description[^\n]*post\.excerpt/);
   assert.match(summary, /p\.wheel-description= description\s+\.wheel-metrics\s+\+metrics\(post\)\s+p\.wheel-byline/);
-  assert.match(track, /\.track-detail\n\s+template\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)\n    form/);
+  assert.match(track, /\.track-detail\n\s+template\n\s+\.track-info-description\.track-md\.md\(inert\)\n\s+\.wheel-preview-loader\n\s+\+loadingBraid\('preview-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    form/);
   assert.doesNotMatch(track, /track-cover|track-info-title|read_more|readmore/);
 });
 
 test('wheel renders a single anchor-free card template and fetches independent data routes', () => {
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/wheel.js', import.meta.url), 'utf8');
-  assert.match(track, /data-wheel-index=url_for\('\/wheel\/index\.json\?v=' \+ _wheel_version\(\)\)/);
+  assert.match(track, /data-wheel-index=url_for\(\(filmMode \? '\/wheel\/works\.json' : '\/wheel\/index\.json'\) \+ '\?v=' \+ _wheel_version\(\)\)/);
   assert.match(track, /\.wheel-scroll-surface\n\s+\.wheel-index-loader\n\s+\+loadingBraid\('wheel-index-braid-fade', __\('loading'\), 'compact'\)[\s\S]*?\n    \+braidSprite\('wheel-cover-braid', 'wheel-cover-fade'\)\n    \.osu-wheel/);
   assert.match(track, /data-wheel-status="searching" aria-hidden="true"\)\n\s+\+loadingBraid\('wheel-search-braid-fade', __\('wheel.searching'\), 'compact'\)/);
-  assert.match(track, /data-wheel-status="empty" aria-hidden="true"\)\n\s+\+collectionEmpty\(__\('wheel.empty'\), 'status'\)/);
+  assert.match(track, /data-wheel-status="empty" aria-hidden="true"\)\n\s+\+collectionEmpty\(filmMode \? __\('works.no_matches'\) : __\('wheel.empty'\), 'status'\)/);
   assert.doesNotMatch(track, /p\.wheel-empty/);
   assert.match(track, /\+loadingBraid\(null, null, null, 'wheel-cover-braid'\)\.wheel-card-loader\(hidden\)/);
   assert.match(track, /script\.wheel-seed\(type="application\/json"\)!= _wheel_seed\(posts\)/);
@@ -812,7 +809,7 @@ test('the animated loader is opt-in and initial visibility requires transition s
 
 test('the image viewer reuses the loading braid until the image settles', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /if is_post\(\) \|\| page\.work\n\s+template#image-viewer-loading\n\s+\+loadingBraid\('image-viewer-braid-fade', __\('loading'\), 'compact'\)\(hidden\)/);
+  assert.match(layout, /if is_post\(\) \|\| workDetail\n\s+template#image-viewer-loading\n\s+\+loadingBraid\('image-viewer-braid-fade', __\('loading'\), 'compact'\)\(hidden\)/);
   const viewer = readFileSync(new URL('../theme/client/page/imageviewer.ts', import.meta.url), 'utf8');
   assert.match(viewer, /classList\.add\('is-loading'\)\n\s+if \(viewerLoading\) viewerLoading\.hidden = false/);
   assert.match(viewer, /loadingTemplate\.content\.cloneNode\(true\)/);
@@ -870,7 +867,7 @@ test('intro input blocks global listeners and allows only the primary tap to ski
 test('only detail pages opt in to the content panel', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   const outline = readFileSync(new URL('../theme/source/css/_common/outline/outline.styl', import.meta.url), 'utf8');
-  assert.match(layout, /'content-detail': is_post\(\) \|\| Boolean\(page\.work\)/);
+  assert.match(layout, /'content-detail': is_post\(\) \|\| workDetail/);
   assert.doesNotMatch(outline.match(/^#main \{[\s\S]+?^\}/m)[0], /background:|box-shadow:|border:/);
   assert.match(outline, /main\.content-detail #main \{[^}]*background:[^}]*box-shadow:/);
   assert.match(outline, /^main \{[\s\S]*?>\.inner \{[\s\S]*?\+mobile\(\) \{\s*width: 100%;/m);

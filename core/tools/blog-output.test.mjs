@@ -1,7 +1,46 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { linkErrors, redirectPage } from './blog-output.cjs';
+
+test('statistics uses the announcement date and renders all charts once the document and library are ready', async () => {
+  const article = slug => readFileSync(new URL(`../../blog/${slug}/index.md`, import.meta.url), 'utf8');
+  const stats = article('site-statistics');
+  assert.equal(stats.match(/^date: (.+)$/m)[1], article('announce').match(/^date: (.+)$/m)[1]);
+  let tag;
+  runInNewContext(readFileSync(new URL('../site/hooks/echarts.js', import.meta.url), 'utf8'), {
+    hexo: { extend: { tag: { register: (_, render) => { tag = render; } } } },
+  });
+  const scripts = [];
+  const ready = [];
+  const options = [];
+  const charts = [...stats.matchAll(/{% echarts (\w+) %}/g)].map(match => match[1]);
+  const document = {
+    readyState: 'loading',
+    createElement: () => ({}),
+    head: { appendChild: script => scripts.push(script) },
+    addEventListener: (event, callback) => { if (event === 'DOMContentLoaded') ready.push(callback); },
+    documentElement: {},
+    getElementById: id => ({ id, clientWidth: 400, clientHeight: 320 }),
+  };
+  const window = { addEventListener() {} };
+  const context = {
+    window, document, getComputedStyle: () => [], console,
+    ResizeObserver: class { observe() {} },
+    MutationObserver: class { observe() {} },
+    echarts: { init: el => ({ resize() {}, setOption: option => options.push([el.id, option.label]) }) },
+  };
+  for (const id of charts) runInNewContext(tag([id], `{label:"${id}"}`).split('<script>')[1].split('</script>')[0], context);
+  assert.deepEqual(charts, ['postCalendar', 'categoryPie', 'tagsRose']);
+  assert.equal(scripts.length, 1);
+  scripts[0].onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(options, []);
+  ready.forEach(callback => callback());
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(options, charts.map(id => ['chart-' + id, id]));
+});
 
 test('published listing URLs are preserved only as direct blog redirects', () => {
   const routes = JSON.parse(readFileSync(new URL('../config/legacy-blog-routes.json', import.meta.url), 'utf8'));
@@ -9,6 +48,7 @@ test('published listing URLs are preserved only as direct blog redirects', () =>
     for (const prefix of ['/', '/blog/']) assert.equal(routes[prefix + section + '/'], '/blog/');
   }
   assert.equal(routes['/acg/guide/lucario-guide/'], '/blog/lucario-guide/');
+  for (const previous of ['/stats/', '/statistics/']) assert.equal(routes[previous], '/blog/site-statistics/');
   assert.ok(Object.entries(routes).every(([from, to]) => !/^\/(?:blog\/)?(?:archives|categories|tags)\//.test(from) || to === '/blog/'));
 });
 

@@ -2,17 +2,18 @@ extends index.pug
 
 block indexContent
     h2.divider= __('menu.works')
-    if site.data.works.length
+    if works.length
         .segments
-            each work in site.data.works
+            each work in works
                 article.item
                     if work.cover
                         .cover
-                            img(src=url_for('works/' + work.slug + '/' + work.cover.src) alt=work.cover.alt loading="lazy")
+                            img(src=_image_url(work.cover, work.path) alt="" loading="lazy")
                     .info
                         h3
-                            a(href=url_for('works/' + work.slug + '/'))= work.title
-                        p.excerpt= work.summary
+                            a(href=url_for(work.path))= work.title
+                        p= work.duration
+                        p.excerpt= work.description
                         p= work.tags.join(' · ')
     else
         +collectionEmpty(__('works.empty'))

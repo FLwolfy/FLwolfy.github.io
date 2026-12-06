@@ -192,7 +192,7 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 
 }
 
-.landing-only, .publication-hero {
+.landing-only {
   .hero-landscape {
     display: block;
     width: 100%;
@@ -329,7 +329,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .publication-hero .mountain-layer,
   .landing-only:not(.home-intro) .mountain-layer,
   .landing-only.home-intro-arriving .mountain-layer {
     transform-origin: center bottom;
@@ -355,12 +354,6 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 }
 
 .publication-hero {
-  .hero-landscape {
-    position: absolute;
-    inset: 0;
-    height: $dynamic-viewport-height-100;
-  }
-
   #brand, #waves {
     z-index: $zindex-1;
   }

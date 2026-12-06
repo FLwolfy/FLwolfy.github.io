@@ -1,8 +1,0 @@
-include ../_mixin/activity-ridge.pug
-
-- const section = worksList ? 'works' : 'blog'
-- const menuItem = theme.menu?.[section]
-- const icon = typeof menuItem === 'string' ? menuItem.split('||')[1]?.trim() : null
-- const mountains = typeof _publication_mountains === 'function' ? _publication_mountains(section) : []
-- const sampleLabel = worksList && !site.data.works.length && page.worksFilm?.sampleLabel
-+activityRidge(mountains, icon, 'publication_ridge', sampleLabel)

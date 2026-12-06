@@ -20,6 +20,6 @@ block hero
     if page.home.sky
         - var sky = page.home.sky
         .hero-sky(aria-hidden="true" style=`--hero-sky-height: ${sky.fadeEnd}%; --hero-sky-fade-start: ${100 * sky.fadeStart / sky.fadeEnd}%; --hero-sky-image: url("${url_for('/home/' + sky.image)}"); --hero-sky-light-opacity: ${sky.lightOpacity == null ? 1 : sky.lightOpacity}`)
-    +activityRidge(page.mountains, 'github', 'ridge')
+    +activityRidge(page.mountains, 'github')
 
 block belowHero

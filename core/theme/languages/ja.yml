@@ -1,8 +1,9 @@
 ---
 name: 日本語
-publication_ridge:
-  hour: '%s:00–%s:59 UTC · 公開数: %s'
-  total: 'この層の公開数: %s'
+works:
+  search: 作品を探す
+  no_matches: 一致する作品がありません
+  newest: 新しい作品順
 ridge:
   hour: '%s:00–%s:59 UTC · コミット %s 件'
   total: 'この層のコミット：%s 件'
@@ -21,7 +22,6 @@ menu:
   census: ブログ訪問統計
   aboutsite: このサイトについて
   updata: 更新履歴
-  statistics: 統計情報
   admiration: ブロガーへの感謝
   friends: フレンド
   privacy: プライバシーポリシー

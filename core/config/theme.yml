@@ -33,7 +33,6 @@ menu:
   about:
     default: / || address-card
     aboutsite: /aboutsite/ || guanyu
-    statistics: /stats/ || tongji
 
 pagefind:
   enable: true

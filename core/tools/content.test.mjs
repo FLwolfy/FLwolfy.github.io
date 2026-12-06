@@ -4,12 +4,11 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runInNewContext } from 'node:vm';
 import yaml from 'js-yaml';
 import pug from 'pug';
 import stylus from 'stylus';
 import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
-import { readWorks, readWorksFilm, readHome, readRidge } from '../content/personal.js';
+import { readWorks, readHome, readRidge } from '../content/personal.js';
 import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
 
 test('posts discover flat categories and tags without a registry', t => {
@@ -77,49 +76,51 @@ test('homepage settings validate intro options and activity data', t => {
   assert.throws(() => readRidge(root), /home\/ridge.json: rows must have 26 weeks/);
 });
 
-test('portfolio supports an empty collection and validates work block variants and media', t => {
+test('portfolio supports an empty collection and validates Markdown periods and covers', t => {
   const root = mkdtempSync(join(tmpdir(), 'personal-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'works'));
   assert.deepEqual(readWorks(root), []);
   mkdirSync(join(root, 'works/sample/assets'), { recursive: true });
-  const write = (file, data) => writeFileSync(join(root, file), JSON.stringify(data));
-  const work = { title: 'Title', summary: 'Summary', role: 'Role', motif: 'Motif', tags: ['Graphics'], layout: 'exhibit', accent: 'rose',
-    blocks: [{ type: 'hero', src: 'assets/cover.webp', alt: 'A cover' }] };
-  write('works/sample/work.yml', work);
-  assert.throws(() => readWorks(root), /works\/sample\/work.yml: blocks\[0\].src does not exist/);
-  write('works/sample/assets/cover.webp', 'fixture');
-  assert.equal(readWorks(root)[0].slug, 'sample');
-  work.blocks[0].variant = 'wrong';
-  write('works/sample/work.yml', work);
-  assert.throws(() => readWorks(root), /blocks\[0\].variant is unsupported/);
+  const write = end => writeFileSync(join(root, 'works/sample/index.md'),
+    `---\ntitle: Title\nstart: '2025-10'\nend: '${end}'\ncover: assets/cover.webp\n---\n## Markdown body`);
+  write('2025-09');
+  assert.throws(() => readWorks(root), /end must be present or use the same precision as start and be no earlier/);
+  write('present');
+  assert.throws(() => readWorks(root), /cover does not exist/);
+  writeFileSync(join(root, 'works/sample/assets/cover.webp'), 'fixture');
+  const [work] = readWorks(root);
+  assert.equal(work.frontMatter.duration, '2025.10 – 至今');
+  assert.equal(work.slug, 'sample');
+  stagePost(work, join(root, 'staged'), { root: '/' }, 'works');
+  const page = readFileSync(join(root, 'staged/works/sample/index.md'), 'utf8');
+  assert.match(page, /layout: work/);
+  assert.match(page, /cover: \/works\/sample\/assets\/cover.webp/);
+  assert.match(page, /## Markdown body/);
+
+  const writePeriod = period => writeFileSync(join(root, 'works/sample/index.md'),
+    `---\ntitle: Title\n${period}\ncover: assets/cover.webp\n---\n`);
+  writePeriod("start: '2023'\nend: '2026'");
+  assert.equal(readWorks(root)[0].frontMatter.duration, '2023 – 2026');
+  assert.equal(readWorks(root)[0].frontMatter.workSortDate, '2026-00:2023-00');
+  writePeriod("start: '2023'\nend: '2023'");
+  assert.equal(readWorks(root)[0].frontMatter.duration, '2023');
+  writePeriod("start: '2023'\nend: '2023-01'");
+  assert.throws(() => readWorks(root), /same precision/);
+  writePeriod("duration: '6 天（Game Jam）'");
+  const { duration, date, workSortDate } = readWorks(root)[0].frontMatter;
+  assert.deepEqual({ duration, date, workSortDate }, { duration: '6 天（Game Jam）', date: undefined, workSortDate: '0000' });
 });
 
-test('the works film renders labeled samples only when there are no works', t => {
-  const root = mkdtempSync(join(tmpdir(), 'works-film-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, 'works'));
-  mkdirSync(join(root, 'core/site/static/images'), { recursive: true });
-  assert.equal(readWorksFilm(root), null);
-  const samples = [{ title: '01', cover: 'images/example.webp' }];
-  writeFileSync(join(root, 'works/film.yml'), yaml.dump({ title: 'Portfolio', label: 'Film', sampleLabel: 'Sample', samples }));
-  assert.throws(() => readWorksFilm(root), /existing published image/);
-  writeFileSync(join(root, 'core/site/static/images/example.webp'), 'fixture');
-  let workCover;
-  runInNewContext(readFileSync(new URL('../theme/scripts/helpers/work-cover.js', import.meta.url), 'utf8'), {
-    hexo: { extend: { helper: { register: (_, helper) => { workCover = helper; } } } },
+test('the works film links to Markdown work pages and contains no large sprocket bands', () => {
+  const work = pug.renderFile(fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url)), {
+    works: [{ path: 'works/demo/', title: 'Demo', cover: '/works/demo/assets/cover.webp' }],
+    url_for: value => '/' + value,
+    _image_url: value => value,
+    __: value => value,
   });
-  const render = works => pug.renderFile(fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url)), {
-    page: { worksFilm: readWorksFilm(root) }, site: { data: { works } }, url_for: value => '/' + value,
-    _work_cover: workCover.bind({ url_for: value => '/' + value }),
-  });
-  assert.match(render([]), /aria-label="01 · Sample".*\/images\/example\.webp/);
-  assert.doesNotMatch(render([]), /<a\b/);
-  assert.doesNotMatch(render([]), /data-film-number|works-film-marks/);
-  const work = render([{ slug: 'demo', title: 'Demo', cover: { src: 'assets/cover.webp' }, blocks: [] }]);
   assert.match(work, /href="\/works\/demo\/".*src="\/works\/demo\/assets\/cover\.webp"/);
-  assert.doesNotMatch(work, /Sample|example\.webp|data-film-number|works-film-marks/);
-  assert.match(work, /works-film-stock.*works-film-area.*class="works-film"/);
+  assert.doesNotMatch(work, /works-film-stock|data-film-number|works-film-marks/);
 });
 
 test('the inset film preserves the original outer corners and loops with transparent gaps', () => {
@@ -216,11 +217,11 @@ test('snapping centers the nearest film card, including across the loop seam', (
   }
 });
 
-test('the film frame and selection backdrop stay inside the modal, framing the centered reel', () => {
+test('the film sits below the shared controls and the themed sprocket bands are on works heroes', () => {
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
-  assert.match(css, /\.works-film-area\s*\{[^}]*inset: var\(--film-band-height\) 0;/);
-  assert.match(css, /\.works-film-stock::before\s*\{\s*top: 0;/);
+  assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
+  assert.match(css, /\.works-film-stock::before\s*\{\s*top: [\d.]+px;/);
   assert.match(css, /\.works-film-stock::after\s*\{\s*bottom: 0;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);
@@ -229,8 +230,8 @@ test('the film frame and selection backdrop stay inside the modal, framing the c
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.works-film-stock::before,\s*\.works-film-stock::after\s*\{\s*transition: background-color 240ms ease-in-out;/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /#browse-panel\.browse-panel[^\n]*\n\s*if hasFilmPanel\n\s*include works-film.pug/);
-  assert.doesNotMatch(layout, /\.works-film-stock/);
+  assert.match(layout, /if worksList \|\| workDetail\n\s*\.works-film-stock/);
+  assert.match(layout, /#browse-panel\.browse-panel[\s\S]*filmMode: true[^\n]*\n\s*include works-film.pug/);
 });
 
 test('the modal reel waits for initial geometry and fades without moving', () => {

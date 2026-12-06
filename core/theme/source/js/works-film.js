@@ -6,13 +6,15 @@
     const area = film.parentElement;
     const scroll = film.querySelector('.works-film-scroll');
     const canvas = film.querySelector('.works-film-canvas');
-    const frames = [...film.querySelectorAll('.works-film-frame')];
-    const backdrops = [...panel.querySelectorAll('.works-film-backdrop img')];
+    const originals = [...film.querySelectorAll('.works-film-frame')];
+    const frameList = film.querySelector('.works-film-frames');
+    const available = new Map(originals.map(frame => [frame.firstElementChild.href, frame]));
+    let frames = originals;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, height = 0, pitch = 0, filmAspect;
     let paintFrame = 0, glideFrame = 0, wheelTimer = 0, drag = null, draggedAt = -Infinity;
     let render, loading, centeredSlot, centeredPosition, active = false;
-    let position = 0, selected = -1, backdropIndex = 0, backdropRevision = 0, snapDestination;
+    let position = 0, selected = -1, snapDestination;
     const copies = [];
     const wrap = (index, count) => ((index % count) + count) % count;
 
@@ -51,7 +53,7 @@
     }
 
     function updateSelection() {
-        if (!pitch) return -1;
+        if (!pitch || !frames.length) return -1;
         const current = wrap(nearestSlot(), active ? frames.length + copies.length : frames.length);
         const work = current % frames.length;
         for (const [index, frame] of [...frames, ...copies].entries()) {
@@ -63,22 +65,7 @@
         }
         if (selected === work) return current;
         selected = work;
-        const revision = ++backdropRevision;
-        const image = frames[work].querySelector('img');
-        if (!image) {
-            for (const layer of backdrops) layer.removeAttribute('data-visible');
-        } else {
-            image.decode().then(() => {
-                if (revision !== backdropRevision || backdrops.length < 2) return;
-                const next = 1 - backdropIndex;
-                backdrops[next].src = image.currentSrc || image.src;
-                backdrops[next].setAttribute('data-visible', '');
-                backdrops[backdropIndex].removeAttribute('data-visible');
-                backdropIndex = next;
-            }).catch(() => {
-                if (revision === backdropRevision) for (const layer of backdrops) layer.removeAttribute('data-visible');
-            });
-        }
+        panel.dispatchEvent(new CustomEvent('film-selection', { detail: frames[work].firstElementChild.href }));
         return current;
     }
 
@@ -97,9 +84,9 @@
             film.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
         }
         height = scroll.clientHeight;
-        pitch = frames[0].getBoundingClientRect().width;
+        pitch = frames[0]?.getBoundingClientRect().width || 0;
         if (!active && width !== previousWidth && pitch) {
-            setOffset(flatOffset(selected < 0 ? Math.min(2, frames.length - 1) : selected));
+            setOffset(flatOffset(Math.max(0, selected)));
         }
         if (paintFrame) cancelAnimationFrame(paintFrame);
         paint();
@@ -126,6 +113,20 @@
         if (!state && pitch) setOffset(flatOffset(Math.max(0, selected)));
     }
 
+    function rebuildFrames(visibleCount = 0) {
+        copies.length = 0;
+        const count = frames.length ? Math.ceil(visibleCount / frames.length) * frames.length : 0;
+        for (let i = frames.length; i < count; i++) {
+            const copy = frames[i % frames.length].cloneNode(true);
+            copy.hidden = !active;
+            copy.setAttribute('aria-hidden', 'true');
+            copy.firstElementChild.tabIndex = -1;
+            copies.push(copy);
+        }
+        frameList.replaceChildren(...frames, ...copies);
+    }
+
+    let visibleCount = 0;
     async function updateDepth() {
         if (reduced.matches) {
             stopMotion();
@@ -139,15 +140,8 @@
             filmAspect = filmHeightPerWidth;
             centeredSlot = centeredFilmSlot;
             centeredPosition = centeredFilmPosition;
-            const count = Math.ceil(visibleFilmFrames / frames.length) * frames.length;
-            for (let i = frames.length; i < count; i++) {
-                const copy = frames[i % frames.length].cloneNode(true);
-                copy.hidden = true;
-                copy.setAttribute('aria-hidden', 'true');
-                copy.firstElementChild.tabIndex = -1;
-                frames[0].parentNode.append(copy);
-                copies.push(copy);
-            }
+            visibleCount = visibleFilmFrames;
+            rebuildFrames(visibleCount);
             return createFilmScene(canvas, gl, [...frames, ...copies], requestPaint);
         }).catch(() => null);
         render = await loading;
@@ -180,6 +174,7 @@
     }
 
     function snap(slot) {
+        if (!pitch || !frames.length) return;
         stopMotion();
         const start = getOffset(), end = slotOffset(slot);
         if (reduced.matches || Math.abs(end - start) < 1) {
@@ -302,6 +297,26 @@
     });
     window.addEventListener('pagehide', stopMotion);
     panel.addEventListener('browse-panel-close', stopMotion);
+    panel.addEventListener('film-filter', ({ detail: { urls, href } }) => {
+        stopMotion();
+        frames = urls.map(url => available.get(url)).filter(Boolean);
+        film.hidden = !frames.length;
+        area.querySelector('.works-film-empty').hidden = Boolean(frames.length);
+        rebuildFrames(visibleCount);
+        render?.setFrames([...frames, ...copies]);
+        const next = Math.max(0, frames.findIndex(frame => frame.firstElementChild.href === href));
+        selected = -1;
+        if (active && frames.length) position = centeredPosition(next);
+        if (frames.length && !active) {
+            film.style.setProperty('--film-scroll-width', `${scroll.clientWidth}px`);
+            scroll.scrollLeft = flatOffset(next);
+        }
+        resize();
+        updateSelection();
+    });
+    panel.addEventListener('film-seek', ({ detail }) => {
+        if (frames[detail]) snap(frameSlot(detail));
+    });
     const observer = new ResizeObserver(resize);
     observer.observe(area);
     observer.observe(scroll);
