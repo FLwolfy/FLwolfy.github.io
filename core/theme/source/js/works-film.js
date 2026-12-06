@@ -3,14 +3,11 @@
     const root = document.documentElement;
     if (!film) return;
     const panel = film.closest('.browse-panel');
-    const header = document.getElementById('header');
-    const brand = header.querySelector('#brand');
-    const waveLayer = header.nextElementSibling;
-    const waves = waveLayer?.querySelector('.waves');
+    const area = film.parentElement;
     const scroll = film.querySelector('.works-film-scroll');
     const canvas = film.querySelector('.works-film-canvas');
     const frames = [...film.querySelectorAll('.works-film-frame')];
-    const backdrops = [...header.querySelectorAll('.works-film-backdrop img')];
+    const backdrops = [...panel.querySelectorAll('.works-film-backdrop img')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, height = 0, pitch = 0, filmAspect;
     let paintFrame = 0, glideFrame = 0, wheelTimer = 0, drag = null, draggedAt = -Infinity;
@@ -93,23 +90,11 @@
 
     function resize() {
         const previousWidth = width;
-        if (active) film.style.setProperty('--film-fit-width', `${Math.floor(panel.clientHeight / filmAspect)}px`);
+        if (active) film.style.setProperty('--film-fit-width', `${Math.floor(area.clientHeight / filmAspect)}px`);
         width = scroll.clientWidth;
         film.style.setProperty('--film-scroll-width', `${width}px`);
-        header.style.setProperty('--film-title-half-height', `${brand.getBoundingClientRect().height / 2}px`);
-        if (waves) {
-            const box = waves.getBoundingClientRect();
-            const view = waves.viewBox.baseVal;
-            const crest = waves.querySelector('#gentle-wave').getBBox().y;
-            const waveTop = waveLayer.offsetTop - header.offsetTop + box.top - waveLayer.getBoundingClientRect().top
-                + (crest - view.y) * box.height / view.height;
-            header.style.setProperty('--film-svg-wave-top', `${waveTop}px`);
-        }
         if (active) {
             film.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
-            header.style.setProperty('--film-hero-depth-height', `${header.clientWidth * filmAspect}px`);
-        } else {
-            header.style.removeProperty('--film-hero-depth-height');
         }
         height = scroll.clientHeight;
         pitch = frames[0].getBoundingClientRect().width;
@@ -177,15 +162,9 @@
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
-    async function revealHero(depth) {
+    async function revealFilm(depth) {
         try {
-            const title = brand.querySelector('.artboard');
-            const style = getComputedStyle(title);
-            await Promise.all([
-                depth,
-                waitForForeground(),
-                document.fonts.load(`${style.fontSize} ${style.fontFamily}`, title.textContent).catch(() => {}),
-            ]);
+            await Promise.all([depth, waitForForeground()]);
             resize();
         } finally {
             root.classList.replace('works-film-pending', 'works-film-ready');
@@ -324,13 +303,11 @@
     window.addEventListener('pagehide', stopMotion);
     panel.addEventListener('browse-panel-close', stopMotion);
     const observer = new ResizeObserver(resize);
-    observer.observe(panel);
+    observer.observe(area);
     observer.observe(scroll);
-    observer.observe(brand);
-    if (waves) observer.observe(waves);
     new MutationObserver(requestPaint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
     watchPixelRatio();
     reduced.addEventListener('change', updateDepth);
     resize();
-    revealHero(updateDepth());
+    revealFilm(updateDepth());
 })();

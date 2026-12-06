@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import yaml from 'js-yaml';
 import pug from 'pug';
 import stylus from 'stylus';
@@ -104,8 +105,13 @@ test('the works film renders labeled samples only when there are no works', t =>
   writeFileSync(join(root, 'works/film.yml'), yaml.dump({ title: 'Portfolio', label: 'Film', sampleLabel: 'Sample', samples }));
   assert.throws(() => readWorksFilm(root), /existing published image/);
   writeFileSync(join(root, 'core/site/static/images/example.webp'), 'fixture');
+  let workCover;
+  runInNewContext(readFileSync(new URL('../theme/scripts/helpers/work-cover.js', import.meta.url), 'utf8'), {
+    hexo: { extend: { helper: { register: (_, helper) => { workCover = helper; } } } },
+  });
   const render = works => pug.renderFile(fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url)), {
     page: { worksFilm: readWorksFilm(root) }, site: { data: { works } }, url_for: value => '/' + value,
+    _work_cover: workCover.bind({ url_for: value => '/' + value }),
   });
   assert.match(render([]), /aria-label="01 · Sample".*\/images\/example\.webp/);
   assert.doesNotMatch(render([]), /<a\b/);
@@ -113,6 +119,7 @@ test('the works film renders labeled samples only when there are no works', t =>
   const work = render([{ slug: 'demo', title: 'Demo', cover: { src: 'assets/cover.webp' }, blocks: [] }]);
   assert.match(work, /href="\/works\/demo\/".*src="\/works\/demo\/assets\/cover\.webp"/);
   assert.doesNotMatch(work, /Sample|example\.webp|data-film-number|works-film-marks/);
+  assert.match(work, /works-film-stock.*works-film-area.*class="works-film"/);
 });
 
 test('the inset film preserves the original outer corners and loops with transparent gaps', () => {
@@ -209,44 +216,37 @@ test('snapping centers the nearest film card, including across the loop seam', (
   }
 });
 
-test('the film frame keeps its foreground anchor while the title and modal reel are independently centered', () => {
+test('the film frame and selection backdrop stay inside the modal, framing the centered reel', () => {
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
-  assert.match(css, /--film-title-gap: 16px;/);
-  assert.match(css, /--film-water-top: min\(var\(--film-fish-top, var\(--film-viewport-height\)\), var\(--film-svg-wave-top, var\(--film-viewport-height\)\)\);/);
-  assert.match(css, /--film-top: max\(calc\(var\(--film-water-top\) - var\(--film-height\)\), calc\(var\(--film-viewport-height\) \/ 2 \+ var\(--film-title-half-height, 0%\) \+ var\(--film-title-gap\)\)\);/);
+  assert.match(css, /\.works-film-area\s*\{[^}]*inset: var\(--film-band-height\) 0;/);
+  assert.match(css, /\.works-film-stock::before\s*\{\s*top: 0;/);
+  assert.match(css, /\.works-film-stock::after\s*\{\s*bottom: 0;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);
-  assert.match(css, /--film-bottom-band-top: min\(calc\(var\(--film-viewport-height\) - var\(--film-band-height\)\), calc\(var\(--film-top\) \+ var\(--film-height\)\)\);/);
-  assert.match(css, /#header:has\(\.works-film-stock\) #brand\s*\{[^}]*top: calc\(\(var\(--film-nav-height\) \+ var\(--film-band-height\) \+ var\(--film-bottom-band-top\)\) \/ 2\);\s*transform: translateY\(-50%\);/);
-  const layout = readFileSync(new URL('../theme/layout/works.pug', import.meta.url), 'utf8');
-  assert.match(layout, /block heroContent\n\s*if page.worksFilm\n\s*\.works-film-stock[^\n]*\s+block browsePanel\n\s*if hasFilmPanel\n\s*include _partials\/works-film.pug/);
-});
-
-test('the works title and modal reel wait for initial geometry and fade without moving', () => {
-  const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
-  const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
-  assert.match(css, /\.works-film-pending #header:has\(\.works-film-stock\) #brand,\s*\.works-film-pending \.works-film\s*\{\s*visibility: hidden;\s*opacity: 0;/);
-  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
-  const chrome = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
-  assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.works-film-ready #header:has\(\.works-film-stock\) #brand,\s*\.works-film-ready \.browse-panel\[data-visited\] \.works-film \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
-  assert.match(chrome, /@keyframes landing-fade-in\s*\{\s*from\s*\{\s*opacity: 0;\s*\}\s*\}/);
-  const layout = readFileSync(new URL('../theme/layout/works.pug', import.meta.url), 'utf8');
-  assert.match(layout, /classList.add\('works-film-pending'\)[\s\S]*target.id !== 'works-film-script'[\s\S]*classList.replace\('works-film-pending', 'works-film-ready'\)[\s\S]*script#works-film-script.*defer/);
-  const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
-  assert.match(script, /await Promise.all\(\[\s*depth,\s*waitForForeground\(\),\s*document.fonts.load/);
-  assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);
-  assert.match(script, /revealHero\(updateDepth\(\)\)/);
-});
-
-test('the theme gradient covers the black perforated stock but not the scrolling film or solid fill', () => {
-  const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
-  const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
-  assert.match(css, /#header:has\(\.works-film-stock\)::after\s*\{[^}]*z-index: 0;[^}]*linear-gradient\(var\(--landscape-sky\), var\(--landscape-mist\) 125%\);[^}]*var\(--film-bottom-band-end\)[^}]*opacity: 0\.68;/);
-  assert.match(css, /\.works-film-stock\s*\{[^}]*transparent var\(--film-nav-height\) var\(--film-bottom-band-end\), var\(--grey-1\) var\(--film-bottom-band-end\)\);/);
   assert.match(css, /\.works-film-stock::before,\s*\.works-film-stock::after\s*\{[^}]*background: #000;\s*mask: url\("data:image\/svg\+xml/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /#browse-panel\.browse-panel[^\n]*\n\s*if hasFilmPanel\n\s*include works-film.pug/);
+  assert.doesNotMatch(layout, /\.works-film-stock/);
 });
+
+test('the modal reel waits for initial geometry and fades without moving', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
+  assert.match(css, /\.works-film-pending \.works-film\s*\{\s*visibility: hidden;\s*opacity: 0;/);
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const chrome = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
+  assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.works-film-hero #brand,\s*\.works-film-ready \.browse-panel\[data-visited\] \.works-film \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
+  assert.match(chrome, /@keyframes landing-fade-in\s*\{\s*from\s*\{\s*opacity: 0;\s*\}\s*\}/);
+  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  assert.match(layout, /classList.add\('works-film-pending'\);\s*script\(src=[^\n]*works-film\.js[^\n]*defer onerror=[^\n]*classList.remove\('works-film-pending'\)/);
+  const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
+  assert.match(script, /await Promise.all\(\[depth, waitForForeground\(\)\]\)/);
+  assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);
+  assert.match(script, /revealFilm\(updateDepth\(\)\)/);
+});
+
 
 test('the works reel uses the same selection stroke and inset glow as the blog wheel', () => {
   const compile = name => {

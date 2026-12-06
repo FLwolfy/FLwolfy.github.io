@@ -8,6 +8,9 @@ Tags are displayed with each project. No per-project HTML or CSS is needed.
 Sample covers reference published images under `core/site/static/images/`
 and are labeled for assistive technology, non-linking frames. Once works exist, the strip shows their
 covers (or a hero image or video poster) and links to their detail pages.
+Set the optional `date` to the publication date or an ISO timestamp with a timezone.
+Dated works are shown newest first and counted in the publishing activity;
+undated works appear after them and do not count as publications.
 
 ```yaml
 title: My project
@@ -18,6 +21,7 @@ layout: editorial
 accent: plum
 tags: [Graphics]
 cover: {src: assets/cover.webp, alt: The project in use}
+date: 2026-01-10
 blocks:
   - type: hero
     variant: full-bleed

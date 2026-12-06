@@ -190,6 +190,9 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     filter: brightness(var(--landing-ink-brightness));
   }
 
+}
+
+.landing-only, .publication-hero {
   .hero-landscape {
     display: block;
     width: 100%;
@@ -285,7 +288,11 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
     .mountain-ridge {
       transition: opacity $theme-color-duration $theme-color-easing;
     }
+  }
+}
 
+.landing-only {
+  @media (prefers-reduced-motion: no-preference) {
     &.home-intro:not(.home-intro-typing) .home-title,
     &.home-intro:not(.home-intro-typed) .home-subtitle,
     &.home-intro:not(.home-intro-arriving) :is(#nav, #waves, .hero-sky, .hero-landscape, #canvas_float) {
@@ -318,16 +325,20 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
       }
     }
 
-    &:not(.home-intro) .mountain-layer,
-    &.home-intro-arriving .mountain-layer {
-      transform-origin: center bottom;
-      animation: landscape-breathe 20s ease-in-out infinite alternate;
+  }
+}
 
-      for layer in 1..5 {
-        &:nth-child({layer}) {
-          animation-delay: $landing-rise-duration + (layer - 1) * .65s;
-          animation-duration: 17s + layer * 1.6s;
-        }
+@media (prefers-reduced-motion: no-preference) {
+  .publication-hero .mountain-layer,
+  .landing-only:not(.home-intro) .mountain-layer,
+  .landing-only.home-intro-arriving .mountain-layer {
+    transform-origin: center bottom;
+    animation: landscape-breathe 20s ease-in-out infinite alternate;
+
+    for layer in 1..5 {
+      &:nth-child({layer}) {
+        animation-delay: $landing-rise-duration + (layer - 1) * .65s;
+        animation-duration: 17s + layer * 1.6s;
       }
     }
   }
@@ -341,6 +352,23 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 @keyframes landing-water-in {
   from { opacity: 0; transform: translateY(100%); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.publication-hero {
+  .hero-landscape {
+    position: absolute;
+    inset: 0;
+    height: $dynamic-viewport-height-100;
+  }
+
+  #brand, #waves {
+    z-index: $zindex-1;
+  }
+
+  #waves {
+    position: relative;
+    pointer-events: none;
+  }
 }
 
 @keyframes landing-mountains-in {

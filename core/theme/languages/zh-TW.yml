@@ -1,5 +1,8 @@
 ---
 name: 繁體中文
+publication_ridge:
+  hour: '%s:00–%s:59 UTC · %s 次發布'
+  total: '這一層共 %s 次發布'
 ridge:
   hour: '%s:00–%s:59 UTC · %s 次提交'
   total: '這一層共 %s 次提交'

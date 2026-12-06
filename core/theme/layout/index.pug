@@ -2,21 +2,7 @@ extends _partials/layout.pug
 include _mixin/postmeta.pug
 include _mixin/segment.pug
 
-mixin wheelCovers(cover, scope, covers)
-    .wheel-covers(class=scope data-covers=covers && JSON.stringify(covers) aria-hidden="true")
-        img.wheel-hero-cover(class=cover ? 'is-current' : null src=cover || null alt="" decoding="async" fetchpriority=covers ? 'high' : null)
-        img.wheel-hero-cover(alt="" decoding="async")
-
-block wheelCover
-    - var postCovers = [...new Set(wheelPosts.map(post => (post.cover || post.photos?.[0]) && _image_url(post.cover || post.photos[0], post.path)).filter(Boolean))]
-    +wheelCovers(postCovers[0], 'blog-covers', postCovers.slice(1))
-
-block browsePanel
-    if hasHeroWheel
-        - var initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
-        - var initialCover = initialPost.cover || initialPost.photos?.[0]
-        +wheelCovers(initialCover && _image_url(initialCover, initialPost.path), 'wheel-panel-covers')
-        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost })
+include _mixin/collection-empty.pug
 
 block pageStyles
     != _css('page.css')
@@ -28,7 +14,9 @@ mixin indexPosts(posts, showHeading)
                 != __('index.posts')
         div(class="segments posts")
             each post in posts.toArray()
-                +SMRender(post, true)
+                    +SMRender(post, true)
+    else if showHeading && !(page.sticky && page.sticky.length)
+        +collectionEmpty(__('wheel.empty'))
 
 block content
     div(class="index wrap")

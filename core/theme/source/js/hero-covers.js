@@ -1,5 +1,5 @@
 (() => {
-    const container = document.querySelector('.blog-covers');
+    const container = document.querySelector('.publication-covers[data-covers]');
     if (!container) return;
     const covers = JSON.parse(container.dataset.covers);
     if (!covers.length) return;

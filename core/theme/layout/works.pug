@@ -1,44 +1,5 @@
 extends index.pug
 
-append pageStyles
-    if page.worksFilm
-        != _css('works-film.css')
-
-append head
-    if page.worksFilm
-        script.
-            (() => {
-                const root = document.documentElement;
-                root.classList.add('works-film-pending');
-                document.addEventListener('error', ({ target }) => {
-                    if (target.id !== 'works-film-script') return;
-                    const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() =>
-                        root.classList.replace('works-film-pending', 'works-film-ready')));
-                    const finish = () => {
-                        if (root.classList.contains('page-transition-pending')) {
-                            document.addEventListener('page-transition-reveal', reveal, { once: true });
-                        } else reveal();
-                    };
-                    if (document.readyState === 'complete') finish();
-                    else window.addEventListener('load', finish, { once: true });
-                }, true);
-            })();
-        script#works-film-script(src=url_for(theme.statics + theme.js + '/works-film.js') defer)
-
-prepend hero
-    if page.worksFilm
-        .works-film-backdrop(aria-hidden="true")
-            img(alt="")
-            img(alt="")
-
-block heroContent
-    if page.worksFilm
-        .works-film-stock(aria-hidden="true")
-
-block browsePanel
-    if hasFilmPanel
-        include _partials/works-film.pug
-
 block indexContent
     h2.divider= __('menu.works')
     if site.data.works.length
@@ -54,6 +15,6 @@ block indexContent
                         p.excerpt= work.summary
                         p= work.tags.join(' · ')
     else
-        p= __('works.empty')
+        +collectionEmpty(__('works.empty'))
 
 block indexPagination

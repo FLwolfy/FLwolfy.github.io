@@ -52,6 +52,13 @@ function readWork(root, slug) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) fail('folder', 'must be a lowercase URL slug');
   const work = readYaml(root, file);
   for (const field of ['title', 'summary', 'role', 'motif']) text(work?.[field], field);
+  if (work.date != null) {
+    const date = new Date(work.date);
+    if (!(work.date instanceof Date) &&
+        (typeof work.date !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2}))?$/.test(work.date)) ||
+        !Number.isFinite(date.getTime())) fail('date', 'must be a publication date or ISO timestamp with timezone');
+    work.date = date.toISOString();
+  }
   if (!['editorial', 'exhibit'].includes(work.layout)) fail('layout', 'must be editorial or exhibit');
   if (!accents.includes(work.accent)) fail('accent', 'must be plum, rose or aqua');
   if (work.cover != null) image(work.cover, 'cover');
@@ -100,7 +107,8 @@ function readWork(root, slug) {
 
 function readWorks(root) {
   return fs.readdirSync(path.join(root, 'works'), { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name));
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(({ name }) => readWork(root, name))
+    .sort((left, right) => (right.date || '').localeCompare(left.date || ''));
 }
 
 function readWorksFilm(root) {

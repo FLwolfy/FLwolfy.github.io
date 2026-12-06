@@ -2,20 +2,24 @@
 - const samples = !site.data.works.length
 - const frames = samples ? film.samples : site.data.works
 if frames.length
-    section.works-film(aria-label=film.label)
-        canvas.works-film-canvas(aria-hidden="true")
-        .works-film-scroll(tabindex="0")
-            ul.works-film-frames
-                each work in frames
-                    - const image = samples ? work.cover : work.cover?.src || work.blocks.find(block => block.type === 'hero' && block.src)?.src || work.blocks.find(block => block.type === 'video' && block.poster)?.poster
-                    - const src = image && url_for(samples ? image : 'works/' + work.slug + '/' + image)
-                    li.works-film-frame
-                        if samples
-                            .works-film-cover(role="img" aria-label=work.title + ' · ' + film.sampleLabel)
-                                img(src=src alt="" decoding="async")
-                        else
-                            a.works-film-cover(href=url_for('works/' + work.slug + '/') aria-label=work.title draggable="false")
-                                if src
-                                    img(src=src alt="" decoding="async" draggable="false")
-                                else
-                                    span= work.title
+    .works-film-backdrop(aria-hidden="true")
+        img(alt="")
+        img(alt="")
+    .works-film-stock(aria-hidden="true")
+    .works-film-area
+        section.works-film(aria-label=film.label)
+            canvas.works-film-canvas(aria-hidden="true")
+            .works-film-scroll(tabindex="0")
+                ul.works-film-frames
+                    each work in frames
+                        - const src = _work_cover(work, samples)
+                        li.works-film-frame
+                            if samples
+                                .works-film-cover(role="img" aria-label=work.title + ' · ' + film.sampleLabel)
+                                    img(src=src alt="" decoding="async")
+                            else
+                                a.works-film-cover(href=url_for('works/' + work.slug + '/') aria-label=work.title draggable="false")
+                                    if src
+                                        img(src=src alt="" decoding="async" draggable="false")
+                                    else
+                                        span= work.title

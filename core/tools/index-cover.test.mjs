@@ -27,18 +27,20 @@ test('index layouts use one fallback image and retain explicit page covers', () 
   assert.equal(readCover({ path: 'index.html' }), '/fallback.webp');
 });
 
-test('blog starts with the latest available cover and rotates separately from the wheel selection', () => {
+test('both lists start with their newest available cover and rotate separately from panel selections', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  const index = readFileSync(new URL('../theme/layout/index.pug', import.meta.url), 'utf8');
+  const hero = readFileSync(new URL('../theme/layout/_partials/publication-hero.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/index.js', import.meta.url), 'utf8');
   assert.match(generator, /wheelPosts: posts.sort\('-date'\)/);
-  assert.match(index, /\+wheelCovers\(postCovers\[0\], 'blog-covers', postCovers.slice\(1\)\)/);
-  assert.match(index, /initialPost = wheelPosts\[Math.floor\(wheelPosts.length \/ 2\)\]/);
-  assert.match(index, /img\.wheel-hero-cover\(class=cover \? 'is-current'/);
+  assert.match(hero, /const works = samples \? page.worksFilm\?\.samples/);
+  assert.match(hero, /publication-covers\(data-covers=JSON.stringify\(covers.slice\(1\)\)/);
+  assert.match(hero, /img\.is-current\(src=covers\[0\]/);
+  assert.match(layout, /initialPost = wheelPosts\[Math.floor\(wheelPosts.length \/ 2\)\]/);
+  assert.match(layout, /img\.wheel-hero-cover\(class=initialCover \? 'is-current'/);
   assert.doesNotMatch(layout, /cycle = covers.length|animation-delay:|each image, index in covers/);
   const wheel = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   assert.match(wheel, /panel\?\.querySelectorAll\('\.wheel-panel-covers \.wheel-hero-cover'\)/);
-  const rotation = readFileSync(new URL('../theme/source/js/blog-covers.js', import.meta.url), 'utf8');
+  const rotation = readFileSync(new URL('../theme/source/js/hero-covers.js', import.meta.url), 'utf8');
   assert.match(rotation, /motion.matches && !document.hidden/);
   assert.match(rotation, /Math.floor\(Math.random\(\) \* choices.length\)/);
 });

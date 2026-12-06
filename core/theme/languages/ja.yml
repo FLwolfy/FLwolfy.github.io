@@ -1,5 +1,8 @@
 ---
 name: 日本語
+publication_ridge:
+  hour: '%s:00–%s:59 UTC · 公開数: %s'
+  total: 'この層の公開数: %s'
 ridge:
   hour: '%s:00–%s:59 UTC · コミット %s 件'
   total: 'この層のコミット：%s 件'

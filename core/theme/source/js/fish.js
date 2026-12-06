@@ -78,11 +78,6 @@ var RENDERER = {
         this.$canvas.height = this.height;
         this.reverse = false;
         this.baseWaveOffset = 0; // 波浪偏移
-        const header = this.$container.parentElement;
-        if (header?.matches('.works-film-hero #header')) {
-            const crest = this.$container.offsetTop + this.height * (1 - this.INIT_HEIGHT_RATE) - this.WAVE_AMPLITUDE;
-            header.style.setProperty('--film-fish-top', `${crest}px`);
-        }
 
         this.fishes.push(new FISH(this));
         this.createSurfacePoints();

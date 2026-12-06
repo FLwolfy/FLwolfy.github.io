@@ -72,7 +72,7 @@ export default function domInit () {
   const scrollSpeed = 0.3;
   let latestScrollY = 0;
   let ticking = false;
-  if (indexImgs) {
+  if (indexImgs && !document.documentElement.matches('.publication-hero, .browse-detail')) {
     window.addEventListener('scroll', () => {
       latestScrollY = window.scrollY;
       if (!ticking) {

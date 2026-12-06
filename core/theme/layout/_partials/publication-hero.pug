@@ -1,0 +1,8 @@
+- const samples = worksList && !site.data.works.length
+- const works = samples ? page.worksFilm?.samples || [] : site.data.works
+- const postCovers = (page.wheelPosts?.toArray() || wheelPosts).map(post => (post.cover || post.photos?.[0]) && _image_url(post.cover || post.photos[0], post.path))
+- const covers = [...new Set((worksList ? works.map(work => _work_cover(work, samples)) : postCovers).filter(Boolean))]
+.publication-covers(data-covers=JSON.stringify(covers.slice(1)) aria-hidden="true")
+    if covers.length
+        img.is-current(src=covers[0] alt="" decoding="async" fetchpriority="high")
+        img(alt="" decoding="async")

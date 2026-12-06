@@ -1,5 +1,8 @@
 ---
 name: 简体中文
+publication_ridge:
+  hour: '%s:00–%s:59 UTC · %s 次发布'
+  total: '这一层共 %s 次发布'
 loading: 加载中...
 skip_to_content: 向下滚动到正文
 wheel:

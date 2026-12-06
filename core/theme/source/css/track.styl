@@ -45,57 +45,42 @@
     z-index: $zindex-1;
   }
 
-  #imgs {
-    position: absolute;
-    height: $viewport-height-100;
-    min-height: 0;
-    transform: none;
-    background: linear-gradient(140deg, var(--landscape-sky), var(--landscape-mist));
+}
 
-    &::before, &::after {
-      content: none;
-    }
-  }
+.wheel-panel-covers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 
-  .wheel-covers {
+  &::after {
+    content: '';
     position: absolute;
     inset: 0;
-    overflow: hidden;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: unquote('color-mix(in srgb, var(--landscape-ink) 30%, transparent)');
-    }
-  }
-
-  .wheel-hero-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    filter: blur(grid-units(2)) saturate(.87);
-    transform: scale(1.05);
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: opacity .36s ease-out;
-    }
-
-    &.is-current {
-      opacity: 1;
-    }
-  }
-
-  .blog-covers .wheel-hero-cover {
-    filter: none;
-    transform: none;
+    background: unquote('color-mix(in srgb, var(--landscape-ink) 30%, transparent)');
   }
 }
 
-.blog-wheel-hero[data-theme="dark"] .wheel-covers::after {
+.wheel-hero-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: blur(grid-units(2)) saturate(.87);
+  transform: scale(1.05);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity .36s ease-out;
+  }
+
+  &.is-current {
+    opacity: 1;
+  }
+}
+
+[data-theme="dark"] .wheel-panel-covers::after {
   background: unquote('color-mix(in srgb, var(--landscape-sky) 45%, transparent)');
 }
 

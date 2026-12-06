@@ -1,4 +1,5 @@
 include ../../_mixin/braid.pug
+include ../../_mixin/collection-empty.pug
 
 mixin metrics(post)
     span
@@ -69,10 +70,7 @@ mixin dropdown(id, name, options, multiple)
         .wheel-search-status(data-wheel-status="searching" aria-hidden="true")
             +loadingBraid('wheel-search-braid-fade', __('wheel.searching'), 'compact')
         .wheel-search-status(data-wheel-status="empty" aria-hidden="true")
-            p(role="status")
-                = __('wheel.empty')
-                br
-                span(aria-hidden="true") ☹︎
+            +collectionEmpty(__('wheel.empty'), 'status')
     +braidSprite('wheel-cover-braid', 'wheel-cover-fade')
     .osu-wheel(role="listbox" tabindex="0" aria-label=__('wheel.selection'))
         template.wheel-card-template

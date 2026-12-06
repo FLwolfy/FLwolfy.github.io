@@ -2,18 +2,21 @@ include ../_mixin/sidebar.pug
 include ../_mixin/braid.pug
 
 - var covers
-- var wheelPosts = theme.widgets.osuWheel && page.wheelPosts && page.wheelPosts.toArray()
-- var hasHeroWheel = Boolean(wheelPosts && wheelPosts.length)
+- var blogList = Boolean(page.__index)
+- var worksList = Boolean(page.worksList)
+- var wheelPosts = theme.widgets.osuWheel && (blogList || is_post()) ? (page.wheelPosts || site.posts.sort('-date')).toArray() : []
+- var hasHeroWheel = Boolean(wheelPosts.length)
 - var hasFilmPanel = Boolean(page.worksFilm && (site.data.works.length || page.worksFilm.samples?.length))
+- var hasListHero = blogList || worksList
 - var browseLabel = hasFilmPanel ? page.worksFilm.label : __('wheel.search')
-- covers = page.landingOnly || page.worksFilm || hasHeroWheel ? null : _cover_index(page)
+- covers = page.landingOnly || hasListHero ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
-- var enableCover = !page.landingOnly && !page.worksFilm && !hasHeroWheel && theme.homeConfig?.coverConfig?.enableCover
+- var enableCover = !page.landingOnly && !hasListHero && theme.homeConfig?.coverConfig?.enableCover
 - var tocMarkup = is_post() && page.toc !== false && page.sidebar !== false ? toc((page.content || '').replace(/<h1[^>]*>.*?<\/h1>/gi, '')) : ''
 
 doctype html
-html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly, 'blog-wheel-hero': hasHeroWheel, 'works-film-hero': page.worksFilm})
+html(lang=page.language?page.language:config.language class={'landing-only': page.landingOnly, 'blog-wheel-hero': blogList, 'works-film-hero': worksList, 'publication-hero': hasListHero, 'browse-detail': is_post() || page.work})
     head
         != partial('_partials/head/head.pug', {}, {cache: true})
         if enablePreload && enableCover && (enableFixedCover || covers)
@@ -67,7 +70,13 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if theme.widgets.osuWheel && hasHeroWheel
             link(rel="preload" as="fetch" href=url_for('/wheel/index.json?v=' + _wheel_version()) crossorigin="anonymous")
             script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
-            script(src=url_for(theme.statics + theme.js + '/blog-covers.js') defer)
+        if hasListHero
+            script(src=url_for(theme.statics + theme.js + '/hero-covers.js') defer)
+            script(src=url_for(theme.statics + theme.js + '/landing-ridge.js') defer)
+        if hasFilmPanel
+            script.
+                document.documentElement.classList.add('works-film-pending');
+            script(src=url_for(theme.statics + theme.js + '/works-film.js') defer onerror="document.documentElement.classList.remove('works-film-pending');")
         if hasHeroWheel || hasFilmPanel
             script(src=url_for(theme.statics + theme.js + '/browse-panel.js') defer)
         block head
@@ -95,9 +104,12 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     requestAnimationFrame(align);
                     delete root.dataset.pageTransitionStart;
                 })();
-        if hasHeroWheel
+        if hasHeroWheel || blogList
             link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
-            != _css('post.css')
+            if blogList
+                != _css('post.css')
+        if hasFilmPanel || worksList
+            != _css('works-film.css')
         if hasHeroWheel || hasFilmPanel
             != _css('browse-panel.css')
         block pageStyles
@@ -107,9 +119,9 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     div(id="brand")
                         div(class="pjax")
                             block header
-                                if page.worksFilm
-                                    h1.artboard(itemprop="name headline")= page.worksFilm.title
-                                else if hasHeroWheel
+                                if worksList
+                                    h1.artboard(itemprop="name headline")= page.worksFilm && page.worksFilm.title || __('menu.works')
+                                else if blogList
                                     h1.blog-title(itemprop="name headline") Blog
                                 else
                                     a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
@@ -124,12 +136,14 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
 
                     != partial('_partials/header.pug', { browseLabel: hasHeroWheel || hasFilmPanel ? browseLabel : null })
                 div(id="imgs" class="pjax")
-                    if hasHeroWheel
-                        block wheelCover
+                    if hasListHero
+                        include publication-hero.pug
                     else
                         block hero
                             if enableCover && (enableFixedCover || covers)
                                 img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
+                if hasListHero
+                    include publication-ridge.pug
                 block heroContent
                 if !page.landingOnly
                     button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
@@ -160,7 +174,15 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if hasHeroWheel || hasFilmPanel
             #browse-overlay.browse-overlay
                 #browse-panel.browse-panel(role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert)
-                    block browsePanel
+                    if hasFilmPanel
+                        include works-film.pug
+                    else
+                        - const initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
+                        - const initialCover = initialPost.cover || initialPost.photos?.[0]
+                        .wheel-covers.wheel-panel-covers(aria-hidden="true")
+                            img.wheel-hero-cover(class=initialCover ? 'is-current' : null src=initialCover ? _image_url(initialCover, initialPost.path) : null alt="" decoding="async")
+                            img.wheel-hero-cover(alt="" decoding="async")
+                        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost })
 
         if is_post() || page.work
             template#image-viewer-loading

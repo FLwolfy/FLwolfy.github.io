@@ -1,4 +1,7 @@
-const { ridgePaths } = require('../../content/ridge.cjs');
+const { activityRows, ridgePaths } = require('../../content/ridge.cjs');
+
+let publicationMountains;
+hexo.extend.helper.register('_publication_mountains', section => publicationMountains?.[section] || []);
 
 function personalPages({ works }) {
   return [
@@ -11,9 +14,21 @@ function personalPages({ works }) {
   ];
 }
 
-hexo.extend.generator.register('personal', async ({ data }) => {
+hexo.extend.generator.register('personal', async ({ data, posts }) => {
   const { ridge, ...home } = data.home;
   const mountains = ridge ? ridgePaths(ridge.rows, ridge.since) : [];
+  const now = new Date();
+  const worksDates = data.works.length ? data.works.flatMap(work => work.date ? [work.date] : []) :
+    (data.worksFilm?.samples || []).map((_, index) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(),
+      now.getUTCDate() - 2 - (index % 20) * 7, (index * 5 + 8) % 24));
+  const publicationRidge = dates => {
+    const { rows, since } = activityRows(dates, now);
+    return ridgePaths(rows, since);
+  };
+  publicationMountains = {
+    blog: publicationRidge(posts.map(post => post.date)),
+    works: publicationRidge(worksDates),
+  };
   const pages = personalPages(data);
   return Promise.all(pages.map(async ({ path, layout, work, title, description }) => {
     if (work) {
@@ -27,7 +42,8 @@ hexo.extend.generator.register('personal', async ({ data }) => {
       data: {
         title, description, work, sidebar: false,
         ...(layout === 'landing' && { title: home.title, landingOnly: true, home, mountains }),
-        ...(layout === 'works' && data.worksFilm && { worksFilm: data.worksFilm }),
+        ...(layout === 'works' && { worksList: true }),
+        ...((layout === 'works' || layout === 'work') && data.worksFilm && { worksFilm: data.worksFilm }),
       },
     };
   }));

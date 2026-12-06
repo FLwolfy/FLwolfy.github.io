@@ -60,3 +60,51 @@
       radial-gradient(circle at center, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%);
   }
 }
+
+:is(.publication-hero, .browse-detail) #imgs {
+  position: absolute;
+  transform: none;
+  will-change: auto;
+}
+
+.publication-hero #imgs {
+  z-index: 0;
+  height: $dynamic-viewport-height-100;
+  min-height: 0;
+  background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
+  pointer-events: none;
+
+  &::before, &::after {
+    display: none;
+  }
+}
+
+.publication-covers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: unquote('color-mix(in srgb, var(--landscape-ink) 32%, transparent)');
+    backdrop-filter: blur($space-16);
+  }
+
+  img {
+    opacity: 0;
+
+    &.is-current {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity $theme-color-duration ease-out;
+    }
+  }
+}
+
+[data-theme="dark"] .publication-covers::after {
+  background: unquote('color-mix(in srgb, var(--landscape-ink) 50%, transparent)');
+}

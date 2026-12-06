@@ -1,3 +1,6 @@
+publication_ridge:
+  hour: '%s:00–%s:59 UTC · Publications: %s'
+  total: 'Publications in this layer: %s'
 name: English
 loading: Loading...
 skip_to_content: Scroll to content

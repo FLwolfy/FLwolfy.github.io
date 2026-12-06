@@ -65,9 +65,9 @@ test('the wheel uses its panel bounds and the fish stay in the main hero', () =>
   assert.doesNotMatch(script, /#waves \+ main|--wheel-viewport-bottom/);
   assert.match(script, /panel.addEventListener\('browse-panel-open', startAnimation\)/);
   const fish = readFileSync(new URL('../theme/layout/_partials/third-party/fish.pug', import.meta.url), 'utf8');
-  assert.match(fish, /page\.contains\('blog-wheel-hero'\) \? 'header'/);
+  assert.match(fish, /page\.contains\('publication-hero'\) \? 'header'/);
   const fishCss = stylus("@import 'fish'").include(cssFolder).render();
-  assert.match(fishCss, /\.blog-wheel-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
+  assert.match(fishCss, /\.publication-hero #jsi-flying-fish-container \{[^}]*z-index: 9;[^}]*pointer-events: none;/);
 });
 
 test('cover loaders compensate for card transforms and keep a fixed viewport-right gap', () => {
