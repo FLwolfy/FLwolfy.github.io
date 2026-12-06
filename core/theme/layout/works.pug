@@ -9,11 +9,11 @@ append head
         script.
             (() => {
                 const root = document.documentElement;
-                root.classList.add('works-film-title-pending');
+                root.classList.add('works-film-pending');
                 document.addEventListener('error', ({ target }) => {
                     if (target.id !== 'works-film-script') return;
                     const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() =>
-                        root.classList.remove('works-film-title-pending')));
+                        root.classList.replace('works-film-pending', 'works-film-ready')));
                     const finish = () => {
                         if (root.classList.contains('page-transition-pending')) {
                             document.addEventListener('page-transition-reveal', reveal, { once: true });

@@ -221,17 +221,20 @@ test('the film keeps its foreground anchor while the title centers between it an
   assert.match(css, /#header:has\(\.works-film\) #brand\s*\{[^}]*top: calc\(\(var\(--film-nav-height\) \+ var\(--film-band-height\) \+ var\(--film-top\)\) \/ 2\);\s*transform: translateY\(-50%\);/);
 });
 
-test('the works title waits for initial geometry without replacing its centering transform on arrival', () => {
+test('the works reel and title wait for initial geometry and fade in together without moving', () => {
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
-  assert.match(css, /\.works-film-title-pending #header:has\(\.works-film\) #brand\s*\{\s*visibility: hidden;/);
-  assert.match(css, /\.works-film-hero\.page-transition-arriving #header:has\(\.works-film\) #brand\s*\{\s*animation-name: landing-fade-in;/);
+  assert.match(css, /\.works-film-pending #header:has\(\.works-film\) :is\(#brand,\s*\.works-film\)\s*\{\s*visibility: hidden;\s*opacity: 0;/);
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const chrome = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
+  assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.works-film-ready #header:has\(\.works-film\) :is\(#brand,\s*\.works-film\) \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
+  assert.match(chrome, /@keyframes landing-fade-in\s*\{\s*from\s*\{\s*opacity: 0;\s*\}\s*\}/);
   const layout = readFileSync(new URL('../theme/layout/works.pug', import.meta.url), 'utf8');
-  assert.match(layout, /classList.add\('works-film-title-pending'\)[\s\S]*target.id !== 'works-film-script'[\s\S]*classList.remove\('works-film-title-pending'\)[\s\S]*script#works-film-script.*defer/);
+  assert.match(layout, /classList.add\('works-film-pending'\)[\s\S]*target.id !== 'works-film-script'[\s\S]*classList.replace\('works-film-pending', 'works-film-ready'\)[\s\S]*script#works-film-script.*defer/);
   const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
   assert.match(script, /await Promise.all\(\[\s*depth,\s*waitForForeground\(\),\s*document.fonts.load/);
-  assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.remove\('works-film-title-pending'\)/);
-  assert.match(script, /revealTitle\(updateDepth\(\)\)/);
+  assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);
+  assert.match(script, /revealHero\(updateDepth\(\)\)/);
 });
 
 test('the theme gradient covers the black perforated stock but not the scrolling film or solid fill', () => {

@@ -170,7 +170,7 @@
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
-    async function revealTitle(depth) {
+    async function revealHero(depth) {
         try {
             const title = brand.querySelector('.artboard');
             const style = getComputedStyle(title);
@@ -181,7 +181,7 @@
             ]);
             resize();
         } finally {
-            root.classList.remove('works-film-title-pending');
+            root.classList.replace('works-film-pending', 'works-film-ready');
         }
     }
 
@@ -323,5 +323,5 @@
     watchPixelRatio();
     reduced.addEventListener('change', updateDepth);
     resize();
-    revealTitle(updateDepth());
+    revealHero(updateDepth());
 })();

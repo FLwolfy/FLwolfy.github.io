@@ -82,14 +82,9 @@
   }
 }
 
-.works-film-title-pending #header:has(.works-film) #brand {
+.works-film-pending #header:has(.works-film) :is(#brand, .works-film) {
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .works-film-hero.page-transition-arriving #header:has(.works-film) #brand {
-    animation-name: landing-fade-in;
-  }
+  opacity: 0;
 }
 
 .works-film-backdrop {
