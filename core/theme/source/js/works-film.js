@@ -1,7 +1,20 @@
-(() => {
-    const film = document.querySelector('.works-film');
+((initFilm) => {
     const root = document.documentElement;
-    if (!film) return;
+    const films = [...document.querySelectorAll('.works-film')];
+    if (!films.length) return;
+    const foreground = waitForForeground();
+    Promise.all(films.map(film => initFilm(film, foreground))).finally(() => {
+        root.classList.replace('works-film-pending', 'works-film-ready');
+    });
+
+    async function waitForForeground() {
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+        if (root.classList.contains('page-transition-pending')) {
+            await new Promise(resolve => document.addEventListener('page-transition-reveal', resolve, { once: true }));
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+})(async (film, foreground) => {
     const panel = film.closest('.browse-panel');
     const area = film.parentElement;
     const scroll = film.querySelector('.works-film-scroll');
@@ -65,7 +78,7 @@
         }
         if (selected === work) return current;
         selected = work;
-        panel.dispatchEvent(new CustomEvent('film-selection', { detail: frames[work].firstElementChild.href }));
+        panel?.dispatchEvent(new CustomEvent('film-selection', { detail: frames[work].firstElementChild.href }));
         return current;
     }
 
@@ -77,7 +90,7 @@
 
     function resize() {
         const previousWidth = width;
-        if (active) film.style.setProperty('--film-fit-width', `${Math.floor(area.clientHeight / filmAspect)}px`);
+        if (active && panel) film.style.setProperty('--film-fit-width', `${Math.floor(area.clientHeight / filmAspect)}px`);
         width = scroll.clientWidth;
         film.style.setProperty('--film-scroll-width', `${width}px`);
         if (active) {
@@ -146,23 +159,6 @@
         }).catch(() => null);
         render = await loading;
         if (!reduced.matches && render) setDepth(true);
-    }
-
-    async function waitForForeground() {
-        await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
-        if (root.classList.contains('page-transition-pending')) {
-            await new Promise(resolve => document.addEventListener('page-transition-reveal', resolve, { once: true }));
-        }
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
-
-    async function revealFilm(depth) {
-        try {
-            await Promise.all([depth, waitForForeground()]);
-            resize();
-        } finally {
-            root.classList.replace('works-film-pending', 'works-film-ready');
-        }
     }
 
     function stopMotion() {
@@ -279,7 +275,7 @@
     }, { capture: true });
     scroll.addEventListener('dragstart', event => event.preventDefault());
 
-    scroll.addEventListener('wheel', event => {
+    if (panel) scroll.addEventListener('wheel', event => {
         if (event.ctrlKey || (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY))) return;
         const delta = event.deltaX || event.deltaY;
         if (!delta || !event.cancelable || (!active && scroll.scrollWidth <= width)) return;
@@ -289,15 +285,20 @@
         setOffset(getOffset() + pixels);
         wheelTimer = setTimeout(() => glide(Math.max(-2, Math.min(2, pixels / 55))), 90);
     }, { passive: false });
-    scroll.addEventListener('keydown', event => {
+    function page(direction) {
+        const next = nearestSlot(snapDestination ?? getOffset()) + direction;
+        snap(active || panel ? next : wrap(next, frames.length));
+    }
+
+    (panel ? scroll : film).addEventListener('keydown', event => {
         const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
         if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
         event.preventDefault();
-        snap(nearestSlot(snapDestination ?? getOffset()) + direction);
+        page(direction);
     });
     window.addEventListener('pagehide', stopMotion);
-    panel.addEventListener('browse-panel-close', stopMotion);
-    panel.addEventListener('film-filter', ({ detail: { urls, href } }) => {
+    panel?.addEventListener('browse-panel-close', stopMotion);
+    panel?.addEventListener('film-filter', ({ detail: { urls, href } }) => {
         stopMotion();
         frames = urls.map(url => available.get(url)).filter(Boolean);
         film.hidden = !frames.length;
@@ -314,7 +315,7 @@
         resize();
         updateSelection();
     });
-    panel.addEventListener('film-seek', ({ detail }) => {
+    panel?.addEventListener('film-seek', ({ detail }) => {
         if (frames[detail]) snap(frameSlot(detail));
     });
     const observer = new ResizeObserver(resize);
@@ -324,5 +325,82 @@
     watchPixelRatio();
     reduced.addEventListener('change', updateDepth);
     resize();
-    revealFilm(updateDepth());
-})();
+
+    if (!panel && frames.length > 1) bindShowcase();
+    await Promise.all([updateDepth(), foreground]);
+    resize();
+
+    function bindShowcase() {
+        const browse = document.getElementById('browse-panel');
+        let idleTimer, autoFrame, wheelAt = -Infinity, wheelDirection = 0, wheelDistance = 0, paged = false;
+
+        function canAutoScroll() {
+            const { top, bottom } = film.getBoundingClientRect();
+            return !reduced.matches && !document.hidden && !drag && !film.matches(':hover, :focus-within') &&
+                !browse?.parentElement.hasAttribute('data-open') && bottom > 0 && top < innerHeight;
+        }
+
+        function resetIdle() {
+            clearTimeout(idleTimer);
+            cancelAnimationFrame(autoFrame);
+            if (canAutoScroll()) idleTimer = setTimeout(startAutoScroll, 5000);
+        }
+
+        function startAutoScroll() {
+            if (!canAutoScroll() || !pitch) return;
+            if (!active) {
+                page(1);
+                resetIdle();
+                return;
+            }
+            let previous;
+            function advance(now) {
+                if (!active) return;
+                if (previous !== undefined) position += Math.min(now - previous, 50) / 4500;
+                previous = now;
+                requestPaint();
+                autoFrame = requestAnimationFrame(advance);
+            }
+            autoFrame = requestAnimationFrame(advance);
+        }
+
+        film.querySelectorAll('[data-film-step]').forEach(button => {
+            button.addEventListener('click', () => page(Number(button.dataset.filmStep)));
+        });
+        film.addEventListener('wheel', event => {
+            if (event.ctrlKey || !event.cancelable) return;
+            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+            if (!delta) return;
+            event.preventDefault();
+            if (event.timeStamp - wheelAt > 180) {
+                paged = false;
+                wheelDirection = 0;
+                wheelDistance = 0;
+            }
+            wheelAt = event.timeStamp;
+            if (paged) return;
+            const direction = Math.sign(delta);
+            if (wheelDirection !== direction) wheelDistance = 0;
+            wheelDirection = direction;
+            wheelDistance += Math.abs(delta) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width : 1);
+            if (wheelDistance >= 16) {
+                paged = true;
+                page(direction);
+            }
+        }, { passive: false });
+        for (const event of ['pointerenter', 'pointerleave', 'pointerdown', 'focusin', 'keydown', 'click', 'wheel']) {
+            film.addEventListener(event, resetIdle, { passive: true });
+        }
+        film.addEventListener('focusout', () => queueMicrotask(resetIdle));
+        for (const event of ['pointerup', 'pointercancel', 'scroll', 'pageshow']) window.addEventListener(event, resetIdle, { passive: true });
+        window.addEventListener('pagehide', () => {
+            clearTimeout(idleTimer);
+            cancelAnimationFrame(autoFrame);
+        });
+        browse?.addEventListener('browse-panel-open', resetIdle);
+        browse?.addEventListener('browse-panel-close', resetIdle);
+        document.addEventListener('visibilitychange', resetIdle);
+        reduced.addEventListener('change', resetIdle);
+        foreground.then(resetIdle);
+    }
+});

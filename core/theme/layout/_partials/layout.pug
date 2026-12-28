@@ -147,16 +147,18 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                         block hero
                             if enableCover && (enableFixedCover || covers)
                                 img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
-                if worksList || workDetail
+                if workDetail
                     .works-film-stock.works-film-stock-top(aria-hidden="true")
+                if worksList && hasFilmPanel
+                    != partial('_partials/works-film.pug', { pinnedWorks, heroFilm: true })
                 block heroContent
                 if !page.landingOnly
                     button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
                         svg(viewBox="0 0 24 24" aria-hidden="true" focusable="false")
                             path(d="m4 8 8 8 8-8")
             block belowHero
-                main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || workDetail, 'works-film-body': worksList || workDetail})
-                    if worksList || workDetail
+                main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || workDetail, 'works-film-body': workDetail})
+                    if workDetail
                         .works-film-stock.works-film-stock-bottom(aria-hidden="true")
                     div(class="inner")
                         div(id="main" class="pjax")
