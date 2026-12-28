@@ -356,6 +356,18 @@ test('the blog hero keeps the cover layers and the browse panel owns the only po
   assert.doesNotMatch(track, /scoreboard|No records yet|Selected Mods|osu! cookie|lazer|star rating|PUBLISHED|PINNED|difficulty/i);
 });
 
+test('the Blog body background fades over the cover without shifting the content or intercepting clicks', () => {
+  const file = fileURLToPath(new URL('../theme/source/css/page.styl', import.meta.url));
+  const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
+  const css = stylus(readFileSync(file, 'utf8')).include(cssDir).set('filename', file)
+    .define('hexo-config', function (key) {
+      return key.val === 'index.cover' || key.val === 'footer.icon.color' ? 'none' : false;
+    })
+    .render();
+  assert.match(css, /\.blog-wheel-hero main \{\s*position: relative;\s*\}/);
+  assert.match(css, /\.blog-wheel-hero main::before \{[^}]*bottom: 100%;[^}]*height: 24px;[^}]*background: linear-gradient\(var\(--grey-1-a0\), var\(--grey-1\)\);[^}]*pointer-events: none;/);
+});
+
 test('wheel summary places the description before stats, and the preview contains only article content', () => {
   const track = readFileSync(new URL('../theme/layout/_partials/third-party/track.pug', import.meta.url), 'utf8');
   const [, summary] = track.split(/^mixin /m).slice(1, 3);

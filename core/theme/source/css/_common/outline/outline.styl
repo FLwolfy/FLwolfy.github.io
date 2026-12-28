@@ -29,6 +29,20 @@ main {
   }
 }
 
+.blog-wheel-hero main {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: $space-24;
+    background: linear-gradient(var(--grey-1-a0), var(--grey-1));
+    pointer-events: none;
+  }
+}
+
 #main {
   position: relative;
   z-index: $zindex-2;
