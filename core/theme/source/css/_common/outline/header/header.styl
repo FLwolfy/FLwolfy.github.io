@@ -17,7 +17,7 @@
   position: absolute;
   z-index: $zindex-3;
   left: 50%;
-  bottom: -($space-40);
+  bottom: $space-8;
   translate: -50% 0;
   display: grid;
   place-items: center;
@@ -359,21 +359,19 @@ $landing-rise-easing = cubic-bezier(.42, 0, .16, 1);
 }
 
 .publication-hero {
-  --hero-wave-height: clamp($space-50, $viewport-height-15, $space-150);
+  --hero-title-inset: clamp($space-50, $viewport-height-15, $space-150);
+
+  #header {
+    height: $viewport-height-100;
+    height: $dynamic-viewport-height-100;
+  }
 
   +mobile() {
-    --hero-wave-height: clamp($space-50, $viewport-height-10, $space-150);
+    --hero-title-inset: clamp($space-50, $viewport-height-10, $space-150);
   }
 
   #brand {
-    height: "calc(%s - var(--hero-wave-height))" % $viewport-height-100;
-    height: "calc(%s - var(--hero-wave-height))" % $dynamic-viewport-height-100;
-  }
-
-  #waves {
-    z-index: $zindex-1;
-    position: relative;
-    pointer-events: none;
+    height: calc(100% - var(--hero-title-inset));
   }
 }
 

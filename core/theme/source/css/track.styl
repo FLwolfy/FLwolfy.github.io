@@ -1,27 +1,8 @@
 @import "_variables";
 @import "_mixins";
 
-.blog-wheel-hero {
-  .hero-scroll-down {
-    +mobile() {
-      bottom: -($space-48);
-    }
-  }
-
-  #nav:not(.show) {
-    background: unquote('color-mix(in srgb, var(--landscape-sky) 80%, transparent)');
-  }
-
-  #waves {
-    position: relative;
-    z-index: $zindex-1;
-    pointer-events: none;
-  }
-
-  #waves + main::before {
-    z-index: $zindex-1;
-  }
-
+.blog-wheel-hero #nav:not(.show) {
+  background: unquote('color-mix(in srgb, var(--landscape-sky) 80%, transparent)');
 }
 
 .wheel-panel-covers {

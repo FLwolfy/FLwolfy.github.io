@@ -18,7 +18,17 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.match(heroTitle, /h1\.home-title.*\n\s*span\.home-title-text.*= label/);
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.match(heroTitle, /if subtitle\n\s+p\.meta\.home-subtitle.*subtitle/);
-  assert.match(landing, /^block belowHero\s*$/m);
+  assert.match(landing, /^block belowHero\n\s+#waves\n\s+svg\(class="waves"/m);
+  assert.match(landing, /^block landingEffects\n\s+if theme\.widgets\.fish && page\.home\.fish\n\s+!= partial\('_partials\/third-party\/fish\.pug'\)\n\s+if theme\.widgets\.petalsImage\n\s+script\(src=.*\/petals\.js'/m);
+  assert.match(layout, /^\s+block landingEffects$/m);
+  assert.doesNotMatch(layout, /fish\.pug|petals\.js|gentle-wave/);
+  const dom = readFileSync(new URL('../theme/client/pjax/domInit.ts', import.meta.url), 'utf8');
+  assert.match(dom, /const waves = document\.getElementById\('waves'\)\s+if \(waves\) \{[\s\S]*?\.observe\(waves\)/);
+  const siteInit = readFileSync(new URL('../theme/client/pjax/siteInit.ts', import.meta.url), 'utf8');
+  assert.match(siteInit, /if \(__shokax_fireworks__ && document\.documentElement\.classList\.contains\('landing-only'\)\) \{\s*import\('mouse-firework'\)/);
+  const scripts = readFileSync(new URL('../theme/scripts/generaters/script.js', import.meta.url), 'utf8');
+  assert.match(scripts, /const landingScripts = new Set\(Object\.entries\(resultApp\.metafile\.outputs\)[\s\S]*?mouse-firework/);
+  assert.match(scripts, /'preloadjs'[\s\S]*?&& !landingScripts\.has\(basename\(file\.path\)\)/);
   const ridge = readFileSync(new URL('../theme/layout/_mixin/activity-ridge.pug', import.meta.url), 'utf8');
   assert.match(ridge, /data-activity=mountain\.activity/);
   assert.doesNotMatch(landing, /hero-backdrop/);
@@ -31,7 +41,8 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   const css = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(css, /\.landing-only #container \{\s*height: 100vh;\s*height: 100dvh;/);
   assert.match(css, /\.landing-only #brand \.home-title,\s*\.publication-hero #brand \.home-title \{[^}]*font-size: [^;]+;[^}]*line-height: 1\.2;/);
-  assert.match(css, /\.publication-hero #brand \{[^}]*height: calc\(100dvh - var\(--hero-wave-height\)\)/);
+  assert.match(css, /\.publication-hero #header \{\s*height: 100vh;\s*height: 100dvh;/);
+  assert.match(css, /\.publication-hero #brand \{[^}]*height: calc\(100% - var\(--hero-title-inset\)\)/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{\s*overflow: clip;/);
   assert.match(css, /\.landing-only,\s*\.landing-only body \{[^}]*overscroll-behavior: none;/);
   assert.match(css, /\.landing-only \.hero-landscape \{[^}]*fill: var\(--landscape-ink\);/);
@@ -308,9 +319,11 @@ test('host widgets are explicitly enabled through theme configuration', () => {
   const site = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
   const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
+  const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
   for (const widget of ['titleTyping', 'fish', 'osuWheel', 'postCalendar', 'petalsImage']) {
     assert.ok(!theme.widgets[widget] && site.widgets[widget]);
-    assert.ok(layout.includes(`if theme.widgets.${widget}`));
+    const template = ['fish', 'petalsImage'].includes(widget) ? landing : layout;
+    assert.ok(template.includes(`if theme.widgets.${widget}`));
   }
 });
 
@@ -364,7 +377,7 @@ test('the blog hero keeps the cover layers and the browse panel owns the only po
   const layout = theme('layout/_partials/layout.pug');
   const index = theme('layout/index.pug');
   assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasListHero\n\s+include publication-hero.pug/);
-  assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?div\(id="waves"\)/);
+  assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?block belowHero/);
   assert.match(layout, /#browse-panel\.browse-panel[\s\S]*?!= partial\('_partials\/third-party\/track\.pug'/);
   assert.equal((layout.match(/img\.wheel-hero-cover/g) || []).length, 4);
   assert.match(layout, /blogList \|\| is_post\(\).*site.posts.sort\('-date'\)/);
@@ -923,7 +936,7 @@ test('only detail pages opt in to the content panel', () => {
   assert.match(outline, /\+mobile\(\) \{\s*> \.wrap \{\s*padding: \$content-mobile-padding \$space-16;\s*> \.post\.block \{\s*padding-inline: 0;/);
 });
 
-test('the sticky TOC shares the visible nav offset and the waves fade over two grid units', () => {
+test('the sticky TOC shares the visible nav offset', () => {
   const cssDir = fileURLToPath(new URL('../theme/source/css/', import.meta.url));
   const styles = stylus(`
     @import '_mixins'
@@ -932,7 +945,6 @@ test('the sticky TOC shares the visible nav offset and the waves fade over two g
       return 'left'
     @import '_common/outline/sidebar/sidebar'
     @import '_common/outline/header/tool'
-    @import '_common/outline/header/waves'
   `.replace(/^    /gm, '')).include(cssDir).render();
   assert.match(styles, /#sidebar \{[^}]*position: sticky;[^}]*height: calc\(100dvh - var\(--toc-offset\)\);[^}]*top: var\(--toc-offset\);[^}]*transition: top 200ms ease-in-out/);
   assert.match(styles, /body:has\(#nav\.show\.up\) #sidebar \{\s*--toc-offset: 52px;/);
@@ -942,5 +954,4 @@ test('the sticky TOC shares the visible nav offset and the waves fade over two g
   assert.match(styles, /\.contents \.toc-link \{[^}]*display: flex;/);
   assert.match(styles, /\.contents \.toc-number \{[^}]*flex: none;/);
   assert.match(styles, /\.contents \.toc-text \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;[^}]*overflow-wrap: anywhere;/);
-  assert.match(styles, /#waves \+ main::before \{[^}]*top: -16px;[^}]*height: 16px;[^}]*background: linear-gradient\(to bottom, transparent, var\(--grey-1\)\);/);
 });

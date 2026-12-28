@@ -154,15 +154,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
                         svg(viewBox="0 0 24 24" aria-hidden="true" focusable="false")
                             path(d="m4 8 8 8 8-8")
-            div(id="waves")
-                svg(class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto")
-                    defs
-                        path(id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z")
-                    g(class="parallax")
-                        use(xlink:href="#gentle-wave" x="48" y="0")
-                        use(xlink:href="#gentle-wave" x="48" y="3")
-                        use(xlink:href="#gentle-wave" x="48" y="5")
-                        use(xlink:href="#gentle-wave" x="48" y="7")
             block belowHero
                 main(class={'no-sidebar': !tocMarkup, 'content-detail': is_post() || workDetail, 'works-film-body': worksList || workDetail})
                     if worksList || workDetail
@@ -235,9 +226,6 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if !page.landingOnly
             script(src=url_for(theme.statics + theme.js + '/hero-scroll.js?v=' + _wheel_version()) defer)
 
-        if theme.widgets.fish && (!page.landingOnly || page.home.fish)
-            != partial('_partials/third-party/fish.pug')
-        if theme.widgets.petalsImage
-            script(src=url_for(theme.statics + theme.js + '/petals.js') data-image=url_for(theme.widgets.petalsImage))
+        block landingEffects
         if theme.widgets.postCalendar
             != partial('_partials/third-party/site-data.pug')

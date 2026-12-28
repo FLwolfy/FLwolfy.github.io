@@ -249,6 +249,8 @@ test('the film sits below the shared controls and the themed sprocket bands are 
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
   assert.match(css, /\.works-film-stock-top\s*\{\s*top: 0;/);
+  assert.match(css, /:is\(\.works-film-hero,\s*\.works-film-detail\) \.hero-scroll-down\s*\{\s*bottom: calc\(var\(--film-band-height\) \+ 8px\);/);
+  assert.match(css, /\.works-film-detail #brand\s*\{\s*position: absolute;/);
   assert.match(css, /\.works-film-body > \.works-film-stock-bottom\s*\{\s*bottom: 100%;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
   assert.match(css, /\.works-film\[data-depth\]\s*\{\s*width: var\(--film-fit-width, 100%\);\s*max-width: 100%;\s*height: var\(--film-depth-height, var\(--film-frame-height\)\);/);

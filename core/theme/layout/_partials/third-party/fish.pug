@@ -3,11 +3,7 @@ script(src=url_for(theme.statics + theme.js + '/fish.js') defer)
 script.
   (function(){
     function startFish(){
-      // 获取全局 waves 容器
-      var page = document.documentElement.classList;
-      var layer = document.getElementById(
-        page.contains('landing-only') ? 'waves' : page.contains('publication-hero') ? 'header' : 'imgs'
-      );
+      const layer = document.getElementById('waves');
       if(!layer) return;
 
       // 创建 fish 容器

@@ -1,5 +1,5 @@
 const env = require('../../package.json');
-const { join } = require('node:path');
+const { basename, join } = require('node:path');
 const { build } = require('esbuild');
 const { getVendorLink } = require('../utils');
 const { htmlTag, url_for } = require('hexo-util');
@@ -36,6 +36,7 @@ hexo.extend.generator.register('script', async function(locals) {
     };
     const resultApp = await build({
         write: false,
+        metafile: true,
         entryPoints: [
             join(hexo.theme_dir, 'client/pjax/siteInit.ts')
         ],
@@ -74,6 +75,9 @@ hexo.extend.generator.register('script', async function(locals) {
             shokax_siteURL: "'" + config.url + "'"
         }
     });
+    const landingScripts = new Set(Object.entries(resultApp.metafile.outputs)
+        .filter(([, output]) => /(?:^|\/)mouse-firework\//.test(output.entryPoint || ''))
+        .map(([path]) => basename(path)));
     const res = [];
     resultApp.outputFiles.forEach((file)=>{
         let fileName = '';
@@ -102,7 +106,7 @@ hexo.extend.generator.register('script', async function(locals) {
     hexo.extend.helper.register('preloadjs', function() {
         let resultHtml = '';
         res.forEach((file)=>{
-            if (file.path.endsWith('.js')) {
+            if (file.path.endsWith('.js') && !landingScripts.has(basename(file.path))) {
                 resultHtml += htmlTag('link', {
                     rel: 'modulepreload',
                     href: url_for.call(this, file.path)

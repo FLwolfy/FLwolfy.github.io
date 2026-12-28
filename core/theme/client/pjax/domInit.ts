@@ -208,20 +208,14 @@ export default function domInit () {
 
   const createIntersectionObserver = () => {
     // waves在视口外时停止动画
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        document.querySelectorAll('.parallax>use').forEach(i => {
-          i.classList.remove('stop-animation')
+    const waves = document.getElementById('waves')
+    if (waves) {
+      new IntersectionObserver(([entry]) => {
+        waves.querySelectorAll('.parallax > use').forEach(wave => {
+          wave.classList.toggle('stop-animation', !entry.isIntersecting)
         })
-      } else {
-        document.querySelectorAll('.parallax>use').forEach(i => {
-          i.classList.add('stop-animation')
-        })
-      }
-    }, {
-      root: null,
-      threshold: 0.2
-    }).observe(document.getElementById('waves'))
+      }, { threshold: 0.2 }).observe(waves)
+    }
 
     // sakura在视口外时停止动画
     const footerIcon = document.querySelector('.with-love')
