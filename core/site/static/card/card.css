@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --surface: #edf1f5;
+  --panel: #f8f0eb;
+  --ink: #1f2937;
+  --muted: #5b6473;
+  --edge: #c8d2e0;
+  --accent: #925038;
+  --button-ink: #fff;
+  --space: 8px;
+  --space-half: 4px;
+  --control-radius: 8px;
+  --panel-radius: 16px;
+  --content-width: 1120px;
+  --stroke: 1px;
+}
+
+:root[data-card-theme="dark"] {
+  color-scheme: dark;
+  --surface: #11161d;
+  --panel: #242129;
+  --ink: #f0e6df;
+  --muted: #b8adb0;
+  --edge: #4a4149;
+  --accent: #efb39a;
+  --button-ink: #241815;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-card-theme]) {
+    color-scheme: dark;
+    --surface: #11161d;
+    --panel: #242129;
+    --ink: #f0e6df;
+    --muted: #b8adb0;
+    --edge: #4a4149;
+    --accent: #efb39a;
+    --button-ink: #241815;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: calc(var(--space) * 3) calc(var(--space) * 2);
+  background: var(--surface);
+  color: var(--ink);
+  font: 1rem/1.5 Inter, system-ui, sans-serif;
+}
+main { max-width: var(--content-width); margin-inline: auto; }
+header { margin-bottom: calc(var(--space) * 2); }
+h1 { margin: var(--space) 0 0; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+p { margin: var(--space) 0; color: var(--muted); }
+a { color: var(--accent); }
+.actions, [role="group"] { display: flex; flex-wrap: wrap; gap: var(--space); }
+.actions { align-items: center; }
+.actions :is(button, a) {
+  padding: calc(var(--space) + var(--space-half)) calc(var(--space) * 2);
+  border: var(--stroke) solid var(--edge);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.actions :is(.primary, [aria-pressed="true"]) { background: var(--accent); color: var(--button-ink); }
+button:disabled { opacity: .65; cursor: wait; }
+#preview { display: block; width: 100%; height: auto; border-radius: var(--panel-radius); }
+#quote { font-style: italic; }
