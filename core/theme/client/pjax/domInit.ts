@@ -202,38 +202,4 @@ export default function domInit () {
     } else showContents.remove()
   }
 
-  // ==============================
-  // 视口观察器
-  // ==============================
-
-  const createIntersectionObserver = () => {
-    // waves在视口外时停止动画
-    const waves = document.getElementById('waves')
-    if (waves) {
-      new IntersectionObserver(([entry]) => {
-        waves.querySelectorAll('.parallax > use').forEach(wave => {
-          wave.classList.toggle('stop-animation', !entry.isIntersecting)
-        })
-      }, { threshold: 0.2 }).observe(waves)
-    }
-
-    // sakura在视口外时停止动画
-    const footerIcon = document.querySelector('.with-love')
-    if (!footerIcon) return
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        document.querySelectorAll('.with-love>i').forEach(i => {
-          i.classList.remove('stop-animation')
-        })
-      } else {
-        document.querySelectorAll('.with-love>i').forEach(i => {
-          i.classList.add('stop-animation')
-        })
-      }
-    }, {
-      root: null,
-      threshold: 0.2
-    }).observe(footerIcon)
-  }
-  createIntersectionObserver()
 }

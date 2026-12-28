@@ -11,7 +11,7 @@ http://localhost:4321/. No template changes are needed:
 | `sky.image` | Sky image under `home/assets/` (WebP, AVIF, PNG or JPEG); set `sky: false` to hide it |
 | `sky.fadeStart`, `sky.fadeEnd` | Hero-height percentages where the sky starts fading and becomes fully transparent |
 | `sky.lightOpacity` | Overall sky opacity in light mode (0 to 1); dark mode always uses 1 before the height fade |
-| `mountains`, `fish` | Set either to `false` to hide that layer on the homepage |
+| `mountains` | Set to `false` to hide the mountains on the homepage |
 | `intro.typingDelay` | Milliseconds per typewriter step, from 0 to 300 (currently 60) |
 | `intro.ink.jets` | Number of equally spaced jets, from 1 to 24 |
 | `intro.ink.darkBrightness` | Dark-theme ink brightness from 0 to 1; set `intro.ink: false` to skip ink entirely |

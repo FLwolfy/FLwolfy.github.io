@@ -10,7 +10,6 @@ sky:
   fadeEnd: 58
   lightOpacity: 0.42
 mountains: true
-fish: true
 intro:
   typingDelay: 60
   ink:

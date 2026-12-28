@@ -16,11 +16,10 @@ excerpts to the post wheel on sites that run the Pagefind CLI against the genera
 output. Without the index, the wheel searches post metadata.
 
 The layout renders optional widgets directly. Enable `widgets.titleTyping`,
-`widgets.fish`, `widgets.osuWheel` or `widgets.postCalendar` in the host's
+`widgets.osuWheel` or `widgets.postCalendar` in the host's
 theme config. The post index hero uses a staggered post selector with a cover
 backdrop, metadata, and search, category and tag filters.
-The background shows the targeted post's cover or falls back to a theme gradient. Set
-`widgets.petalsImage` to the public URL of a host-owned sprite to show petals.
+The background shows the targeted post's cover or falls back to a theme gradient.
 These widgets are disabled by default.
 
 Enable `widgets.pageTransition` for animated same-origin navigation. It is off

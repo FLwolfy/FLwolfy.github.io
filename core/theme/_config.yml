@@ -11,8 +11,6 @@ open_graph:
 widgets:
   titleTyping: false
   pageTransition: false
-  fish: false
-  petalsImage:
   osuWheel: false
   postCalendar: false
 
@@ -34,7 +32,6 @@ homeConfig:
 # 请关闭所有不使用的模块以优化主题 js 体积和性能
 modules:
   debug: false # 启用调试模式
-  fireworks: true # 启用鼠标点击烟花特效
   visibilityListener: true # 启用可见度监听器，当你不需要页面标题随标签页切换而变化可关闭
   tabs: true # 启用选项卡扩展支持
   quiz: true # 启用文章内问题扩展支持
@@ -64,37 +61,6 @@ visitor:
 darkmode: true
 
 auto_scroll: false
-
-# 显示的动画(烟花)
-# 参阅 https://github.com/D-Sketon/mouse-firework
-fireworks:
-  enable: true
-  options:
-    excludeElements: ["a"]
-    particles:
-      - shape: circle
-        move: ["emit"]
-        easing: easeOutExpo
-        colors:
-          - "rgba(180,120,255,0.9)"  # 紫色，更亮更柔和
-          - "rgba(255,180,120,0.9)"  # 橙色，更亮
-          - "rgba(120,180,255,0.9)"  # 蓝色，更亮
-        number: 15                   # 粒子数量减少，动画更轻快
-        duration: [900, 1300]        # 略短持续时间
-        shapeOptions:
-          radius: [3, 6]             # 半径更小
-          alpha: 0.9                 # 增加透明度效果
-          lineWidth: 2               # 线条更细，视觉更轻盈
-      - shape: circle
-        move: ["diffuse"]
-        easing: easeOutExpo
-        colors: ["rgba(255,255,255,0.7)"] # 白色扩散粒子
-        number: 1
-        duration: [900, 1300]
-        shapeOptions:
-          radius: 5
-          alpha: 0.5
-          lineWidth: 3
 
 font:
   enable: true

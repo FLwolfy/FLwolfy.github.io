@@ -13,12 +13,6 @@ const siteInit = async () => {
   }
   initThemeColor()
 
-  if (__shokax_fireworks__ && document.documentElement.classList.contains('landing-only')) {
-    import('mouse-firework').then((firework) => {
-      firework.default(CONFIG.fireworks)
-    })
-  }
-
   window.addEventListener('scroll', scrollHandle, {
     passive: true
   })

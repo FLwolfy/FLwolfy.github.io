@@ -76,7 +76,6 @@ function readHome(root) {
     fail('github', 'must be a GitHub username');
   }
   boolean(home.mountains, 'mountains');
-  boolean(home.fish, 'fish');
   if (home.sky != null && home.sky !== false) {
     const { image, fadeStart, fadeEnd, lightOpacity = 1 } = home.sky;
     asset(image, 'sky.image', 'avif|webp|png|jpe?g');

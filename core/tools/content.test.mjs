@@ -50,7 +50,7 @@ test('homepage settings validate intro options and activity data', t => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'home'));
   const write = (name, data) => writeFileSync(join(root, 'home', name), JSON.stringify(data));
-  const home = { title: 'Example', github: 'example', mountains: false, fish: false,
+  const home = { title: 'Example', github: 'example', mountains: false,
     intro: { typingDelay: 0, ink: false } };
   write('home.yml', home);
   assert.deepEqual(readHome(root), home);

@@ -3,8 +3,12 @@ include _mixin/activity-ridge.pug
 
 block pageStyles
     != _css('post.css')
+    != _css('fish.css')
 
 block head
+    script(src=url_for(theme.statics + theme.js + '/fish.js') defer)
+    script(src=url_for(theme.statics + theme.js + '/petals.js') data-image=url_for('/assets/core/sakura.png') defer)
+    != _js('landing-fireworks.js')
     if page.mountains.some(mountain => mountain.activity)
         script(src=url_for(theme.statics + theme.js + '/landing-ridge.js') defer)
 
@@ -29,9 +33,5 @@ block belowHero
                 use(xlink:href="#gentle-wave" x="48" y="3")
                 use(xlink:href="#gentle-wave" x="48" y="5")
                 use(xlink:href="#gentle-wave" x="48" y="7")
-
-block landingEffects
-    if theme.widgets.fish && page.home.fish
-        != partial('_partials/third-party/fish.pug')
-    if theme.widgets.petalsImage
-        script(src=url_for(theme.statics + theme.js + '/petals.js') data-image=url_for(theme.widgets.petalsImage))
+        #jsi-flying-fish-container(aria-hidden="true")
+    canvas#canvas_float(aria-hidden="true")

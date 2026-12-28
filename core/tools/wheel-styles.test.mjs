@@ -56,7 +56,7 @@ test('straight-edged cards use the article card radius and keep their cover trea
   assert.doesNotMatch(css, /lazer|difficulty/);
 });
 
-test('the wheel uses its panel bounds and the fish attach to the homepage waves', () => {
+test('the wheel uses its panel bounds', () => {
   const file = fileURLToPath(new URL('../theme/source/css/track.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).include(cssFolder).set('filename', file).render();
   assert.match(css, /\.osu-wheel \{[^}]*bottom: 0;/);
@@ -64,10 +64,6 @@ test('the wheel uses its panel bounds and the fish attach to the homepage waves'
   const script = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
   assert.doesNotMatch(script, /#waves \+ main|--wheel-viewport-bottom/);
   assert.match(script, /panel.addEventListener\('browse-panel-open', startAnimation\)/);
-  const fish = readFileSync(new URL('../theme/layout/_partials/third-party/fish.pug', import.meta.url), 'utf8');
-  assert.match(fish, /const layer = document\.getElementById\('waves'\);/);
-  const fishCss = stylus("@import 'fish'").include(cssFolder).render();
-  assert.doesNotMatch(fishCss, /\.publication-hero/);
 });
 
 test('cover loaders compensate for card transforms and keep a fixed viewport-right gap', () => {

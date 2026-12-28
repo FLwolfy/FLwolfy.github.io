@@ -1,5 +1,5 @@
 const env = require('../../package.json');
-const { basename, join } = require('node:path');
+const { join } = require('node:path');
 const { build } = require('esbuild');
 const { getVendorLink } = require('../utils');
 const { htmlTag, url_for } = require('hexo-util');
@@ -31,15 +31,14 @@ hexo.extend.generator.register('script', async function(locals) {
         },
         experiments: {
             copyrightLength: theme.experiments.copyrightLength
-        },
-        fireworks: theme.fireworks && theme.fireworks.enable && theme.fireworks.options ? theme.fireworks.options : undefined
+        }
     };
     const resultApp = await build({
         write: false,
-        metafile: true,
-        entryPoints: [
-            join(hexo.theme_dir, 'client/pjax/siteInit.ts')
-        ],
+        entryPoints: {
+            siteInit: join(hexo.theme_dir, 'client/pjax/siteInit.ts'),
+            'landing-fireworks': join(hexo.theme_dir, 'client/landing-fireworks.ts')
+        },
         bundle: true,
         outdir: 'shokaxTemp',
         tsconfigRaw: {
@@ -66,7 +65,6 @@ hexo.extend.generator.register('script', async function(locals) {
         splitting: true,
         define: {
             __shokax_VL__: theme.modules.visibilityListener ? 'true' : 'false',
-            __shokax_fireworks__: theme.fireworks && theme.fireworks.enable && theme.fireworks.options && theme.modules.fireworks ? 'true' : 'false',
             __shokax_outime__: theme.outime.enable ? 'true' : 'false',
             __shokax_tabs__: theme.modules.tabs ? 'true' : 'false',
             __shokax_quiz__: theme.modules.quiz ? 'true' : 'false',
@@ -75,9 +73,6 @@ hexo.extend.generator.register('script', async function(locals) {
             shokax_siteURL: "'" + config.url + "'"
         }
     });
-    const landingScripts = new Set(Object.entries(resultApp.metafile.outputs)
-        .filter(([, output]) => /(?:^|\/)mouse-firework\//.test(output.entryPoint || ''))
-        .map(([path]) => basename(path)));
     const res = [];
     resultApp.outputFiles.forEach((file)=>{
         let fileName = '';
@@ -106,7 +101,7 @@ hexo.extend.generator.register('script', async function(locals) {
     hexo.extend.helper.register('preloadjs', function() {
         let resultHtml = '';
         res.forEach((file)=>{
-            if (file.path.endsWith('.js') && !landingScripts.has(basename(file.path))) {
+            if (file.path.endsWith('.js') && file.path !== theme.js + '/landing-fireworks.js') {
                 resultHtml += htmlTag('link', {
                     rel: 'modulepreload',
                     href: url_for.call(this, file.path)

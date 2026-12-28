@@ -19,16 +19,15 @@ test('landing opts out of content below the hero and fits the dynamic viewport',
   assert.doesNotMatch(landing, /a\.logo\b/);
   assert.match(heroTitle, /if subtitle\n\s+p\.meta\.home-subtitle.*subtitle/);
   assert.match(landing, /^block belowHero\n\s+#waves\n\s+svg\(class="waves"/m);
-  assert.match(landing, /^block landingEffects\n\s+if theme\.widgets\.fish && page\.home\.fish\n\s+!= partial\('_partials\/third-party\/fish\.pug'\)\n\s+if theme\.widgets\.petalsImage\n\s+script\(src=.*\/petals\.js'/m);
-  assert.match(layout, /^\s+block landingEffects$/m);
-  assert.doesNotMatch(layout, /fish\.pug|petals\.js|gentle-wave/);
+  assert.match(landing, /^block head\n\s+script\(src=.*\/fish\.js'\) defer\)\n\s+script\(src=.*\/petals\.js'.* defer\)\n\s+!= _js\('landing-fireworks\.js'\)/m);
+  assert.match(landing, /#jsi-flying-fish-container\(aria-hidden="true"\)\n\s+canvas#canvas_float/);
+  assert.doesNotMatch(layout, /fish\.(?:pug|js)|petals\.js|gentle-wave|landing-fireworks/);
   const dom = readFileSync(new URL('../theme/client/pjax/domInit.ts', import.meta.url), 'utf8');
-  assert.match(dom, /const waves = document\.getElementById\('waves'\)\s+if \(waves\) \{[\s\S]*?\.observe\(waves\)/);
+  assert.doesNotMatch(dom, /stop-animation|\.parallax > use/);
   const siteInit = readFileSync(new URL('../theme/client/pjax/siteInit.ts', import.meta.url), 'utf8');
-  assert.match(siteInit, /if \(__shokax_fireworks__ && document\.documentElement\.classList\.contains\('landing-only'\)\) \{\s*import\('mouse-firework'\)/);
+  assert.doesNotMatch(siteInit, /fireworks|mouse-firework/);
   const scripts = readFileSync(new URL('../theme/scripts/generaters/script.js', import.meta.url), 'utf8');
-  assert.match(scripts, /const landingScripts = new Set\(Object\.entries\(resultApp\.metafile\.outputs\)[\s\S]*?mouse-firework/);
-  assert.match(scripts, /'preloadjs'[\s\S]*?&& !landingScripts\.has\(basename\(file\.path\)\)/);
+  assert.match(scripts, /'preloadjs'[\s\S]*?&& file\.path !== theme\.js \+ '\/landing-fireworks\.js'/);
   const ridge = readFileSync(new URL('../theme/layout/_mixin/activity-ridge.pug', import.meta.url), 'utf8');
   assert.match(ridge, /data-activity=mountain\.activity/);
   assert.doesNotMatch(landing, /hero-backdrop/);
@@ -235,11 +234,11 @@ test('landing ink fires simultaneous, evenly spaced jets with a random rotation 
   assert.equal(new Set(baseline.dye.map(([, , dx, dy]) => `${Math.sign(dx)},${Math.sign(dy)}`)).size, 4);
 });
 
-test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz', () => {
-  function simulate(name, hz, lastFrame = 2000, resume = false, pending = false, reduced = false) {
+test('fish and petals preserve their 60 Hz pace regardless of scroll position', () => {
+  function simulate(name, hz, lastFrame = 2000, resume = false, scrollY = 0) {
     const source = readFileSync(new URL(`../theme/source/js/${name}.js`, import.meta.url), 'utf8');
     const draws = [];
-    const window = { innerWidth: 1000, innerHeight: 600, scrollY: 0, matchMedia: () => ({ matches: reduced }) };
+    const window = { innerWidth: 1000, innerHeight: 600, scrollY, addEventListener() {} };
     const container = { offsetWidth: 1000, offsetHeight: 140, appendChild() {} };
     const context = new Proxy({
       clearRect: () => { draws.length = 0; },
@@ -250,33 +249,22 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
     const document = {
       currentScript: { dataset: { image: 'sakura.png' } },
       createElement: () => canvas,
-      getElementById: () => container,
+      getElementById: id => id === 'canvas_float' ? canvas : container,
       body: container,
-      documentElement: { classList: { contains: name => pending && name === 'page-transition-pending' } },
-      addEventListener: (name, fn) => { if (name === 'page-transition-reveal') reveal = fn; },
+      documentElement: {},
     };
     const requestAnimationFrame = fn => { draw = fn; return 1; };
-    let draw, ready, reveal;
-    window.addEventListener = (name, fn) => { if (name === 'DOMContentLoaded') ready = fn; };
-    runInNewContext(source + (name === 'fish' ? '\nRENDERER.init();' : ''), {
+    let draw;
+    runInNewContext(source, {
       window, document, requestAnimationFrame, Image: class {},
       getComputedStyle: () => ({ getPropertyValue: () => '' }),
       Math: Object.assign(Object.create(Math), { random: () => .5 }),
+      IntersectionObserver: class { constructor() { assert.fail('No viewport observers'); } },
     });
-    ready?.();
-    if (pending && !reduced) {
-      assert.equal(draw, undefined, 'petals do not draw before the ink reveal');
-      reveal();
-    }
-    if (pending) {
-      draw(0);
-      if (reduced) assert.equal(canvas.style.opacity, 1);
-      else assert(canvas.style.opacity > 0 && canvas.style.opacity < 1);
-      return;
-    }
     for (let i = 0; i <= hz * lastFrame / 1000; i++) draw(i * 1000 / hz);
     if (resume) draw(lastFrame + 30000);
-    return { draws, opacity: canvas.style.opacity };
+    assert.deepEqual(canvas.style, {});
+    return draws;
   }
 
   for (const name of ['fish', 'petals']) {
@@ -284,46 +272,17 @@ test('fish, water and falling petals preserve their 60 Hz pace at 30 and 144 Hz'
     assert.deepEqual(simulate(name, 30), baseline, name);
     assert.deepEqual(simulate(name, 144), baseline, name);
     assert.deepEqual(simulate(name, 60, 2000, true), simulate(name, 60, 2050), name);
+    assert.deepEqual(simulate(name, 60, 2000, false, 100), baseline, name);
   }
-  simulate('petals', 60, 0, false, true);
-  simulate('petals', 60, 0, false, true, true);
-});
-
-test('fish observe the full canvas and pause only after it leaves the viewport', () => {
-  const source = readFileSync(new URL('../theme/source/js/fish.js', import.meta.url), 'utf8');
-  const canvas = {};
-  let callback, observed, frames = 0;
-  const canceled = [];
-  const renderer = runInNewContext(source + '\nRENDERER;', {
-    requestAnimationFrame: () => ++frames,
-    cancelAnimationFrame: id => canceled.push(id),
-    IntersectionObserver: class {
-      constructor(notify) { callback = notify; }
-      observe(target) { observed = target; }
-    },
-  });
-  renderer.$canvas = canvas;
-  for (const method of ['setParameters', 'reconstructMethods', 'setup', 'bindEvent']) renderer[method] = () => {};
-  renderer.init();
-  assert.equal(observed, canvas);
-  callback([{ isIntersecting: true, intersectionRatio: .001 }]);
-  assert.equal(frames, 1);
-  assert.deepEqual(canceled, []);
-  callback([{ isIntersecting: false, intersectionRatio: 0 }]);
-  assert.deepEqual(canceled, [1]);
-  callback([{ isIntersecting: true, intersectionRatio: .001 }]);
-  assert.equal(frames, 2);
 });
 
 test('host widgets are explicitly enabled through theme configuration', () => {
   const site = yaml.load(readFileSync(new URL('../config/theme.yml', import.meta.url), 'utf8'));
   const theme = yaml.load(readFileSync(new URL('../theme/_config.yml', import.meta.url), 'utf8'));
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  const landing = readFileSync(new URL('../theme/layout/landing.pug', import.meta.url), 'utf8');
-  for (const widget of ['titleTyping', 'fish', 'osuWheel', 'postCalendar', 'petalsImage']) {
+  for (const widget of ['titleTyping', 'osuWheel', 'postCalendar']) {
     assert.ok(!theme.widgets[widget] && site.widgets[widget]);
-    const template = ['fish', 'petalsImage'].includes(widget) ? landing : layout;
-    assert.ok(template.includes(`if theme.widgets.${widget}`));
+    assert.ok(layout.includes(`if theme.widgets.${widget}`));
   }
 });
 

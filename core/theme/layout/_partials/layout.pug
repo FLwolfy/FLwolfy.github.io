@@ -226,6 +226,5 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
         if !page.landingOnly
             script(src=url_for(theme.statics + theme.js + '/hero-scroll.js?v=' + _wheel_version()) defer)
 
-        block landingEffects
         if theme.widgets.postCalendar
             != partial('_partials/third-party/site-data.pug')
