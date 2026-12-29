@@ -9,7 +9,7 @@ import pug from 'pug';
 import stylus from 'stylus';
 import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
 import { readWorks, readHome, readRidge } from '../content/personal.js';
-import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm, projectFilmShowcase } from '../theme/source/js/works-film-scene.js';
+import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
 
 test('posts discover flat categories and tags without a registry', t => {
   const root = mkdtempSync(join(tmpdir(), 'taxonomy-test-'));
@@ -139,26 +139,15 @@ test('Works uses Blog segment cards with duration and production metadata', () =
 });
 
 test('the works film links to Markdown work pages and contains no large sprocket bands', () => {
-  const file = fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url));
-  const locals = {
-    pinnedWorks: [
-      { path: 'works/demo/', title: 'Demo', cover: '/works/demo/assets/cover.webp', sticky: true },
-      { path: 'works/other/', title: 'Other', cover: '/works/other/assets/cover.webp' },
-    ],
+  const work = pug.renderFile(fileURLToPath(new URL('../theme/layout/_partials/works-film.pug', import.meta.url)), {
+    pinnedWorks: [{ path: 'works/demo/', title: 'Demo', cover: '/works/demo/assets/cover.webp', sticky: true }],
     url_for: value => '/' + value,
     _image_url: value => value,
     __: value => value,
-  };
-  const work = pug.renderFile(file, locals);
+  });
   assert.match(work, /href="\/works\/demo\/".*src="\/works\/demo\/assets\/cover\.webp"/);
   assert.match(work, /aria-label="Demo · post.sticky".*class="works-film-pin"/);
   assert.doesNotMatch(work, /works-film-stock|data-film-number|works-film-marks/);
-  assert.doesNotMatch(work, /data-film-step/);
-  const showcase = pug.renderFile(file, { ...locals, heroFilm: true });
-  assert.match(showcase, /class="works-film-area works-film-showcase"/);
-  assert.match(showcase, /aria-label="Demo · post.sticky".*class="works-film-pin"/);
-  assert.match(showcase, /data-film-step="-1" aria-label="post.prev".*data-film-step="1" aria-label="post.next"/);
-  assert.doesNotMatch(showcase, /works-film-empty|works-film-stock/);
 });
 
 test('the inset film preserves the original outer corners and loops with transparent gaps', () => {
@@ -212,26 +201,6 @@ test('the film fills the viewport width and keeps its intrinsic projected height
   }
 });
 
-test('the hero projects one full-width card at each snap without losing the curved rims', () => {
-  for (const [width, height] of [[1512, 396], [1440, 636], [900, 556], [390, 265]]) {
-    for (let slot = 0; slot < 6; slot++) {
-      for (const { index, from, to } of filmWindow(centeredFilmPosition(slot), 6)) {
-        const points = Array.from({ length: 29 }, (_, i) =>
-          [0, 1].map(v => projectFilmShowcase(from + (to - from) * i / 28, v, width, height))).flat();
-        const left = Math.max(0, Math.min(...points.map(({ x }) => x)));
-        const right = Math.min(width, Math.max(...points.map(({ x }) => x)));
-        if (index === slot) {
-          assert.ok(right - left >= width * .99);
-          assert.ok(points.every(({ y }) => y >= 0 && y <= height));
-          assert.notEqual(points[0].y, points.at(-2).y);
-        } else {
-          assert.ok(right - left <= width * .05);
-        }
-      }
-    }
-  }
-});
-
 test('film backing resolution follows display density up to DPR 3 and respects GPU limits', () => {
   for (const ratio of [1, 1.5, 2, 3]) {
     assert.equal(filmPixelRatio(1440, 400, ratio, [8192, 8192]), ratio);
@@ -275,13 +244,12 @@ test('snapping centers the nearest film card, including across the loop seam', (
   }
 });
 
-test('the search and hero reuse the film while only work details have the large sprocket bands', () => {
+test('the film sits below the shared controls and the themed sprocket bands are on works heroes', () => {
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
-  assert.match(css, /\.works-film-showcase\s*\{\s*--film-frame-width: 100vw;\s*--film-frame-height: min\(68vw, max\(160px, 100dvh - 200px - 64px\)\);/);
   assert.match(css, /\.works-film-stock-top\s*\{\s*top: 0;/);
-  assert.match(css, /\.works-film-detail \.hero-scroll-down\s*\{\s*bottom: calc\(var\(--film-band-height\) \+ 8px\);/);
+  assert.match(css, /:is\(\.works-film-hero,\s*\.works-film-detail\) \.hero-scroll-down\s*\{\s*bottom: calc\(var\(--film-band-height\) \+ 8px\);/);
   assert.match(css, /\.works-film-detail #brand\s*\{\s*position: absolute;/);
   assert.match(css, /\.works-film-body > \.works-film-stock-bottom\s*\{\s*bottom: 100%;/);
   assert.match(css, /\.works-film\s*\{[^}]*inset: 50% auto auto 50%;\s*transform: translate\(-50%, -50%\);/);
@@ -291,9 +259,8 @@ test('the search and hero reuse the film while only work details have the large 
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.works-film-stock\s*\{\s*transition: background-color 240ms ease-in-out;/);
   assert.match(css, /\.works-film\s*\{\s*position: absolute;\s*z-index: 1;/);
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /if workDetail\n\s*\.works-film-stock\.works-film-stock-top/);
-  assert.match(layout, /if worksList && hasFilmPanel\n\s*!= partial\('_partials\/works-film.pug', \{ pinnedWorks, heroFilm: true \}\)/);
-  assert.match(layout, /main\(class=.*'works-film-body': workDetail[^\n]*\n\s+if workDetail\n\s+\.works-film-stock\.works-film-stock-bottom/);
+  assert.match(layout, /if worksList \|\| workDetail\n\s*\.works-film-stock\.works-film-stock-top/);
+  assert.match(layout, /main\(class=.*'works-film-body':[^\n]+\n\s+if worksList \|\| workDetail\n\s+\.works-film-stock\.works-film-stock-bottom/);
   assert.match(layout, /#browse-panel\.browse-panel[\s\S]*filmMode: true[^\n]*\n\s*include works-film.pug/);
 });
 
@@ -308,8 +275,9 @@ test('the modal reel waits for initial geometry and fades without moving', () =>
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /classList.add\('works-film-pending'\);\s*script\(src=[^\n]*works-film\.js[^\n]*defer onerror=[^\n]*classList.remove\('works-film-pending'\)/);
   const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
-  assert.match(script, /const foreground = waitForForeground\(\);\s*Promise.all\(films.map\(film => initFilm\(film, foreground\)\)\).finally\(\(\) => \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);
-  assert.match(script, /await Promise.all\(\[updateDepth\(\), foreground\]\);\s*resize\(\);/);
+  assert.match(script, /await Promise.all\(\[depth, waitForForeground\(\)\]\)/);
+  assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);
+  assert.match(script, /revealFilm\(updateDepth\(\)\)/);
 });
 
 

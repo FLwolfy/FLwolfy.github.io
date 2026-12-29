@@ -1,10 +1,9 @@
 include ../_mixin/collection-empty.pug
 
-.works-film-area(class=heroFilm ? 'works-film-showcase' : null)
-    if !heroFilm
-        .works-film-empty(hidden)
-            +collectionEmpty(__('works.no_matches'), 'status')
-    section.works-film(aria-label=__(heroFilm ? 'menu.works' : 'works.search'))
+.works-film-area
+    .works-film-empty(hidden)
+        +collectionEmpty(__('works.no_matches'), 'status')
+    section.works-film(aria-label=__('works.search'))
         canvas.works-film-canvas(aria-hidden="true")
         .works-film-scroll(tabindex="0")
             ul.works-film-frames
@@ -16,8 +15,3 @@ include ../_mixin/collection-empty.pug
                                 span.works-film-pin(aria-hidden="true")
                                     i.ic.i-thumbtack
                                     = ' ' + __('post.sticky')
-        if heroFilm && pinnedWorks.length > 1
-            each direction in [-1, 1]
-                button.works-film-arrow(type="button" data-film-step=direction aria-label=__(direction < 0 ? 'post.prev' : 'post.next'))
-                    svg(viewBox="0 0 24 24" aria-hidden="true" focusable="false")
-                        path(d=direction < 0 ? 'm15 4-8 8 8 8' : 'm9 4 8 8-8 8')

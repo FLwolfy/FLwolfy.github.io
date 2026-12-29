@@ -142,16 +142,6 @@ export function filmWindow(position, count) {
     }).filter(({ from, to }) => from > to);
 }
 
-const centeredCard = filmWindow(centeredFilmPosition(0), visibleFilmFrames).find(({ index }) => index === 0);
-const showcaseLeft = projectFilm(centeredCard.left, 0, 1).x;
-const showcaseRight = projectFilm(centeredCard.to, 1, 1).x;
-const showcaseSpan = showcaseRight - showcaseLeft;
-
-export function projectFilmShowcase(s, v, width, height) {
-    const { x, y, w } = projectFilm(s, v, 1);
-    return { x: (x - showcaseLeft) / showcaseSpan * width, y: y / filmHeightPerWidth * height, w };
-}
-
 const vertex = `
     attribute vec3 point;
     attribute vec3 uvShade;
@@ -266,8 +256,7 @@ export function filmPixelRatio(width, height, displayRatio, [maxWidth, maxHeight
     return Math.min(displayRatio, 3, maxWidth / width, maxHeight / height);
 }
 
-export function createFilmScene(canvas, gl, frames, invalidate, showcase) {
-    const project = showcase ? projectFilmShowcase : projectFilm;
+export function createFilmScene(canvas, gl, frames, invalidate) {
     const surface = program(gl);
     gl.useProgram(surface);
     const buffer = gl.createBuffer();
@@ -352,14 +341,11 @@ export function createFilmScene(canvas, gl, frames, invalidate, showcase) {
         gl.uniform1f(pixelRatio, ratio);
         if (document.documentElement.getAnimations().some(({ transitionProperty }) =>
             transitionProperty === '--landscape-glow' || transitionProperty === '--color-purple')) invalidate();
-        const frameRatio = cardWidth * (1 - 2 * coverInset.side) / (cardHeight * (coverInset.bottom - coverInset.top)) *
-            (showcase ? width * filmHeightPerWidth / (height * showcaseSpan) : 1);
+        const frameRatio = cardWidth * (1 - 2 * coverInset.side) / (cardHeight * (coverInset.bottom - coverInset.top));
         const shown = new Set();
         const elapsed = lastTime === undefined ? 16 : Math.max(0, now - lastTime);
         lastTime = now;
-        const showcaseAtRest = showcase && Math.abs(position - centeredFilmPosition(centeredFilmSlot(position))) < .005;
         for (const { index, left, from, to } of filmWindow(position, cards.length)) {
-            if (showcaseAtRest && index !== selected) continue;
             const card = cards[index];
             const { frame, cover, image: { texture, aspect } } = card;
             shown.add(cover);
@@ -369,7 +355,7 @@ export function createFilmScene(canvas, gl, frames, invalidate, showcase) {
                 const fade = Math.abs(2 * (s - near.right) / (near.left - near.right) - 1);
                 for (let i = 0; i <= rows; i++) {
                     const v = i / rows;
-                    const point = project(s, v, width, height);
+                    const point = projectFilm(s, v, width);
                     mesh.set([(2 * point.x / width - 1) * point.w, (1 - 2 * point.y / height) * point.w, point.w, u, v, fade], (i * (slices + 1) + j) * 6);
                 }
             }
@@ -383,7 +369,7 @@ export function createFilmScene(canvas, gl, frames, invalidate, showcase) {
             gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.DYNAMIC_DRAW);
             gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
             const border = v => Array.from({ length: 13 }, (_, j) =>
-                project(mix(from, to, j / 12), v, width, height));
+                projectFilm(mix(from, to, j / 12), v, width));
             hitArea(cover, border(0), border(1), -frame.offsetLeft, width);
         }
         for (const cover of visible) {

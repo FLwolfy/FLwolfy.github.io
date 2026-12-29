@@ -4,15 +4,11 @@
 .works-browse-panel {
   --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
   --film-frame-height: calc(var(--film-frame-width) * .52);
-
-  +mobile() {
-    --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
-  }
-
   --film-area-height: clamp($space-80, 34%, grid-units(32));
   background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
 
   +mobile() {
+    --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
     --film-area-height: clamp($space-80, 28%, $space-160);
   }
 }
@@ -65,80 +61,7 @@
   opacity: 0;
 }
 
-.works-film-hero #header:has(> .works-film-showcase) {
-  display: grid;
-  grid-template-rows: minmax($space-200, 1fr) auto $space-64;
-  height: auto;
-  min-height: $viewport-height-100;
-  min-height: $dynamic-viewport-height-100;
-
-  > .inner {
-    grid-row: 1;
-    position: relative;
-  }
-
-  #brand, #imgs {
-    height: 100%;
-  }
-}
-
-.works-film-showcase {
-  --film-frame-width: $viewport-width-100;
-  --film-frame-height: "min(%s, max(%s, %s - %s - %s))" % ($viewport-width-100 * .68 $space-160 $dynamic-viewport-height-100 $space-200 $space-64);
-
-  grid-row: 2;
-  position: relative;
-  inset: auto;
-  height: auto;
-
-  .works-film {
-    position: relative;
-    inset: auto;
-    transform: none;
-  }
-
-  .works-film[data-depth] .works-film-pin {
-    position: absolute;
-    inset-inline-start: $space-16;
-    inset-block-end: 14%;
-  }
-}
-
-.works-film-arrow {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: $space-8;
-  translate: 0 -50%;
-  display: grid;
-  place-items: center;
-  width: $space-40;
-  height: $space-40;
-  border: 0;
-  border-radius: 50%;
-  background: var(--landscape-ink);
-  color: $landscape-text-light;
-  cursor: pointer;
-
-  &[data-film-step="1"] {
-    inset-inline: auto $space-8;
-  }
-
-  &:is(:hover, :focus-visible) {
-    color: var(--landscape-glow);
-  }
-
-  svg {
-    width: $space-24;
-    height: $space-24;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-}
-
-.works-film-detail {
+:is(.works-film-hero, .works-film-detail) {
   --film-band-height: $space-64;
 
   +mobile() {
@@ -146,7 +69,7 @@
   }
 }
 
-.works-film-detail .hero-scroll-down {
+:is(.works-film-hero, .works-film-detail) .hero-scroll-down {
   bottom: "calc(var(--film-band-height) + %s)" % $space-8;
 }
 
