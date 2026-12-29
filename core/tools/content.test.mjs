@@ -9,7 +9,7 @@ import pug from 'pug';
 import stylus from 'stylus';
 import { publishedAssetPath, readPosts, stagePost } from '../content/posts.js';
 import { readWorks, readHome, readRidge } from '../content/personal.js';
-import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm } from '../theme/source/js/works-film-scene.js';
+import { centeredFilmPosition, centeredFilmSlot, filmHeightPerWidth, filmPixelRatio, filmWindow, projectFilm, projectFilmShowcase } from '../theme/source/js/works-film-scene.js';
 
 test('posts discover flat categories and tags without a registry', t => {
   const root = mkdtempSync(join(tmpdir(), 'taxonomy-test-'));
@@ -212,6 +212,26 @@ test('the film fills the viewport width and keeps its intrinsic projected height
   }
 });
 
+test('the hero projects one full-width card at each snap without losing the curved rims', () => {
+  for (const [width, height] of [[1512, 396], [1440, 636], [900, 556], [390, 265]]) {
+    for (let slot = 0; slot < 6; slot++) {
+      for (const { index, from, to } of filmWindow(centeredFilmPosition(slot), 6)) {
+        const points = Array.from({ length: 29 }, (_, i) =>
+          [0, 1].map(v => projectFilmShowcase(from + (to - from) * i / 28, v, width, height))).flat();
+        const left = Math.max(0, Math.min(...points.map(({ x }) => x)));
+        const right = Math.min(width, Math.max(...points.map(({ x }) => x)));
+        if (index === slot) {
+          assert.ok(right - left >= width * .99);
+          assert.ok(points.every(({ y }) => y >= 0 && y <= height));
+          assert.notEqual(points[0].y, points.at(-2).y);
+        } else {
+          assert.ok(right - left <= width * .05);
+        }
+      }
+    }
+  }
+});
+
 test('film backing resolution follows display density up to DPR 3 and respects GPU limits', () => {
   for (const ratio of [1, 1.5, 2, 3]) {
     assert.equal(filmPixelRatio(1440, 400, ratio, [8192, 8192]), ratio);
@@ -259,6 +279,7 @@ test('the search and hero reuse the film while only work details have the large 
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
+  assert.match(css, /\.works-film-showcase\s*\{\s*--film-frame-width: 100vw;\s*--film-frame-height: min\(68vw, max\(160px, 100dvh - 200px - 64px\)\);/);
   assert.match(css, /\.works-film-stock-top\s*\{\s*top: 0;/);
   assert.match(css, /\.works-film-detail \.hero-scroll-down\s*\{\s*bottom: calc\(var\(--film-band-height\) \+ 8px\);/);
   assert.match(css, /\.works-film-detail #brand\s*\{\s*position: absolute;/);

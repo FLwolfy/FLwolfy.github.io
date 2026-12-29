@@ -1,16 +1,14 @@
 @import "_variables";
 @import "_mixins";
 
-:is(.works-browse-panel, .works-film-showcase) {
+.works-browse-panel {
   --film-frame-width: clamp($space-160, $viewport-width-100 * .22, $space-320);
   --film-frame-height: calc(var(--film-frame-width) * .52);
 
   +mobile() {
     --film-frame-width: clamp($space-160, $viewport-width-100 * .47, $space-320);
   }
-}
 
-.works-browse-panel {
   --film-area-height: clamp($space-80, 34%, grid-units(32));
   background: linear-gradient(var(--landscape-sky), var(--landscape-mist) 125%);
 
@@ -85,6 +83,9 @@
 }
 
 .works-film-showcase {
+  --film-frame-width: $viewport-width-100;
+  --film-frame-height: "min(%s, max(%s, %s - %s - %s))" % ($viewport-width-100 * .68 $space-160 $dynamic-viewport-height-100 $space-200 $space-64);
+
   grid-row: 2;
   position: relative;
   inset: auto;
@@ -94,6 +95,12 @@
     position: relative;
     inset: auto;
     transform: none;
+  }
+
+  .works-film[data-depth] .works-film-pin {
+    position: absolute;
+    inset-inline-start: $space-16;
+    inset-block-end: 14%;
   }
 }
 

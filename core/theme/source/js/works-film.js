@@ -93,7 +93,7 @@
         if (active && panel) film.style.setProperty('--film-fit-width', `${Math.floor(area.clientHeight / filmAspect)}px`);
         width = scroll.clientWidth;
         film.style.setProperty('--film-scroll-width', `${width}px`);
-        if (active) {
+        if (active && panel) {
             film.style.setProperty('--film-depth-height', `${width * filmAspect}px`);
         }
         height = scroll.clientHeight;
@@ -155,7 +155,7 @@
             centeredPosition = centeredFilmPosition;
             visibleCount = visibleFilmFrames;
             rebuildFrames(visibleCount);
-            return createFilmScene(canvas, gl, [...frames, ...copies], requestPaint);
+            return createFilmScene(canvas, gl, [...frames, ...copies], requestPaint, !panel);
         }).catch(() => null);
         render = await loading;
         if (!reduced.matches && render) setDepth(true);
@@ -169,7 +169,7 @@
         snapDestination = undefined;
     }
 
-    function snap(slot) {
+    function snap(slot, duration) {
         if (!pitch || !frames.length) return;
         stopMotion();
         const start = getOffset(), end = slotOffset(slot);
@@ -179,7 +179,7 @@
         }
         snapDestination = end;
         const started = performance.now();
-        const duration = Math.min(360, 140 + Math.abs(end - start) * .18);
+        duration ??= Math.min(360, 140 + Math.abs(end - start) * .18);
         const step = now => {
             const progress = Math.min(1, (now - started) / duration);
             setOffset(start + (end - start) * (1 - (1 - progress) ** 3));
@@ -242,14 +242,20 @@
             drag.lastX = event.clientX;
             drag.time = event.timeStamp;
         }
-        setOffset(drag.start - dx);
+        setOffset(drag.start - dx * (panel ? 1 : 2));
     });
     function endDrag(event) {
         if (!drag || drag.id !== event.pointerId) return;
         if (drag.active) {
             draggedAt = performance.now();
             delete scroll.dataset.dragging;
-            glide(event.type === 'pointerup' && event.timeStamp - drag.time < 140 ? drag.velocity : 0);
+            const velocity = event.type === 'pointerup' && event.timeStamp - drag.time < 140 ? drag.velocity : 0;
+            if (panel) glide(velocity);
+            else {
+                const start = nearestSlot(drag.start);
+                const end = nearestSlot(getOffset() + velocity * 105);
+                snap(Math.max(start - 1, Math.min(start + 1, end)));
+            }
         }
         drag = null;
     }
@@ -285,9 +291,9 @@
         setOffset(getOffset() + pixels);
         wheelTimer = setTimeout(() => glide(Math.max(-2, Math.min(2, pixels / 55))), 90);
     }, { passive: false });
-    function page(direction) {
+    function page(direction, duration) {
         const next = nearestSlot(snapDestination ?? getOffset()) + direction;
-        snap(active || panel ? next : wrap(next, frames.length));
+        snap(active || panel ? next : wrap(next, frames.length), duration);
     }
 
     (panel ? scroll : film).addEventListener('keydown', event => {
@@ -332,7 +338,7 @@
 
     function bindShowcase() {
         const browse = document.getElementById('browse-panel');
-        let idleTimer, autoFrame, wheelAt = -Infinity, wheelDirection = 0, wheelDistance = 0, paged = false;
+        let idleTimer, wheelAt = -Infinity, wheelDirection = 0, wheelDistance = 0, paged = false;
 
         function canAutoScroll() {
             const { top, bottom } = film.getBoundingClientRect();
@@ -342,26 +348,11 @@
 
         function resetIdle() {
             clearTimeout(idleTimer);
-            cancelAnimationFrame(autoFrame);
-            if (canAutoScroll()) idleTimer = setTimeout(startAutoScroll, 5000);
-        }
-
-        function startAutoScroll() {
-            if (!canAutoScroll() || !pitch) return;
-            if (!active) {
-                page(1);
+            if (canAutoScroll()) idleTimer = setTimeout(() => {
+                if (!canAutoScroll() || !pitch) return;
+                page(1, 1000);
                 resetIdle();
-                return;
-            }
-            let previous;
-            function advance(now) {
-                if (!active) return;
-                if (previous !== undefined) position += Math.min(now - previous, 50) / 4500;
-                previous = now;
-                requestPaint();
-                autoFrame = requestAnimationFrame(advance);
-            }
-            autoFrame = requestAnimationFrame(advance);
+            }, 5000);
         }
 
         film.querySelectorAll('[data-film-step]').forEach(button => {
@@ -393,10 +384,7 @@
         }
         film.addEventListener('focusout', () => queueMicrotask(resetIdle));
         for (const event of ['pointerup', 'pointercancel', 'scroll', 'pageshow']) window.addEventListener(event, resetIdle, { passive: true });
-        window.addEventListener('pagehide', () => {
-            clearTimeout(idleTimer);
-            cancelAnimationFrame(autoFrame);
-        });
+        window.addEventListener('pagehide', () => clearTimeout(idleTimer));
         browse?.addEventListener('browse-panel-open', resetIdle);
         browse?.addEventListener('browse-panel-close', resetIdle);
         document.addEventListener('visibilitychange', resetIdle);
