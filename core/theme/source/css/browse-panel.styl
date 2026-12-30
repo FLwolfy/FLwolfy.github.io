@@ -27,17 +27,40 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      animation: browse-in .2s ease-out;
+      animation: browse-settle .4s linear;
+
+      .browse-field {
+        animation: browse-focus .167s linear;
+      }
     }
     &[open]::backdrop {
-      animation: browse-fade .2s ease-out;
+      animation: browse-fade .167s ease-out;
     }
   }
 }
 
-@keyframes browse-in {
-  from { opacity: 0; transform: translateY(-($space-8)) scale(.975); }
+// Horizontal edge positions sampled every 33 ms from Apple's Tahoe Spotlight demo.
+@keyframes browse-settle {
+  0% { transform: scaleX(1.004); }
+  8.33% { transform: scaleX(.998); }
+  16.67% { transform: scaleX(.992); }
+  25% { transform: scaleX(1.003); }
+  33.33% { transform: scaleX(1.01); }
+  41.67% { transform: scaleX(1.009); }
+  50% { transform: scaleX(1.006); }
+  58.33% { transform: scaleX(1.001); }
+  66.67%, 75% { transform: scaleX(.997); }
+  83.33%, 100% { transform: scaleX(1); }
 }
+
+@keyframes browse-focus {
+  0%, 20% { filter: blur($space-4 * .55); }
+  40% { filter: blur($space-4 * .45); }
+  60% { filter: blur($space-4 * .3); }
+  80% { filter: blur($hairline * .6); }
+  100% { filter: blur(0); }
+}
+
 @keyframes browse-fade {
   from { opacity: 0; }
 }
