@@ -8,14 +8,27 @@
   .item {
     padding: $space-10 $space-8;
     cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      the-transition();
+    }
+
+    &:hover {
+      color: var(--color-blue);
+    }
   }
 
   .i-sun {
     font-size: $font-size-large;
   }
 
-  :is(.theme, .browse) button {
+  .item > :is(a, button) {
     color: inherit;
+    text-shadow: inherit;
+    transition: none;
+  }
+
+  :is(.theme, .browse) button {
     font: inherit;
     background: none;
     border: 0;
