@@ -7,11 +7,6 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 
 .browse-panel {
   --search-top: $dynamic-viewport-height-100 * .22;
-  --glass: alpha($glass-highlight, .56);
-  --ink: alpha($glass-shadow, .9);
-  --muted: alpha($glass-shadow, .57);
-  --selection: alpha($glass-shadow, .1);
-  --chip: alpha($glass-highlight, .48);
   --spring: cubic-bezier(.2, .88, .25, 1);
   --field-height: grid-units(8);
   margin: var(--search-top) auto 0;
@@ -20,27 +15,18 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
   max-width: grid-units(90);
   max-height: none;
   overflow: hidden;
-  border: $hairline solid alpha($glass-highlight, .34);
+  border: $hairline solid alpha($glass-highlight, .32);
   border-radius: $space-32;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
-  color: var(--ink);
-  background: linear-gradient(135deg, alpha($glass-highlight, .14), transparent 45%, alpha($glass-highlight, .05)), var(--glass);
-  backdrop-filter: blur($space-32) saturate(1.65);
-  box-shadow: inset 0 $hairline $hairline alpha($glass-highlight, .45), inset 0 (-($hairline)) $hairline alpha($glass-highlight, .18), 0 $space-16 $space-48 alpha($glass-shadow, .24), 0 $space-4 $space-8 alpha($glass-shadow, .08);
+  color: var(--text-color);
+  background: linear-gradient(135deg, alpha($glass-highlight, .12), transparent 42%, alpha($glass-highlight, .04)), unquote('color-mix(in srgb, var(--grey-1) 48%, transparent)');
+  backdrop-filter: blur($space-24) saturate(1.5);
+  box-shadow: inset 0 $hairline 0 alpha($glass-highlight, .32), 0 $space-16 $space-48 var(--grey-9-a3), 0 $space-4 $space-8 var(--grey-9-a1);
   transform-origin: center calc(var(--field-height) / 2);
 
-  [data-theme="dark"] & {
-    --glass: alpha($glass-shadow, .54);
-    --ink: alpha($glass-highlight, .96);
-    --muted: alpha($glass-highlight, .68);
-    --selection: alpha($glass-highlight, .16);
-    --chip: alpha($glass-highlight, .12);
-    border-color: alpha($glass-highlight, .18);
-  }
-
   &::backdrop {
-    background: alpha($glass-shadow, .12);
-    backdrop-filter: blur($space-8);
+    background: unquote('color-mix(in srgb, var(--landscape-ink) 28%, transparent)');
+    backdrop-filter: blur($space-16) saturate(.85);
   }
 
   button {
@@ -107,20 +93,20 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
   padding-inline: $space-20;
   height: var(--field-height);
   font-size: $font-size-largest;
-  color: var(--muted);
+  color: var(--grey-5);
 
   input {
     flex: 1;
     min-width: 0;
-    color: var(--ink);
-    caret-color: $spotlight-blue;
+    color: var(--text-color);
+    caret-color: var(--color-purple);
     font: inherit;
     background: none;
     padding: 0;
     border: none;
     outline: none;
 
-    &::placeholder { color: var(--muted); opacity: .85; }
+    &::placeholder { color: var(--grey-5); opacity: .85; }
   }
 
   .browse-dismiss {
@@ -149,7 +135,7 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 
   .browse-clear {
     border-radius: 50%;
-    background: var(--selection);
+    background: var(--grey-3-a6);
     width: $space-24;
     height: $space-24;
     line-height: $space-20;
@@ -171,12 +157,12 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 .browse-status {
   text-align: center;
   padding: $space-16 $space-24 $space-24;
-  color: var(--muted);
+  color: var(--grey-5);
 }
 
 .browse-groups {
   margin-inline: $space-20;
-  border-top: $hairline solid var(--selection);
+  border-top: $hairline solid var(--grey-9-a1);
   padding-block: $space-8;
   gap: $space-8;
   flex: none;
@@ -191,10 +177,10 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     font-size: $font-size-small;
     line-height: 1.4;
     border-radius: $space-12;
-    background: var(--chip);
+    background: var(--grey-1-a5);
   }
   button[aria-pressed="true"], button:hover {
-    background: var(--selection);
+    background: var(--grey-3-a6);
   }
 }
 
@@ -232,14 +218,14 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     line-height: 1.4;
     font-weight: 400;
   }
-  small { color: var(--muted); }
+  small { color: var(--grey-5); }
   .browse-return {
     margin-left: auto;
     opacity: 0;
     flex: none;
   }
   [aria-selected="true"] {
-    background: var(--selection);
+    background: var(--grey-3-a6);
     .browse-return { opacity: 1; }
   }
 }
