@@ -6,59 +6,94 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 }
 
 .browse-panel {
-  --search-top: $dynamic-viewport-height-100 * .24;
+  --search-top: $dynamic-viewport-height-100 * .22;
+  --glass: alpha($glass-highlight, .56);
+  --ink: alpha($glass-shadow, .9);
+  --muted: alpha($glass-shadow, .57);
+  --selection: alpha($glass-shadow, .1);
+  --chip: alpha($glass-highlight, .48);
+  --spring: cubic-bezier(.2, .88, .25, 1);
+  --field-height: grid-units(8);
   margin: var(--search-top) auto 0;
   padding: 0;
   width: calc(100% - 2 * var(--grid-margin));
-  max-width: grid-units(84);
-  max-height: unquote('calc(%s - var(--search-top) - %s)' % ($dynamic-viewport-height-100 $space-16));
+  max-width: grid-units(90);
+  max-height: none;
   overflow: hidden;
-  border: $hairline solid alpha($glass-highlight, .32);
-  border-radius: $space-16;
-  color: var(--text-color);
-  background: linear-gradient(135deg, alpha($glass-highlight, .12), transparent 42%, alpha($glass-highlight, .04)), unquote('color-mix(in srgb, var(--grey-1) 48%, transparent)');
-  backdrop-filter: blur($space-24) saturate(1.5);
-  box-shadow: inset 0 $hairline 0 alpha($glass-highlight, .32), 0 $space-16 $space-48 var(--grey-9-a3), 0 $space-4 $space-8 var(--grey-9-a1);
+  border: $hairline solid alpha($glass-highlight, .34);
+  border-radius: $space-32;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(135deg, alpha($glass-highlight, .14), transparent 45%, alpha($glass-highlight, .05)), var(--glass);
+  backdrop-filter: blur($space-32) saturate(1.65);
+  box-shadow: inset 0 $hairline $hairline alpha($glass-highlight, .45), inset 0 (-($hairline)) $hairline alpha($glass-highlight, .18), 0 $space-16 $space-48 alpha($glass-shadow, .24), 0 $space-4 $space-8 alpha($glass-shadow, .08);
+  transform-origin: center calc(var(--field-height) / 2);
+
+  [data-theme="dark"] & {
+    --glass: alpha($glass-shadow, .54);
+    --ink: alpha($glass-highlight, .96);
+    --muted: alpha($glass-highlight, .68);
+    --selection: alpha($glass-highlight, .16);
+    --chip: alpha($glass-highlight, .12);
+    border-color: alpha($glass-highlight, .18);
+  }
 
   &::backdrop {
-    background: unquote('color-mix(in srgb, var(--landscape-ink) 28%, transparent)');
-    backdrop-filter: blur($space-16) saturate(.85);
+    background: alpha($glass-shadow, .12);
+    backdrop-filter: blur($space-8);
+  }
+
+  button {
+    border: none;
+    background: none;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      animation: browse-settle .4s linear;
-
-      .browse-field {
-        animation: browse-focus .167s linear;
-      }
+      animation: browse-in .34s var(--spring);
+    }
+    &[open] .browse-field {
+      animation: browse-focus .18s ease-out;
     }
     &[open]::backdrop {
-      animation: browse-fade .167s ease-out;
+      animation: browse-fade .2s ease-out;
+    }
+    &[data-closing] {
+      animation: browse-out .17s ease-in forwards;
+    }
+    &[data-closing]::backdrop {
+      animation: browse-fade .17s ease-out reverse forwards;
+    }
+    &[data-closing] .browse-field {
+      animation: browse-focus .17s ease-out reverse forwards;
+    }
+    a, button {
+      transition: background-color .14s ease, color .14s ease;
+    }
+    .browse-return {
+      transition: opacity .14s ease;
     }
   }
 }
 
-// Horizontal edge positions sampled every 33 ms from Apple's Tahoe Spotlight demo.
-@keyframes browse-settle {
-  0% { transform: scaleX(1.004); }
-  8.33% { transform: scaleX(.998); }
-  16.67% { transform: scaleX(.992); }
-  25% { transform: scaleX(1.003); }
-  33.33% { transform: scaleX(1.01); }
-  41.67% { transform: scaleX(1.009); }
-  50% { transform: scaleX(1.006); }
-  58.33% { transform: scaleX(1.001); }
-  66.67%, 75% { transform: scaleX(.997); }
-  83.33%, 100% { transform: scaleX(1); }
+@keyframes browse-in {
+  from { opacity: 0; transform: scale(.96, .89); }
+  35% { opacity: 1; }
+  57% { transform: scale(1.009, 1.015); }
+  82% { transform: scaleX(.998); }
+  to { transform: none; }
+}
+
+@keyframes browse-out {
+  to { opacity: 0; transform: scale(.965, .92); }
 }
 
 @keyframes browse-focus {
-  0%, 20% { filter: blur($space-4 * .55); }
-  40% { filter: blur($space-4 * .45); }
-  60% { filter: blur($space-4 * .3); }
-  80% { filter: blur($hairline * .6); }
-  100% { filter: blur(0); }
+  from { filter: blur($space-4); opacity: .35; }
 }
 
 @keyframes browse-fade {
@@ -70,64 +105,119 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
   align-items: center;
   gap: $space-16;
   padding-inline: $space-20;
-  height: grid-units(9);
+  height: var(--field-height);
   font-size: $font-size-largest;
-  color: var(--grey-5);
+  color: var(--muted);
 
   input {
     flex: 1;
     min-width: 0;
-    color: var(--text-color);
-    caret-color: var(--color-purple);
+    color: var(--ink);
+    caret-color: $spotlight-blue;
     font: inherit;
     background: none;
+    padding: 0;
     border: none;
     outline: none;
 
-    &::placeholder { color: var(--grey-5); opacity: .8; }
+    &::placeholder { color: var(--muted); opacity: .85; }
   }
 
-  button {
-    border: $hairline solid var(--grey-4);
-    border-radius: $space-8;
-    background: var(--grey-1-a5);
-    padding: $space-4 $space-8;
-    font-size: $font-size-largest * .36;
-    color: inherit;
-    cursor: pointer;
+  .browse-dismiss {
+    position: relative;
+    width: $space-24;
+    height: $space-24;
+
+    span, &::after {
+      position: absolute;
+      border-radius: $space-16;
+    }
+    span {
+      inset: 0 $space-4 $space-4 0;
+      border: ($hairline * 2) solid currentColor;
+    }
+    &::after {
+      content: '';
+      width: $space-10;
+      height: $hairline * 2;
+      right: -($hairline);
+      bottom: $hairline * 3;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+  }
+
+  .browse-clear {
+    border-radius: 50%;
+    background: var(--selection);
+    width: $space-24;
+    height: $space-24;
+    line-height: $space-20;
+    font-size: $font-size-small;
   }
 }
 
-.browse-status, #browse-results {
-  border-top: $hairline solid var(--grey-9-a1);
+.browse-body {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.browse-content {
+  display: flex;
+  flex-direction: column;
+  max-height: unquote('min(%s, calc(%s - var(--search-top) - var(--field-height) - %s))' % (grid-units(57) $dynamic-viewport-height-100 $space-16));
 }
 
 .browse-status {
   text-align: center;
-  padding: $space-24;
-  color: var(--grey-5);
+  padding: $space-16 $space-24 $space-24;
+  color: var(--muted);
+}
+
+.browse-groups {
+  margin-inline: $space-20;
+  border-top: $hairline solid var(--selection);
+  padding-block: $space-8;
+  gap: $space-8;
+  flex: none;
+  &:not([hidden]) { display: flex; }
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex: 1 0 auto;
+    padding: $space-4 $space-12;
+    font-size: $font-size-small;
+    line-height: 1.4;
+    border-radius: $space-12;
+    background: var(--chip);
+  }
+  button[aria-pressed="true"], button:hover {
+    background: var(--selection);
+  }
 }
 
 #browse-results {
-  max-height: unquote('min(%s, %s, calc(%s - var(--search-top) - %s))' % ($dynamic-viewport-height-100 * .52 grid-units(55) $dynamic-viewport-height-100 grid-units(12)));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: $space-8;
+  padding: 0 $space-10 $space-10;
   scroll-padding: $space-8;
+  scrollbar-width: thin;
 
   a {
     display: flex;
     align-items: center;
-    gap: $space-12;
+    gap: $space-16;
     padding: $space-8 $space-12;
-    border-radius: $space-8;
+    border-radius: $space-20;
     color: inherit;
-    transition: none;
   }
 
   img {
-    width: grid-units(7);
-    height: grid-units(5);
+    flex: none;
+    width: grid-units(4.5);
+    height: grid-units(4.5);
     margin: 0;
     object-fit: cover;
     border-radius: $space-8;
@@ -139,16 +229,17 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    line-height: 1.5;
+    line-height: 1.4;
+    font-weight: 400;
   }
-  small { color: var(--grey-5); }
+  small { color: var(--muted); }
   .browse-return {
     margin-left: auto;
-    visibility: hidden;
+    opacity: 0;
     flex: none;
   }
   [aria-selected="true"] {
-    background: var(--grey-3-a6);
-    .browse-return { visibility: visible; }
+    background: var(--selection);
+    .browse-return { opacity: 1; }
   }
 }

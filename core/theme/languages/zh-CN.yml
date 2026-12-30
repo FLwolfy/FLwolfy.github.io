@@ -82,6 +82,8 @@ footer:
   powered: "基于 %s"
 
 search:
+  close: 关闭搜索
+  clear: 清空搜索
   unavailable: 搜索暂时不可用，请稍后重试
   placeholder: 文章搜索
   empty: "关于 「 ${query} 」，什么也没搜到"

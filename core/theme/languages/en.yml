@@ -82,6 +82,8 @@ footer:
   powered: "Powered by %s"
 
 search:
+  close: Close search
+  clear: Clear search
   unavailable: Search unavailable. Please try again.
   placeholder: Search for Posts
   empty: "We didn't find any results for the search: ${query}"
