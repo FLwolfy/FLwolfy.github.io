@@ -27,7 +27,7 @@ test('index layouts use one fallback image and retain explicit page covers', () 
   assert.equal(readCover({ path: 'index.html' }), '/fallback.webp');
 });
 
-test('both lists start with their newest available cover and rotate separately from panel selections', () => {
+test('the wheel follows its selected cover while the portfolio rotates from its newest cover', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   const hero = readFileSync(new URL('../theme/layout/_partials/publication-hero.pug', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../theme/scripts/generaters/index.js', import.meta.url), 'utf8');
@@ -39,7 +39,7 @@ test('both lists start with their newest available cover and rotate separately f
   assert.match(layout, /img\.wheel-hero-cover\(class=initialCover \? 'is-current'/);
   assert.doesNotMatch(layout, /cycle = covers.length|animation-delay:|each image, index in covers/);
   const wheel = readFileSync(new URL('../theme/source/js/track.js', import.meta.url), 'utf8');
-  assert.match(wheel, /panel\?\.querySelectorAll\('\.wheel-panel-covers \.wheel-hero-cover'\)/);
+  assert.match(wheel, /document\.querySelectorAll\('\.wheel-panel-covers \.wheel-hero-cover'\)/);
   const rotation = readFileSync(new URL('../theme/source/js/hero-covers.js', import.meta.url), 'utf8');
   assert.match(rotation, /motion.matches && !document.hidden/);
   assert.match(rotation, /Math.floor\(Math.random\(\) \* choices.length\)/);

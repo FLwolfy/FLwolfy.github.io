@@ -244,7 +244,7 @@ test('snapping centers the nearest film card, including across the loop seam', (
   }
 });
 
-test('the film sits below the shared controls and the themed sprocket bands are on works heroes', () => {
+test('works heroes keep their themed sprocket bands without loading the old search reel', () => {
   const file = fileURLToPath(new URL('../theme/source/css/works-film.styl', import.meta.url));
   const css = stylus(readFileSync(file, 'utf8')).set('filename', file).render();
   assert.match(css, /\.works-film-area\s*\{[^}]*inset: auto 0 0;/);
@@ -261,7 +261,7 @@ test('the film sits below the shared controls and the themed sprocket bands are 
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   assert.match(layout, /if worksList \|\| workDetail\n\s*\.works-film-stock\.works-film-stock-top/);
   assert.match(layout, /main\(class=.*'works-film-body':[^\n]+\n\s+if worksList \|\| workDetail\n\s+\.works-film-stock\.works-film-stock-bottom/);
-  assert.match(layout, /#browse-panel\.browse-panel[\s\S]*filmMode: true[^\n]*\n\s*include works-film.pug/);
+  assert.doesNotMatch(layout, /include works-film.pug|works-film\.js|works-film-pending/);
 });
 
 test('the modal reel waits for initial geometry and fades without moving', () => {
@@ -272,8 +272,6 @@ test('the modal reel waits for initial geometry and fades without moving', () =>
   const chrome = stylus("@import '_variables'\n@import '_mixins'\n@import '_common/scaffolding/animate'\n@import '_common/outline/header/header'").include(cssDir).render();
   assert.match(chrome, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-transition-pending,[\s\S]*?\.publication-hero #brand,\s*\.works-film-ready \.browse-panel\[data-visited\] \.works-film \{\s*animation: landing-fade-in 1\.55s cubic-bezier\(0\.42, 0, 0\.16, 1\);\s*\}\s*\}/);
   assert.match(chrome, /@keyframes landing-fade-in\s*\{\s*from\s*\{\s*opacity: 0;\s*\}\s*\}/);
-  const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
-  assert.match(layout, /classList.add\('works-film-pending'\);\s*script\(src=[^\n]*works-film\.js[^\n]*defer onerror=[^\n]*classList.remove\('works-film-pending'\)/);
   const script = readFileSync(new URL('../theme/source/js/works-film.js', import.meta.url), 'utf8');
   assert.match(script, /await Promise.all\(\[depth, waitForForeground\(\)\]\)/);
   assert.match(script, /resize\(\);\s*\} finally \{\s*root.classList.replace\('works-film-pending', 'works-film-ready'\)/);

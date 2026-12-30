@@ -426,7 +426,7 @@
         });
     }
 
-    function bindFilters(onFilmResults) {
+    function bindFilters() {
         const form = container.querySelector('.wheel-controls');
         const control = id => form.querySelector('#wheel-' + id);
         const searching = scrollSurface.querySelector('[data-wheel-status="searching"]');
@@ -481,7 +481,7 @@
         }
         function applyFilters(reason) {
             const previousIndex = clampOffset(Math.round(targetOffset));
-            const current = onFilmResults ? selectedPost : sourceTracks[previousIndex];
+            const current = sourceTracks[previousIndex];
             const matchingTracks = filterTracks(allTracks, {
                 query,
                 indexedMatches,
@@ -498,14 +498,6 @@
                 clearPreview(false, !isPortraitMode());
                 syncHeroSelection(null);
                 syncHeroCover('');
-            }
-            if (onFilmResults) {
-                sourceTracks = matchingTracks;
-                control('matches').value = form.dataset.matches.replace('%s', sourceTracks.length);
-                timeline.hidden = !sourceTracks.length;
-                timelineSlider.max = String(getMaxOffset());
-                onFilmResults(current);
-                return;
             }
             if (matchingTracks.length === sourceTracks.length && matchingTracks.every((post, index) => post === sourceTracks[index])) return;
             sourceTracks = matchingTracks;
@@ -958,50 +950,13 @@
         return response.json();
     }).catch(() => null);
 
-    function initFilmBrowser() {
-        container = wheel;
-        const panel = container.closest('.browse-panel');
-        osuWheel = container.querySelector('.osu-wheel');
-        scrollSurface = container.querySelector('.wheel-scroll-surface');
-        heroCovers = panel.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
-        timelineSlider = container.querySelector('#osu-timeline-slider');
-        allTracks = sourceTracks = prepareTracks(JSON.parse(container.querySelector('.wheel-seed').textContent));
-        const initial = searchPath(container.dataset.initial);
-        selectedPost = allTracks.find(post => post.searchPath === initial);
-        let lastResult = '';
-        const filters = bindFilters(current => {
-            const urls = sourceTracks.map(post => new URL(post.href, document.baseURI).href);
-            const signature = JSON.stringify(urls);
-            if (signature === lastResult) return;
-            lastResult = signature;
-            panel.dispatchEvent(new CustomEvent('film-filter', { detail: {
-                urls, href: current ? new URL(current.href, document.baseURI).href : urls[0]
-            } }));
-        });
-        panel.addEventListener('film-selection', ({ detail }) => {
-            const index = sourceTracks.findIndex(post => post.searchPath === searchPath(detail));
-            if (index < 0) return;
-            const post = sourceTracks[index];
-            timelineSlider.value = String(index);
-            syncHeroSelection(post);
-            syncHeroCover(post.cover);
-        });
-        timelineSlider.addEventListener('input', () =>
-            panel.dispatchEvent(new CustomEvent('film-seek', { detail: Number(timelineSlider.value) })));
-        new ResizeObserver(updateWheelMetrics).observe(container.querySelector('.wheel-controls'));
-        container.classList.add('is-wheel-revealed');
-        indexRequest.then(() => filters.indexSettled());
-    }
-
     function initOsuWheel() {
-        if (wheel?.classList.contains('wheel-film-mode')) return initFilmBrowser();
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         resetWheelRuntimeState();
         container = wheel;
         osuWheel = document.querySelector('.osu-wheel');
         scrollSurface = container?.querySelector('.wheel-scroll-surface');
-        const panel = container?.closest('.browse-panel');
-        heroCovers = panel?.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
+        heroCovers = document.querySelectorAll('.wheel-panel-covers .wheel-hero-cover');
         heroSummary = container?.querySelector('.wheel-post-summary');
         heroPreview = container?.querySelector('.track-detail');
         const timeline = container?.querySelector('.osu-timeline');
@@ -1086,20 +1041,16 @@
         container.addEventListener('touchcancel', handleTouchEnd);
         osuWheel.addEventListener('keydown', handleKey);
 
-        function startAnimation() {
-            if (animationFrameId !== null) return;
-            lastTime = null;
-            animate();
-        }
-        if (panel) {
-            panel.addEventListener('browse-panel-open', startAnimation);
-            panel.addEventListener('browse-panel-close', () => {
+        const visibility = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && animationFrameId === null) {
+                lastTime = null;
+                animate();
+            } else if (!entry.isIntersecting) {
                 cancelAnimationFrame(animationFrameId);
                 animationFrameId = null;
-                clearPreview(false, !isPortraitMode());
-            });
-        }
-        if (!panel?.inert) startAnimation();
+            }
+        });
+        visibility.observe(container);
         render();
         filters.activate();
         indexRequest.then(tracks => {

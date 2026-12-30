@@ -8,11 +8,11 @@ include ../_mixin/hero-title.pug
 - var workDetail = page.layout === 'work'
 - var works = worksList || workDetail ? _works(site.pages) : []
 - var pinnedWorks = works.slice().sort((a, b) => Number(b.sticky === true) - Number(a.sticky === true))
-- var wheelPosts = theme.widgets.osuWheel && (blogList || is_post()) ? (page.wheelPosts || site.posts.sort('-date')).toArray() : []
+- var wheelPosts = theme.widgets.osuWheel && blogList ? (page.wheelPosts || site.posts.sort('-date')).toArray() : []
 - var hasHeroWheel = Boolean(wheelPosts.length)
-- var hasFilmPanel = Boolean(works.length)
 - var hasListHero = blogList || worksList
-- var browseLabel = hasFilmPanel ? __('works.search') : __('wheel.search')
+- var workSearch = worksList || workDetail
+- var browseLabel = workSearch ? __('works.search') : blogList || is_post() ? __('wheel.search') : null
 - covers = page.landingOnly || hasListHero ? null : _cover_index(page)
 - var enableFixedCover = theme.homeConfig?.fixedCover
 - var enablePreload = theme.homeConfig?.coverConfig?.enablePreload
@@ -71,18 +71,13 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
             script(src=url_for(theme.statics + theme.js + '/landing-ink.js') defer)
         if theme.widgets.titleTyping
             != partial('_partials/third-party/binft.pug')
-        if theme.widgets.osuWheel && hasHeroWheel
+        if hasHeroWheel
             link(rel="preload" as="fetch" href=url_for('/wheel/index.json?v=' + _wheel_version()) crossorigin="anonymous")
             script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
-        if hasListHero
+        if hasListHero && !hasHeroWheel
             script(src=url_for(theme.statics + theme.js + '/hero-covers.js') defer)
-        if hasFilmPanel
-            script.
-                document.documentElement.classList.add('works-film-pending');
-            script(src=url_for(theme.statics + theme.js + '/works-film.js') defer onerror="document.documentElement.classList.remove('works-film-pending');")
-            script(src=url_for(theme.statics + theme.js + '/track.js?v=' + _wheel_version()) defer)
-        if hasHeroWheel || hasFilmPanel
-            script(src=url_for(theme.statics + theme.js + '/browse-panel.js') defer)
+        if browseLabel
+            script(src=url_for(theme.statics + theme.js + '/browse-panel.js?v=' + _wheel_version()) defer)
         block head
         title
             block title
@@ -108,14 +103,13 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     requestAnimationFrame(align);
                     delete root.dataset.pageTransitionStart;
                 })();
-        if hasHeroWheel || blogList || hasFilmPanel
+        if hasHeroWheel
             link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/track.css?v=' + _wheel_version()))
-            if hasHeroWheel || blogList || hasFilmPanel
-                != _css('post.css')
+            != _css('post.css')
         if worksList || workDetail
             != _css('works-film.css')
-        if hasHeroWheel || hasFilmPanel
-            != _css('browse-panel.css')
+        if browseLabel
+            link(rel="stylesheet" href=url_for(theme.statics + theme.css + '/browse-panel.css?v=' + _wheel_version()))
         block pageStyles
         div(id="container")
             header(id="header" itemscope itemtype="http://schema.org/WPHeader")
@@ -126,9 +120,9 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                                 - var publication = site.data.home?.publication || {}
                                 if worksList
                                     +heroTitle('Portfolio', publication.works)
-                                else if blogList
+                                else if blogList && !hasHeroWheel
                                     +heroTitle('Blog', publication.blog)
-                                else
+                                else if !hasHeroWheel
                                     a(href=url_for(theme.homePath || config.index_generator.path || '/') class="logo" rel="start")
                                         if alternate
                                             p(class="artboard")
@@ -139,9 +133,15 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                                         p(class="meta" itemprop="description")
                                             != `= ${subtitle} =`
 
-                    != partial('_partials/header.pug', { browseLabel: hasHeroWheel || hasFilmPanel ? browseLabel : null })
+                    != partial('_partials/header.pug', { browseLabel })
+                - const initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
                 div(id="imgs" class="pjax")
-                    if hasListHero
+                    if hasHeroWheel
+                        - const initialCover = initialPost.cover || initialPost.photos?.[0]
+                        .wheel-panel-covers(aria-hidden="true")
+                            img.wheel-hero-cover(class=initialCover ? 'is-current' : null src=initialCover ? _image_url(initialCover, initialPost.path) : null alt="" decoding="async")
+                            img.wheel-hero-cover(alt="" decoding="async")
+                    else if hasListHero
                         include publication-hero.pug
                     else
                         block hero
@@ -149,6 +149,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                                 img(src=enableFixedCover || covers loading="eager" decoding="async" fetchpriority="high" alt=title)
                 if worksList || workDetail
                     .works-film-stock.works-film-stock-top(aria-hidden="true")
+                if hasHeroWheel
+                    != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost, filmMode: false })
                 block heroContent
                 if !page.landingOnly
                     button.hero-scroll-down(type="button" aria-label=__('skip_to_content') aria-controls="main" hidden)
@@ -169,23 +171,8 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                     div(class="inner")
                         != partial('_partials/footer.pug', {}, {cache: true})
 
-        if hasHeroWheel || hasFilmPanel
-            #browse-overlay.browse-overlay
-                #browse-panel.browse-panel(class=hasFilmPanel ? 'works-browse-panel' : null role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert)
-                    if hasFilmPanel
-                        - const initialWork = pinnedWorks.find(work => work.path === page.path) || pinnedWorks[0]
-                        .wheel-covers.wheel-panel-covers(aria-hidden="true")
-                            img.wheel-hero-cover.is-current(src=_image_url(initialWork.cover, initialWork.path) alt="" decoding="async")
-                            img.wheel-hero-cover(alt="" decoding="async")
-                        != partial('_partials/third-party/track.pug', { posts: pinnedWorks, initialPost: initialWork, filmMode: true })
-                        include works-film.pug
-                    else
-                        - const initialPost = wheelPosts[Math.floor(wheelPosts.length / 2)]
-                        - const initialCover = initialPost.cover || initialPost.photos?.[0]
-                        .wheel-covers.wheel-panel-covers(aria-hidden="true")
-                            img.wheel-hero-cover(class=initialCover ? 'is-current' : null src=initialCover ? _image_url(initialCover, initialPost.path) : null alt="" decoding="async")
-                            img.wheel-hero-cover(alt="" decoding="async")
-                        != partial('_partials/third-party/track.pug', { posts: wheelPosts, initialPost })
+        if browseLabel
+            include browse-panel.pug
 
         if is_post() || workDetail
             template#image-viewer-loading

@@ -44,7 +44,8 @@
 
 .osu-container {
   position: absolute;
-  inset: 0;
+  inset: $nav-height 0 $space-48;
+  isolation: isolate;
   color: var(--text-color);
   text-shadow: none;
   pointer-events: none;
@@ -743,11 +744,11 @@
     transition: opacity .18s ease-out;
   }
 
-  [data-open] .is-wheel-revealed :is(.wheel-post-summary, .wheel-controls) {
+  .is-wheel-revealed :is(.wheel-post-summary, .wheel-controls) {
     animation: wheel-enter-top .34s ease-out both;
   }
 
-  [data-open] .is-wheel-revealed .track-detail {
+  .is-wheel-revealed .track-detail {
     animation: wheel-enter-left .34s ease-out both;
   }
 
@@ -755,8 +756,8 @@
     opacity: 0;
   }
 
-  [data-open] .is-wheel-revealed .osu-wheel.is-wheel-ready,
-  [data-open] .is-wheel-revealed .wheel-scroll-surface {
+  .is-wheel-revealed .osu-wheel.is-wheel-ready,
+  .is-wheel-revealed .wheel-scroll-surface {
     animation: wheel-enter-right .38s ease-out both;
   }
 

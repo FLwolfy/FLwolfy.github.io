@@ -282,7 +282,7 @@ test('host widgets are explicitly enabled through theme configuration', () => {
   const layout = readFileSync(new URL('../theme/layout/_partials/layout.pug', import.meta.url), 'utf8');
   for (const widget of ['titleTyping', 'osuWheel', 'postCalendar']) {
     assert.ok(!theme.widgets[widget] && site.widgets[widget]);
-    assert.ok(layout.includes(`if theme.widgets.${widget}`));
+    assert.ok(layout.includes(`theme.widgets.${widget}`));
   }
 });
 
@@ -302,11 +302,14 @@ test('the shared header links to the configured GitHub profile and can trigger a
   assert.doesNotMatch(header, /pagefind/);
   assert.match(header, /if browseLabel\n\s*li\.item\.browse\n\s*button#browse-toggle\(type="button" aria-label=browseLabel aria-controls="browse-panel" aria-expanded="false" aria-haspopup="dialog" hidden\)\n\s*i\.ic\.i-search\(aria-hidden="true"\)\n\s*li\(class="item theme"\)/);
   const layout = theme('layout/_partials/layout.pug');
-  assert.match(layout, /if hasHeroWheel \|\| hasFilmPanel\n\s*#browse-overlay\.browse-overlay\n\s*#browse-panel\.browse-panel\([^\n]*role="dialog" aria-modal="true" aria-label=browseLabel tabindex="-1" inert\)\n\s*if hasFilmPanel/);
-  assert.match(layout, /if worksList\n\s*\+heroTitle\('Portfolio', publication\.works\)\n\s*else if blogList\n\s*\+heroTitle\('Blog', publication\.blog\)/);
+  assert.match(layout, /if browseLabel\n\s*include browse-panel.pug/);
+  const dialog = theme('layout/_partials/browse-panel.pug');
+  assert.match(dialog, /dialog#browse-panel/);
+  assert.match(dialog, /role="combobox".*aria-controls="browse-results"/);
+  assert.match(dialog, /workSearch \? '\/wheel\/works.json' : '\/wheel\/index.json'/);
   const panel = theme('source/js/browse-panel.js');
-  assert.match(panel, /panel\.focus\(\{ preventScroll: true \}\)[\s\S]*trigger\.focus\(\{ preventScroll: true \}\)/);
-  assert.match(panel, /event\.key === 'Escape'[\s\S]*?toggle\(false\)/);
+  assert.match(panel, /panel\.showModal\(\)[\s\S]*input\.focus/);
+  assert.match(panel, /event.key === 'Enter'[\s\S]*ArrowDown[\s\S]*ArrowUp/);
   const menu = theme('client/pjax/domInit.ts');
   assert.match(menu, /const overflow = required > available[\s\S]*?toggleAttribute\('data-menu-overflow', overflow\)/);
   assert.match(menu, /menu\.inert = siteNav\.hasAttribute\('data-menu-overflow'\) && !open/);
@@ -331,15 +334,15 @@ test('the shared header links to the configured GitHub profile and can trigger a
   assert.match(wheel, /data-pagefind=searchIndex/);
 });
 
-test('the blog hero keeps the cover layers and the browse panel owns the only post wheel', () => {
+test('the blog hero owns the wheel and linked covers above the article list', () => {
   const theme = relative => readFileSync(new URL(`../theme/${relative}`, import.meta.url), 'utf8');
   const layout = theme('layout/_partials/layout.pug');
   const index = theme('layout/index.pug');
-  assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasListHero\n\s+include publication-hero.pug/);
+  assert.match(layout, /div\(id="imgs"[^\n]*\n\s+if hasHeroWheel\n\s+- const initialCover/);
   assert.match(layout, /block heroContent\n\s+if !page\.landingOnly\n\s+button\.hero-scroll-down\(type="button" aria-label=__\('skip_to_content'\) aria-controls="main" hidden\)[\s\S]*?block belowHero/);
-  assert.match(layout, /#browse-panel\.browse-panel[\s\S]*?!= partial\('_partials\/third-party\/track\.pug'/);
-  assert.equal((layout.match(/img\.wheel-hero-cover/g) || []).length, 4);
-  assert.match(layout, /blogList \|\| is_post\(\).*site.posts.sort\('-date'\)/);
+  assert.match(layout, /if hasHeroWheel\n\s*!= partial\('_partials\/third-party\/track\.pug'/);
+  assert.equal((layout.match(/img\.wheel-hero-cover/g) || []).length, 2);
+  assert.match(layout, /theme.widgets.osuWheel && blogList .*site.posts.sort\('-date'\)/);
   assert.doesNotMatch(layout, /publication-ridge|landing-ridge\.js/);
   assert.match(theme('layout/landing.pug'), /landing-ridge\.js/);
   assert.match(theme('layout/_mixin/collection-empty.pug'), /= message\n\s*br\n\s*span\(aria-hidden="true"\) ☹︎/);
