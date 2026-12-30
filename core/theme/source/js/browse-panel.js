@@ -14,7 +14,6 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let entries, fullText, selected, timer, resize;
     let currentItems = [];
-    let pending = false;
     let revision = 0;
 
     async function load(url) {
@@ -124,6 +123,8 @@
     function render(items, message = '') {
         const from = body.offsetHeight;
         content.getAnimations().forEach(animation => animation.cancel());
+        loader.hidden = true;
+        body.inert = false;
         currentItems = items;
         const categories = new Set(items.flatMap(item => item.groups));
         groups.hidden = categories.size < 2;
@@ -155,7 +156,7 @@
 
     groups.addEventListener('click', event => {
         const button = event.target.closest('button');
-        if (!button || pending) return;
+        if (!button || !loader.hidden) return;
         const from = body.offsetHeight;
         for (const chip of groups.children) chip.setAttribute('aria-pressed', String(chip === button));
         renderRows(currentItems.filter(item => !button.value || item.groups.includes(button.value)));
@@ -177,31 +178,22 @@
         };
     }
 
-    function setPending(value) {
-        pending = value;
-        body.inert = value;
-        loader.getAnimations().forEach(animation => animation.cancel());
-        if (value || reduced.matches || !input.value.trim() || loader.hidden) {
-            loader.hidden = !value;
-            return;
-        }
-        const fade = loader.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 240, easing: 'ease-in', fill: 'forwards'
-        });
-        fade.onfinish = () => {
-            loader.hidden = true;
-            fade.cancel();
-        };
-    }
-
     function update() {
         if (panel.hasAttribute('data-closing')) return;
         const request = ++revision;
         clearTimeout(timer);
         const query = input.value.trim();
         clear.hidden = !input.value;
-        setPending(Boolean(query));
         if (!query) return collapse();
+        if (loader.hidden || body.inert) {
+            const from = body.offsetHeight;
+            content.getAnimations().forEach(animation => animation.cancel());
+            body.inert = false;
+            select(null);
+            input.setAttribute('aria-expanded', 'false');
+            loader.hidden = false;
+            resizeBody(from, content.offsetHeight);
+        }
         timer = setTimeout(async () => {
             try {
                 const items = await search(query);
@@ -209,8 +201,6 @@
             } catch {
                 entries = null;
                 if (request === revision) render([], status.dataset.error);
-            } finally {
-                if (request === revision) setPending(false);
             }
         }, 45);
     }
@@ -232,7 +222,6 @@
         trigger.setAttribute('aria-expanded', 'false');
         input.value = '';
         clear.hidden = true;
-        setPending(false);
         render([]);
     }
 
@@ -285,7 +274,7 @@
     input.addEventListener('input', event => { if (!event.isComposing) update(); });
     input.addEventListener('compositionend', update);
     input.addEventListener('keydown', event => {
-        if (pending || !selected || event.isComposing) return;
+        if (!loader.hidden || !selected || event.isComposing) return;
         if (event.key === 'Enter') selected.click();
         else if (event.key === 'ArrowDown') select(selected.nextElementSibling || results.firstElementChild);
         else if (event.key === 'ArrowUp') select(selected.previousElementSibling || results.lastElementChild);

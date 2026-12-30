@@ -110,17 +110,6 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     &::placeholder { color: var(--grey-5); opacity: .85; }
   }
 
-  .loading-braid {
-    flex: none;
-    white-space: nowrap;
-    font-size: $type-0-5;
-    line-height: 1.2;
-  }
-
-  .loading-braid .braid-strip {
-    animation-delay: -.45s;
-  }
-
   .browse-dismiss {
     position: relative;
     width: $space-24;
@@ -165,6 +154,29 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 }
 
 .browse-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  .loading-braid {
+    grid-area: 1 / 1;
+    place-self: center;
+    padding-block: $space-16 $space-24;
+    font-size: $font-size-small;
+    color: var(--grey-5);
+
+    .braid-strip {
+      animation-delay: -.45s;
+    }
+  }
+
+  .loading-braid:not([hidden]) + .browse-list {
+    visibility: hidden;
+  }
+}
+
+.browse-list {
+  grid-area: 1 / 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   max-height: unquote('min(%s, calc(%s - var(--search-top) - var(--field-height) - %s))' % (grid-units(57) $dynamic-viewport-height-100 $space-16));

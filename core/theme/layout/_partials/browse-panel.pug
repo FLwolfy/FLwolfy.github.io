@@ -5,13 +5,14 @@ dialog#browse-panel.browse-panel(aria-label=browseLabel data-index=url_for(brows
         button.browse-dismiss(type="button" aria-label=__('search.close') aria-keyshortcuts="Escape")
             span(aria-hidden="true")
         input(type="text" role="combobox" aria-label=browseLabel placeholder=browseLabel autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus aria-autocomplete="list" aria-expanded="false" aria-controls="browse-results")
-        +loadingBraid('browse-search-fade', __('wheel.searching'), 'compact')(hidden)
         button.browse-clear(type="button" aria-label=__('search.clear') hidden) ×
     .browse-body
         .browse-content
-            .browse-groups(data-all=__('wheel.all') hidden)
-            #browse-results(role="listbox" aria-label=browseLabel hidden)
-            .browse-status(role="status" hidden data-empty=__(workSearch ? 'works.no_matches' : 'wheel.empty') data-error=__('search.unavailable'))
+            +loadingBraid('browse-search-fade', __('wheel.searching'), 'compact')(hidden)
+            .browse-list
+                .browse-groups(data-all=__('wheel.all') hidden)
+                #browse-results(role="listbox" aria-label=browseLabel hidden)
+                .browse-status(role="status" hidden data-empty=__(workSearch ? 'works.no_matches' : 'wheel.empty') data-error=__('search.unavailable'))
     template
         a(role="option" tabindex="-1")
             img(alt="" decoding="async" loading="lazy")
