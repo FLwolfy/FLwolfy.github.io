@@ -6,6 +6,7 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
 }
 
 .browse-panel {
+  --search-hover: unquote('color-mix(in srgb, var(--color-purple) 16%, transparent)');
   --search-top: $dynamic-viewport-height-100 * .22;
   --spring: cubic-bezier(.2, .88, .25, 1);
   --field-height: grid-units(8);
@@ -109,6 +110,17 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     &::placeholder { color: var(--grey-5); opacity: .85; }
   }
 
+  .loading-braid {
+    flex: none;
+    white-space: nowrap;
+    font-size: $type-0-5;
+    line-height: 1.2;
+  }
+
+  .loading-braid .braid-strip {
+    animation-delay: -.45s;
+  }
+
   .browse-dismiss {
     position: relative;
     width: $space-24;
@@ -133,9 +145,13 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     }
   }
 
+  button:hover {
+    color: var(--color-purple);
+  }
+
   .browse-clear {
     border-radius: 50%;
-    background: var(--grey-3-a6);
+    background: var(--search-hover);
     width: $space-24;
     height: $space-24;
     line-height: $space-20;
@@ -179,8 +195,8 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     border-radius: $space-12;
     background: var(--grey-1-a5);
   }
-  button[aria-pressed="true"], button:hover {
-    background: var(--grey-3-a6);
+  button[aria-pressed="true"], button:hover, button:focus-visible {
+    background: var(--search-hover);
   }
 }
 
@@ -225,7 +241,7 @@ html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
     flex: none;
   }
   [aria-selected="true"] {
-    background: var(--grey-3-a6);
+    background: var(--search-hover);
     .browse-return { opacity: 1; }
   }
 }

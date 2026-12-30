@@ -4,7 +4,8 @@
     if (!trigger || !panel) return;
     const input = panel.querySelector('input');
     const results = panel.querySelector('[role=listbox]');
-    const status = panel.querySelector('[role=status]');
+    const status = panel.querySelector('.browse-status');
+    const loader = panel.querySelector('.loading-braid');
     const template = panel.querySelector('template');
     const body = panel.querySelector('.browse-body');
     const content = panel.querySelector('.browse-content');
@@ -127,6 +128,7 @@
         const categories = new Set(items.flatMap(item => item.groups));
         groups.hidden = categories.size < 2;
         groups.replaceChildren();
+        groups.scrollLeft = 0;
         if (!groups.hidden) {
             for (const category of ['', ...categories]) {
                 const button = document.createElement('button');
@@ -142,6 +144,14 @@
         renderRows(items);
         resizeBody(from, content.getBoundingClientRect().height);
     }
+
+    groups.addEventListener('wheel', event => {
+        if (event.ctrlKey || event.deltaX || groups.scrollWidth <= groups.clientWidth) return;
+        event.preventDefault();
+        const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? groups.clientHeight :
+            event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? groups.clientWidth : 1;
+        groups.scrollLeft += event.deltaY * unit;
+    }, { passive: false });
 
     groups.addEventListener('click', event => {
         const button = event.target.closest('button');
@@ -167,19 +177,32 @@
         };
     }
 
+    function setPending(value) {
+        pending = value;
+        body.inert = value;
+        loader.getAnimations().forEach(animation => animation.cancel());
+        if (value || reduced.matches || !input.value.trim() || loader.hidden) {
+            loader.hidden = !value;
+            return;
+        }
+        const fade = loader.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 240, easing: 'ease-in', fill: 'forwards'
+        });
+        fade.onfinish = () => {
+            loader.hidden = true;
+            fade.cancel();
+        };
+    }
+
     function update() {
         if (panel.hasAttribute('data-closing')) return;
         const request = ++revision;
         clearTimeout(timer);
         const query = input.value.trim();
         clear.hidden = !input.value;
-        pending = Boolean(query);
-        body.inert = pending;
+        setPending(Boolean(query));
         if (!query) return collapse();
         timer = setTimeout(async () => {
-            const loading = setTimeout(() => {
-                if (request === revision && !currentItems.length) render([], status.dataset.loading);
-            }, 220);
             try {
                 const items = await search(query);
                 if (request === revision) render(items, items.length ? '' : status.dataset.empty);
@@ -187,11 +210,7 @@
                 entries = null;
                 if (request === revision) render([], status.dataset.error);
             } finally {
-                clearTimeout(loading);
-                if (request === revision) {
-                    pending = false;
-                    body.inert = false;
-                }
+                if (request === revision) setPending(false);
             }
         }, 45);
     }
@@ -213,8 +232,7 @@
         trigger.setAttribute('aria-expanded', 'false');
         input.value = '';
         clear.hidden = true;
-        pending = false;
-        body.inert = false;
+        setPending(false);
         render([]);
     }
 

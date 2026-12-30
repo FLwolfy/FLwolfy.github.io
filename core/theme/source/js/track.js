@@ -429,6 +429,7 @@
     function bindFilters() {
         const form = container.querySelector('.wheel-controls');
         const control = id => form.querySelector('#wheel-' + id);
+        const queryLoader = form.querySelector('.wheel-query-loader');
         const searching = scrollSurface.querySelector('[data-wheel-status="searching"]');
         const empty = scrollSurface.querySelector('[data-wheel-status="empty"]');
         const timeline = timelineSlider.closest('.osu-timeline');
@@ -491,6 +492,7 @@
             });
             const noResults = !matchingTracks.length;
             const waiting = searchPending || indexPending;
+            queryLoader.hidden = noResults || !waiting || !query;
             searching.setAttribute('aria-hidden', String(!(noResults && waiting && Boolean(query))));
             empty.setAttribute('aria-hidden', String(!(noResults && !waiting)));
             if (noResults && !waiting) {

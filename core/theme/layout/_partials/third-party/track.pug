@@ -55,6 +55,7 @@ mixin dropdown(id, name, options, multiple)
             label.wheel-search
                 input#wheel-search(type="search" placeholder=__('wheel.placeholder') aria-label=filmMode ? __('works.search') : __('wheel.search'))
                 output#wheel-matches(aria-live="polite")= __('wheel.matches', posts.length)
+            +loadingBraid(null, null, 'compact', 'wheel-cover-braid').wheel-query-loader(hidden)
             button.wheel-search-button(type="submit" aria-label=filmMode ? __('works.search') : __('wheel.search'))
                 i.ic.i-search(aria-hidden="true")
         .wheel-dropdown-row
