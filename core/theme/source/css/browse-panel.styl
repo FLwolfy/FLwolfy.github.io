@@ -1,7 +1,8 @@
 @import "_variables";
 @import "_mixins";
 
-html:has(.browse-panel[open]), body:has(.browse-panel[open]) {
+// Let the body's overflow propagate to the viewport so it stays the scroll container.
+body:has(.browse-panel[open]) {
   overflow: hidden;
 }
 

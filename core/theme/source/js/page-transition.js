@@ -2,6 +2,7 @@
   const storageKey = 'page-transition';
   const fade = 200;
   const inkLead = 80;
+  const historyHold = 320;
   const maximum = 2500;
   const warmTimeout = 4000;
   const root = document.documentElement;
@@ -80,7 +81,12 @@
   }
 
   window.addEventListener('pageshow', event => {
-    if (event.persisted) reset();
+    if (!event.persisted) return;
+    reset();
+    if (!motion.matches || !loader) return;
+    loader.hidden = false;
+    root.classList.add(pending);
+    startArrival(true);
   });
 
   document.addEventListener('pointerover', speculate, { passive: true });
@@ -124,10 +130,19 @@
     }, fade);
   });
 
-  if (!root.classList.contains(pending)) return;
-  startArrival();
+  loader?.addEventListener('transitionend', event => {
+    if (event.target !== loader || event.propertyName !== 'opacity' || !root.classList.contains(arriving)) return;
+    loader.hidden = true;
+    root.classList.remove(arriving);
+  });
 
-  function startArrival() {
+  motion.addEventListener('change', () => {
+    if (!motion.matches && (root.classList.contains(pending) || root.classList.contains(arriving))) reset();
+  });
+
+  if (root.classList.contains(pending)) startArrival(false);
+
+  function startArrival(restored) {
     const title = overlay?.querySelector('.page-transition-title span');
     if (!title || !motion.matches || !root.classList.contains(pending)) return reset();
 
@@ -136,11 +151,6 @@
       if (!root.classList.contains(pending)) return;
       clearTimeout(safetyTimer);
       if (home) root.classList.add('home-intro', 'home-intro-typing', 'home-intro-typed', 'home-intro-arriving');
-      loader.addEventListener('transitionend', event => {
-        if (event.target !== loader || event.propertyName !== 'opacity') return;
-        loader.hidden = true;
-        root.classList.remove(arriving);
-      });
       overlay.classList.add('page-transition-revealed');
       root.classList.replace(pending, arriving);
       document.dispatchEvent(new Event('page-transition-reveal'));
@@ -163,11 +173,16 @@
       safetyTimer = setTimeout(burst, inkLead);
     }
 
-    motion.addEventListener('change', () => {
-      if (!motion.matches && (root.classList.contains(pending) || root.classList.contains(arriving))) reset();
-    });
+    if (restored) {
+      safetyTimer = setTimeout(dismissHeading, historyHold);
+      return;
+    }
     document.addEventListener('DOMContentLoaded', () => {
-      Promise.resolve(document.fonts?.ready).then(() => requestAnimationFrame(dismissHeading), dismissHeading);
+      const fonts = document.fonts?.ready;
+      const ready = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+        ? Promise.all([fonts, new Promise(resolve => setTimeout(resolve, historyHold))])
+        : Promise.resolve(fonts);
+      ready.then(() => requestAnimationFrame(dismissHeading), dismissHeading);
     }, { once: true });
     safetyTimer = setTimeout(dismissHeading, maximum);
   }

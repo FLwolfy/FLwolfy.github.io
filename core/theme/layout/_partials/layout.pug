@@ -52,11 +52,15 @@ html(lang=page.language?page.language:config.language class={'landing-only': pag
                         sessionStorage.removeItem('page-transition');
                         const url = new URL(location.href);
                         url.hash = '';
-                        if (mark?.url !== url.href || Date.now() - mark.time >= 60000 ||
-                            !matchMedia('(prefers-reduced-motion: no-preference)').matches ||
-                            performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+                        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+                        const type = performance.getEntriesByType('navigation')[0]?.type;
+                        if (type === 'back_forward') {
+                            root.dataset.pageTransitionStart = Date.now();
+                        } else {
+                            if (type !== 'navigate' || mark?.url !== url.href || Date.now() - mark.time >= 60000) return;
+                            root.dataset.pageTransitionStart = mark.time;
+                        }
                         root.classList.add('page-transition-pending');
-                        root.dataset.pageTransitionStart = mark.time;
                         const theme = localStorage.getItem('theme');
                         if (theme === 'dark' || (!theme && document.currentScript.dataset.dark === 'true')) {
                             root.setAttribute('data-theme', 'dark');

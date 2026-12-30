@@ -629,23 +629,23 @@ test('page scrollbar track jumps ease from the current position and can be inter
   assert.equal(state.scrollFrame, 0);
 });
 
-test('page transitions warm eligible links, wait for the body, and clear the leave state on bfcache restore', async () => {
+test('page transitions warm eligible links, wait for the body, and restart arrival on bfcache restore', async () => {
   const source = readFileSync(new URL('../theme/source/js/page-transition.js', import.meta.url), 'utf8');
   const classes = new Set();
   const values = new Map();
   const timers = new Map();
   const frames = [];
   const listeners = {};
-  const motion = { matches: true };
+  const motion = { matches: true, addEventListener() {} };
   const origin = 'https://site.example';
   const opened = [];
   const requests = [];
   let finishBody;
   const flush = () => new Promise(resolve => setImmediate(resolve));
-  const loader = { hidden: true };
+  const loader = { hidden: true, addEventListener() {} };
   const braid = { getAnimations: () => [{ startTime: 20 }] };
   runInNewContext(source, {
-    URL, matchMedia: () => motion,
+    URL, Event, matchMedia: () => motion,
     navigator: {},
     AbortController,
     fetch: (href, options) => {
@@ -665,6 +665,7 @@ test('page transitions warm eligible links, wait for the body, and clear the lea
           remove: (...names) => names.forEach(name => classes.delete(name)) },
         style: { setProperty() {}, removeProperty() {} },
       },
+      dispatchEvent() {},
       querySelector: () => null,
       getElementById: () => ({ classList: { remove() {} },
         querySelector: name => name === '.braid-strip' ? braid : loader }),
@@ -724,7 +725,13 @@ test('page transitions warm eligible links, wait for the body, and clear the lea
   assert.deepEqual(JSON.parse(values.get('page-transition')), { url: origin + '/blog/', time: 1020 });
   assert.deepEqual(opened, [origin + '/blog/#section']);
   listeners.pageshow({ persisted: true });
+  assert.deepEqual([...classes], ['page-transition-pending']);
+  assert.equal(loader.hidden, false);
+  assert.equal(timers.has(320), true);
+  motion.matches = false;
+  listeners.pageshow({ persisted: true });
   assert.equal(classes.size, 0);
+  motion.matches = true;
 
   assert.equal(click({ href: '/works/' }), true);
   timers.get(200)();
@@ -757,6 +764,7 @@ test('a ready destination dismisses the loader heading just before ink and unloc
     const motion = { matches: true, addEventListener: (name, callback) => { listeners[name] = callback; } };
     const scene = { classList: overlay, querySelector: selector => selector.endsWith('span') ? title : loader };
     runInNewContext(source, {
+      performance: { getEntriesByType: () => [{ type: 'navigate' }] },
       matchMedia: () => motion,
       document: {
         documentElement: { classList: root, style: { removeProperty() {} } },
